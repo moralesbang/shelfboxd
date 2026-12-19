@@ -5,6 +5,45 @@
 
 ---
 
+## Estado actual (2026-12-19)
+
+**Fase 1 terminada.** La página de inicio muestra una caja de PS5 en 3D que gira sola y se puede mover con el mouse. Está publicada en [moralesbang/shelfboxd](https://github.com/moralesbang/shelfboxd).
+
+### Por dónde seguir
+
+1. Elegir el siguiente paso: traer juegos reales desde IGDB (Fase 2) o hacer el segundo tipo de caja (sección 8).
+2. Reescribir el `README.md`, que todavía es el de la plantilla. Es importante porque el proyecto es de portafolio.
+
+### Cómo está hecha la caja
+
+- **Se dibuja con código**, sin modelo GLB: plástico azul, papel impreso y funda plástica transparente.
+- **El papel y la funda son continuos**: pasan del frente al lomo y a la parte trasera, como en una caja real.
+- **La funda solo dibuja reflejos.** Sus ondas son un efecto de luz, no relieve, porque con relieve parecía flotar. El brillo está limitado para que no tape la carátula.
+- **El giro automático es lento** (unos 100 segundos por vuelta), se detiene al mover la caja y sigue 3 segundos después. Se respeta la preferencia de movimiento reducido del sistema.
+
+| Archivo | Qué hace |
+|---|---|
+| `src/components/GameCaseScene.tsx` | Escena, luces, cámara y giro |
+| `src/components/GameCase.tsx` | La caja: plástico, papel y funda |
+| `src/components/caseWrap.ts` | La forma que envuelve frente, lomo y parte trasera |
+
+**Cuidado:** las herramientas de desarrollo de TanStack rompen los componentes 3D al guardar cambios. `vite.config.ts` ya excluye los archivos `GameCase*.tsx`. Si un componente 3D nuevo tiene otro nombre, hay que agregarlo ahí.
+
+### Carátulas y derechos de autor
+
+- El repositorio es público, así que **no se suben carátulas reales**. La versión pública muestra "Ember Hollow", un juego inventado (`public/covers/ember-hollow/`).
+- Las carátulas reales van en `public/covers/local/`, que Git ignora. Cada juego necesita `front.jpg`, `spine.jpg` y `back.jpg`.
+- Para ver una en local, se indica su carpeta en `.env.local`, por ejemplo `VITE_COVER_DIR=/covers/local/gta-v-ps5`.
+- **Calidad:** de GTA V en PS5 no se encontró un frente mejor que el actual (1204x1471, de LaunchBox). El lomo y la parte trasera son imágenes pequeñas ampliadas.
+
+### Cómo trabajamos
+
+- El código y los commits van en inglés, con Conventional Commits. La conversación y este documento, en español.
+- Los commits y el repositorio llevan solo la autoría del dueño, sin coautores ni créditos a herramientas.
+- El servidor de desarrollo corre en el puerto 3000 (`bun run dev`). Se usa para probar y no se detiene.
+
+---
+
 ## 1. La idea
 
 **Shelfboxd** es una página web estilo **Letterboxd, empezando por videojuegos**: cada persona registra los juegos que ha jugado, los califica, los reseña y arma su lista de pendientes.
@@ -30,7 +69,7 @@ La diferencia está en dos ejes:
 
 ## 2. Plan de acción
 
-### Fase 1 — Crear el prototipo
+### Fase 1 — Crear el prototipo (terminada)
 
 **Objetivo:** perderle el miedo al 3D. Una sola caja de juego que gira en pantalla con una carátula real encima. Si esto funciona, ya está el corazón de Shelfboxd; lo demás es repetir esa caja y darle datos.
 
@@ -58,7 +97,7 @@ Pasos:
 - Repetir la caja varias veces sobre un estante.
 - Animación de **sacar la caja del estante** y girarla (react-spring o GSAP).
 - Ficha del juego flotando con `Html` de Drei.
-- Opcional: generar el estante o el entorno con IA y cargarlo como GLB.
+- Generar el estante o el entorno con otra IA (la idea es usar Astra, de OpenAI) y cargarlo como GLB. Antes hay que escribir el prompt para pedírselo.
 
 ### Fase 4 — Usuarios y biblioteca
 
@@ -305,6 +344,8 @@ La página **no habla directamente con IGDB**, sino a través del backend:
 - [ ] Almacenamiento de los modelos 3D a largo plazo (ver abajo).
 - [ ] Abrir la caja y ver el disco por dentro (ver abajo).
 - [ ] Cajas distintas según la consola (ver abajo).
+- [ ] Qué va en la parte trasera: la contraportada del juego, como hoy, o los datos personales, como plantea la sección 5.
+- [ ] De dónde salen el lomo y la contraportada de cada juego, ya que el plan solo toma de IGDB la carátula frontal.
 
 ### Cajas distintas según la consola
 
@@ -318,7 +359,7 @@ La página **no habla directamente con IGDB**, sino a través del backend:
 
 ### Abrir la caja y ver el disco
 
-**Decisión por ahora (2026-12-18):** queda fuera del prototipo. Se probó y técnicamente funciona, pero depende de tener imágenes de los discos.
+**Decisión por ahora (2026-12-18):** queda fuera del prototipo. Se probó y técnicamente funciona, pero depende de tener imágenes de los discos. La prueba quedó solo en local, en `docs/GameCase-opening.tsx.local`.
 
 **Por investigar:** si existe una fuente con imágenes de discos de buena calidad para la mayoría de los juegos. Si no existe, la función no va.
 
