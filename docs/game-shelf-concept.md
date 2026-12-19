@@ -9,19 +9,22 @@
 
 **Fase 1 terminada.** La página de inicio muestra una caja de PS5 en 3D que gira sola y se puede mover con el mouse. Está publicada en [moralesbang/shelfboxd](https://github.com/moralesbang/shelfboxd).
 
-**Fase 2 en su primera versión.** La caja muestra juegos reales de IGDB con `/?game=<slug>`, por ejemplo `/?game=elden-ring`. El slug es el final de la dirección del juego en igdb.com. Necesita las credenciales de la Fase 2 en `.env.local`; sin `?game=`, la página muestra la caja de siempre y no las necesita.
+**Fase 2 en su primera versión.** La caja muestra juegos reales de IGDB. Se eligen con un buscador mínimo de juegos de PlayStation, y cada uno queda en la dirección, por ejemplo `/?game=elden-ring`. Necesita las credenciales de la Fase 2 en `.env.local`; sin un juego elegido, la página muestra la caja de siempre y no las necesita.
+
+**Con el buscador se cierra el prototipo.** Lo que sigue son las bases del proyecto.
 
 ### Por dónde seguir
 
-1. Hacer un buscador de juegos, porque hoy solo se cambia de juego en la dirección.
-2. Definir la infraestructura de las solicitudes: TanStack Query, reglas que el código debe cumplir y respuestas grabadas para probar sin red.
-3. Hacer el segundo tipo de caja (sección 8). Hoy la caja dice "PS5" con cualquier juego, aunque no exista para esa consola.
+1. Sentar las bases del proyecto: linting, formato, arquitectura, pruebas e infraestructura de las solicitudes (sección 8).
+2. Revisar las cajas de las otras consolas PlayStation: PS4, PS3, PS2 y PS1 (sección 8). Hoy la caja dice "PS5" con cualquier juego, aunque no exista para esa consola.
+3. Pulir a fondo la carcasa, que todavía se ve de prototipo, con un modelo 3D hecho con IA (sección 8).
 4. Pulir lo provisional: "PS5" es texto simple y no el logo, la parte trasera solo lleva el nombre y el resumen en inglés, y la página de juego no encontrado no tiene diseño.
 5. Reescribir el `README.md`, que todavía es el de la plantilla. Es importante porque el proyecto es de portafolio.
 
 ### Cómo está hecha la caja
 
-- **Se dibuja con código**, sin modelo GLB: plástico azul, papel impreso y funda plástica transparente.
+- **Se dibuja con código**, sin modelo GLB: plástico azul translúcido, papel impreso y funda plástica transparente.
+- **El plástico usa transparencia simple**, no el efecto `transmission` de Three.js: ese no ve el fondo de la página y apaga el azul.
 - **El papel y la funda son continuos**: pasan del frente al lomo y a la parte trasera, como en una caja real.
 - **La funda solo dibuja reflejos.** Sus ondas son un efecto de luz, no relieve, porque con relieve parecía flotar. El brillo está limitado para que no tape la carátula.
 - **El giro automático es lento** (unos 100 segundos por vuelta), se detiene al mover la caja y sigue 3 segundos después. Se respeta la preferencia de movimiento reducido del sistema.
@@ -32,6 +35,7 @@
 | `src/components/GameCase.tsx` | La caja: plástico, papel y funda |
 | `src/components/caseWrap.ts` | La forma que envuelve frente, lomo y parte trasera |
 | `src/components/casePaper.ts` | Dibuja el frente, el lomo y la parte trasera con los datos de un juego |
+| `src/components/GameSearch.tsx` | El buscador de juegos |
 | `src/games/games.functions.ts` | La única entrada de la app a los datos de juegos |
 | `src/games/igdb.server.ts` | La conexión con IGDB; solo corre en el servidor |
 
@@ -111,6 +115,7 @@ Pasos:
 **Lo que se sabe de IGDB (investigado el 2026-12-19 en su [documentación oficial](https://api-docs.igdb.com/)):**
 
 - **Límites:** 4 solicitudes por segundo, 8 abiertas a la vez y 500 resultados por solicitud. El token dura unos 60 días y hay que renovarlo.
+- **Búsqueda:** la propia de IGDB solo encuentra palabras completas. Por eso el buscador compara partes del nombre, sin importar los acentos, y ordena por popularidad.
 - **Imágenes de la caja:** solo el frente. La lista `image_types`, consultada con las credenciales, no tiene ningún tipo para el lomo, la parte trasera o el disco.
 - **Carátula:** proporción 3:4 y sin logos de plataforma, así que la franja de PS5 se dibuja con código. Como es más alta que el frente de la caja, se recorta, sobre todo por abajo, porque la mayoría de los títulos están arriba. En una muestra de 7, el tamaño original iba de 600x800 a 1851x2468.
 - **Uso:** por ahora el proyecto es personal y no comercial, así que se usa el acceso gratuito. Si se vuelve comercial, hay que hacer un acuerdo con IGDB.
@@ -203,7 +208,7 @@ El texto del lomo y la parte trasera se dibuja en un `<canvas>` 2D, y esa imagen
 
 ### Dónde entra la IA
 
-La IA sirve más para **crear el entorno** (el estante, la habitación) que para las cajas:
+La IA sirve para **crear el entorno** (el estante, la habitación) y, más adelante, para **pulir la carcasa** del juego (sección 8):
 
 - Herramientas de texto o imagen a modelo 3D: **Meshy**, **Tripo**, **Higgsfield**.
 - Ejemplo de prompt: *"estante de madera estilo gamer con luces LED"*.
@@ -361,15 +366,32 @@ La página **no habla directamente con IGDB**, sino a través del backend:
 
 ## 8. Pendiente por definir
 
+- [ ] Bases del proyecto: linting, arquitectura y pruebas (ver abajo).
 - [ ] Base de datos y autenticación.
 - [ ] Modelo de datos de la biblioteca (ítems con tipo, estados de juego, reseñas, lista de deseos).
 - [ ] Diseño del estante y del entorno 3D.
 - [ ] Interacción exacta al sacar y girar una caja.
 - [ ] Almacenamiento de los modelos 3D a largo plazo (ver abajo).
 - [ ] Abrir la caja y ver el disco por dentro (ver abajo).
-- [ ] Cajas distintas según la consola (ver abajo).
+- [ ] Cajas de PS4, PS3, PS2 y PS1 (ver abajo).
+- [ ] Modelo 3D de la carcasa hecho con IA (ver abajo).
 - [ ] Qué va en la parte trasera: la contraportada del juego, como hoy, o los datos personales, como plantea la sección 5.
 - [ ] De dónde salen el lomo y la contraportada de cada juego, ya que el plan solo toma de IGDB la carátula frontal (ver abajo).
+
+### Bases del proyecto
+
+Hasta ahora todo ha sido un prototipo, hecho sobre todo para probar el modelado 3D. Antes de que el código crezca, hay que definir las bases.
+
+**Lo que ya hay:** TypeScript en modo estricto y un solo archivo con las funciones de servidor que piden datos de juegos, con IGDB detrás.
+
+**Por definir:**
+
+- [ ] **Linting y formato:** qué herramientas usar y con qué reglas.
+- [ ] **Arquitectura:** cómo se organizan las carpetas, qué parte puede usar a cuál y dónde se conectan los proveedores externos.
+- [ ] **Reglas del código:** las que siempre se deben cumplir y cómo comprobarlas de forma automática, para que también guíen a los agentes de IA.
+- [ ] **Solicitudes:** si se usa TanStack Query, cómo se manejan los errores y qué se guarda en caché.
+- [ ] **Pruebas:** qué se prueba y con qué herramienta, con respuestas grabadas de IGDB para no depender de la red.
+- [ ] **Revisión automática en GitHub:** correr el linting, los tipos, las pruebas y la compilación con cada cambio.
 
 ### Fuentes para el lomo, la parte trasera y el disco
 
@@ -420,13 +442,32 @@ El catálogo incluye juegos que solo salieron en digital, y en PS5 hay muy pocos
 
 ### Cajas distintas según la consola
 
-**Mejora a futuro:** un mismo juego puede existir en varias consolas, y cada una tiene su propia caja. Por ejemplo, GTA V en PS5 y Winning Eleven en PS2 no comparten ni el estuche ni el diseño de la portada.
+Un mismo juego puede existir en varias consolas, y cada una tiene su propia caja. Por ejemplo, GTA V en PS5 y Winning Eleven en PS2 no comparten ni el estuche ni el diseño de la portada.
 
-**Alcance inicial:** soportar solo dos o tres tipos de caja. Hoy existe únicamente la de PS5.
+**Decisión (2026-12-19):** por ahora el foco es solo PlayStation. Hoy existe únicamente la caja de PS5.
 
-**Qué cambia en cada tipo:** las proporciones, el color del plástico y el diseño de la portada y el lomo.
+**Cajas por revisar:**
 
-**Por definir:** cuáles son las otras una o dos consolas del inicio.
+- [ ] PS4
+- [ ] PS3
+- [ ] PS2
+- [ ] PS1
+
+**Qué revisar en cada una:**
+
+- Medidas y forma del estuche, incluido el grosor del lomo.
+- Color y transparencia del plástico.
+- Diseño del frente y del lomo: dónde van la franja y el logo de la consola.
+- Diferencias entre regiones, si las hay.
+
+**Además:** la app tiene que saber para qué consolas salió cada juego, para no mostrar una caja que no existe. Por ejemplo, Ghost of Tsushima salió primero en PS4, y la versión de PS5 es la Director's Cut. IGDB da las plataformas de cada juego.
+
+### Pulir la carcasa con IA
+
+**Decisión (2026-12-19):** la caja actual se queda así por ahora, porque es un prototipo. Más adelante se generará su modelo 3D con IA, porque la carcasa en sí todavía se ve muy básica. El problema no es tanto la luz.
+
+- **Qué se reutiliza:** lo que ya aprendimos con la caja actual, como las medidas, el papel y la funda continuos, el plástico translúcido y los reflejos (ver "Cómo está hecha la caja").
+- **Por definir:** con qué herramienta generarla.
 
 ### Abrir la caja y ver el disco
 
