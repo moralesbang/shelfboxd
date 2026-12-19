@@ -11,8 +11,9 @@
 
 ### Por dónde seguir
 
-1. Elegir el siguiente paso: traer juegos reales desde IGDB (Fase 2) o hacer el segundo tipo de caja (sección 8).
-2. Reescribir el `README.md`, que todavía es el de la plantilla. Es importante porque el proyecto es de portafolio.
+1. **Siguiente paso: conectar la caja con IGDB** (Fase 2). Las credenciales ya funcionan y están en `.env.local`.
+2. Hacer el segundo tipo de caja (sección 8).
+3. Reescribir el `README.md`, que todavía es el de la plantilla. Es importante porque el proyecto es de portafolio.
 
 ### Cómo está hecha la caja
 
@@ -87,10 +88,26 @@ Pasos:
 
 ### Fase 2 — Datos reales de IGDB
 
-- Crear credenciales de IGDB.
+**Primero, las credenciales** (listas desde el 2026-12-19; gratis para uso no comercial). Para volver a crearlas:
+
+1. Crear una cuenta de Twitch, o usar una existente, y activar la verificación en dos pasos.
+2. Registrar una aplicación en el [portal de desarrolladores de Twitch](https://dev.twitch.tv/console/apps): URL de redirección `https://localhost` y tipo de cliente **Confidential**.
+3. Generar el Client Secret y guardarlo junto con el Client ID en `.env.local`, como `IGDB_CLIENT_ID` e `IGDB_CLIENT_SECRET`. No deben llevar el prefijo `VITE_`, porque eso los expondría en el navegador.
+4. Pedir un token y hacer una primera consulta de prueba.
+
+**Después, la integración:**
+
 - Consultar IGDB desde una **función de servidor** de TanStack Start (las credenciales nunca llegan al navegador).
 - La caja toma la carátula y el nombre del juego desde IGDB.
 - Dibujar el lomo con el nombre del juego usando un `<canvas>` 2D como textura.
+
+**Lo que se sabe de IGDB (investigado el 2026-12-19 en su [documentación oficial](https://api-docs.igdb.com/)):**
+
+- **Límites:** 4 solicitudes por segundo, 8 abiertas a la vez y 500 resultados por solicitud. El token dura unos 60 días y hay que renovarlo.
+- **Imágenes de la caja:** solo el frente. La lista `image_types`, consultada con las credenciales, no tiene ningún tipo para el lomo, la parte trasera o el disco.
+- **Carátula:** proporción 3:4 y sin logos de plataforma, así que la franja de PS5 habría que dibujarla. En una muestra de 7, el tamaño original iba de 600x800 a 1851x2468.
+- **Uso:** por ahora el proyecto es personal y no comercial, así que se usa el acceso gratuito. Si se vuelve comercial, hay que hacer un acuerdo con IGDB.
+- **Por aclarar si el proyecto crece:** IGDB permite guardar sus datos, pero el [acuerdo general de Twitch](https://legal.twitch.com/legal/developer-agreement/) limita la caché a 24 horas salvo autorización y prohíbe mezclar sus datos con otros.
 
 ### Fase 3 — El estante
 
@@ -345,7 +362,54 @@ La página **no habla directamente con IGDB**, sino a través del backend:
 - [ ] Abrir la caja y ver el disco por dentro (ver abajo).
 - [ ] Cajas distintas según la consola (ver abajo).
 - [ ] Qué va en la parte trasera: la contraportada del juego, como hoy, o los datos personales, como plantea la sección 5.
-- [ ] De dónde salen el lomo y la contraportada de cada juego, ya que el plan solo toma de IGDB la carátula frontal.
+- [ ] De dónde salen el lomo y la contraportada de cada juego, ya que el plan solo toma de IGDB la carátula frontal (ver abajo).
+
+### Fuentes para el lomo, la parte trasera y el disco
+
+**Investigado el 2026-12-19:** ninguna de las fuentes que se pudieron verificar tiene estas imágenes para la mayoría de los juegos modernos. Por eso el lomo y la parte trasera dibujados con código quedan como respaldo.
+
+#### Para investigar: LaunchBox
+
+[LaunchBox Games Database](https://gamesdb.launchbox-app.com) es un catálogo de videojuegos de varias consolas, hecho por su comunidad. No tiene relación con PlayStation. De ahí salió el frente de GTA V que se usa en local.
+
+- **Qué ofrece:** frente, lomo, parte trasera y disco, con la región de cada imagen.
+- **Cómo se accede:** no tiene API. Publica cada día un archivo con todo el catálogo (112 MB comprimido, 531 MB en XML), así que habría que importarlo a una base de datos propia. Hay una [solicitud abierta para que hagan una API](https://feedback.launchbox-app.com/submissions/6805429ae5576641a06e5ae6).
+- **Calidad:** en PS5, los lomos de la muestra eran angostos y de baja resolución. El de GTA V mide 67x800.
+- **Uso en la caja 3D:** el navegador no puede cargar sus imágenes directamente como texturas. Tendrían que pasar por nuestro servidor.
+
+Juegos con frente, lomo y parte trasera de la misma región:
+
+| Consola | De los 100 más votados | De todo el catálogo |
+|---|---|---|
+| PS5 | 55 | 118 de 1.080 |
+| PS4 | 55 | 312 de 4.854 |
+| Switch | 80 | 330 de 8.937 |
+| PS3 | 74 | 558 de 2.606 |
+| PS2 | 100 | 2.601 de 4.788 |
+| Xbox Series | 0 | 0 de 132 |
+
+El catálogo incluye juegos que solo salieron en digital, y en PS5 hay muy pocos votos, así que ese top es poco confiable.
+
+**El permiso de uso no está claro:**
+
+- En un [mensaje antiguo del foro](https://forums.launchbox-app.com/topic/30123-launchbox-games-db-external-scraper/), alguien del equipo habría dicho que los datos son libres para cualquier aplicación. Falta confirmarlo en la fuente.
+- Su `robots.txt` no permite descargar archivos `.zip` de forma automática y bloquea a los rastreadores de IA.
+- No se encontró una página de términos ni una licencia para las imágenes. Los derechos de las carátulas son de las editoras.
+
+**Preguntas por resolver:**
+
+- [ ] ¿Permiten usar el archivo diario y las imágenes en un sitio público no comercial? Lo mejor es preguntarles por escrito.
+- [ ] ¿Hay que darles crédito? ¿Cómo?
+- [ ] ¿Se pueden guardar copias de las imágenes en nuestro servidor?
+- [ ] ¿Qué tan bien coinciden sus juegos con los de IGDB? Se puede probar con 50 juegos.
+
+#### Otras fuentes
+
+| Fuente | Qué aporta | Límite |
+|---|---|---|
+| [GameTDB](https://www.gametdb.com/Switch/Downloads) | La mejor para Switch: la carátula completa en una sola imagen | No se vieron secciones de PS4, PS5 ni Xbox; no indica la licencia de las imágenes |
+| [ScreenScraper](https://www.screenscraper.fr/webapi2.php) | Frente, lomo, parte trasera y disco | Hay que pedir acceso en su foro; cobertura sin verificar |
+| [MobyGames](https://www.mobygames.com/info/api/) | Frente, parte trasera y disco | De pago, desde unos $10 al mes; precio y cobertura sin verificar |
 
 ### Cajas distintas según la consola
 
@@ -361,7 +425,7 @@ La página **no habla directamente con IGDB**, sino a través del backend:
 
 **Decisión por ahora (2026-12-18):** queda fuera del prototipo. Se probó y técnicamente funciona, pero depende de tener imágenes de los discos. La prueba quedó solo en local, en `docs/GameCase-opening.tsx.local`.
 
-**Por investigar:** si existe una fuente con imágenes de discos de buena calidad para la mayoría de los juegos. Si no existe, la función no va.
+**Investigado el 2026-12-19:** no se encontró una fuente con buenos discos para la mayoría de los juegos. La mejor es LaunchBox, que los tiene para 129 de 1.080 juegos de PS5, de unos 770 píxeles. Por ahora la función no va.
 
 ### Almacenamiento de los modelos 3D
 
