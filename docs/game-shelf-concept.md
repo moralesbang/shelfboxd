@@ -1,0 +1,361 @@
+# Shelfboxd — Concepto técnico y plan de acción
+
+> Documento vivo. Recoge las decisiones, la comprensión técnica y el plan del proyecto.
+> Proyecto principal de portafolio.
+
+---
+
+## 1. La idea
+
+**Shelfboxd** es una página web estilo **Letterboxd, empezando por videojuegos**: cada persona registra los juegos que ha jugado, los califica, los reseña y arma su lista de pendientes.
+
+La diferencia está en dos ejes:
+
+1. **Experiencia inmersiva**: cada usuario tiene un **estante de juegos en 3D**. Puede sacar una caja, girarla casi como si la tuviera en la mano, ver la carátula y su información (cuándo lo jugó, qué le pareció).
+2. **Uso de los datos**: un juego no se "ve" como una película; se juega de muchas formas. Por eso se registra *cómo* se jugó, no solo *si* se jugó.
+
+### Alcance
+
+- **Se empieza con juegos.**
+- **A futuro**, una de las ideas es extenderlo a **libros** y **películas** (con una interfaz mejor que la de Letterboxd), y quizá a otros hobbies. Por eso la estructura se diseña genérica desde el principio (ver sección 9).
+- **Solo web.** Por ahora no habrá app móvil.
+
+### El nombre
+
+- Mantiene el guiño a Letterboxd, así que la referencia se entiende de inmediato.
+- Habla del **estante** (*shelf*), que es lo que diferencia la experiencia.
+- Un estante sirve para cualquier colección, así que el nombre no queda amarrado a los juegos.
+
+---
+
+## 2. Plan de acción
+
+### Fase 1 — Crear el prototipo
+
+**Objetivo:** perderle el miedo al 3D. Una sola caja de juego que gira en pantalla con una carátula real encima. Si esto funciona, ya está el corazón de Shelfboxd; lo demás es repetir esa caja y darle datos.
+
+Pasos:
+
+1. Crear el proyecto con **TanStack Start** (no con Vite solo: TanStack Start ya corre sobre Vite, así que el prototipo no se desecha, es la base del proyecto).
+2. Instalar `three`, `@react-three/fiber` y `@react-three/drei`.
+3. Montar una escena con `Canvas`, una luz ambiental y una direccional.
+   - Three.js necesita el navegador, así que el `Canvas` debe renderizarse **solo en el cliente**, no en el servidor.
+4. Dibujar una caja con las **proporciones de un estuche de juego** (alto, ancho y un lomo delgado).
+5. Descargar cualquier carátula y pegarla como **textura en la cara frontal**.
+6. Agregar `OrbitControls` para girar la caja con el mouse.
+
+**Listo cuando:** la caja se ve con su carátula, se puede girar con el mouse y la página carga sin errores.
+
+### Fase 2 — Datos reales de IGDB
+
+- Crear credenciales de IGDB.
+- Consultar IGDB desde una **función de servidor** de TanStack Start (las credenciales nunca llegan al navegador).
+- La caja toma la carátula y el nombre del juego desde IGDB.
+- Dibujar el lomo con el nombre del juego usando un `<canvas>` 2D como textura.
+
+### Fase 3 — El estante
+
+- Repetir la caja varias veces sobre un estante.
+- Animación de **sacar la caja del estante** y girarla (react-spring o GSAP).
+- Ficha del juego flotando con `Html` de Drei.
+- Opcional: generar el estante o el entorno con IA y cargarlo como GLB.
+
+### Fase 4 — Usuarios y biblioteca
+
+- Autenticación.
+- Base de datos con el modelo de **ítems con tipo** (ver sección 9).
+- Agregar juegos a la biblioteca con fecha, calificación y cómo se jugó.
+- La parte trasera de la caja muestra los datos personales.
+
+### Fase 5 — Lo social
+
+- Perfil público con el estante.
+- Reseñas y comentarios.
+- Lista de deseos.
+
+### Futuro
+
+- Extender a **libros** (Open Library) y **películas** (TMDB).
+
+---
+
+## 3. Stack tecnológico
+
+| Necesidad | Tecnología |
+|---|---|
+| Framework web | **TanStack Start** (sobre Vite) |
+| Gestor de paquetes | Bun |
+| UI | React |
+| 3D | Three.js + React Three Fiber |
+| Ayudas 3D | Drei |
+| Animación (sacar la caja, girarla) | react-spring o GSAP |
+| Catálogo de juegos | API de IGDB (gratuita) |
+| Modelos del entorno | IA (Meshy / Tripo / Higgsfield) → GLB → limpieza en Blender |
+| Base de datos | Por definir |
+
+### Por qué TanStack Start
+
+- **Corre sobre Vite**: el prototipo es la misma base sobre la que crece el proyecto; no hay migración.
+- **Renderizado en servidor**: los perfiles públicos cargan rápido, se ven bien al compartir el enlace y se posicionan en buscadores.
+- **Funciones de servidor**: permiten esconder las credenciales de IGDB sin montar un backend aparte al principio.
+- **Enrutador con tipado fuerte**, lo más fuerte del ecosistema TanStack.
+- Se descartó Next.js por preferencia personal (no gusta su filosofía ni la empresa detrás).
+
+**A tener en cuenta:** es más joven que Next.js, así que hay menos ejemplos y tutoriales. Para un proyecto de portafolio, eso hasta suma.
+
+---
+
+## 4. Funcionalidades
+
+### Perfil público
+- Estante con los juegos jugados, visible para otras personas.
+
+### Lista de deseos
+- Juegos que quiero jugar más adelante: "esto me gustaría jugarlo", e irlo guardando.
+
+### Registro de cada juego
+- Calificación (rating).
+- Comentario o reseña.
+- Fecha en que lo jugó.
+- **Qué tanto lo jugó** (el diferenciador frente a Letterboxd):
+  - Modo historia completado.
+  - Jugó el online.
+  - Todavía lo juega.
+
+---
+
+## 5. La experiencia inmersiva: cómo funciona
+
+### La idea central: un solo modelo, muchas texturas
+
+No hace falta generar un modelo 3D distinto para cada juego. Una caja de videojuego es, en el fondo, un **prisma rectangular**. Se hace **un único modelo genérico** de caja y lo que cambia entre juegos es la **imagen que se le pega encima** (la textura):
+
+| Cara de la caja | Contenido | Origen |
+|---|---|---|
+| Frente | Carátula del juego | API de IGDB |
+| Lomo | Nombre del juego | Dibujado con código |
+| Parte trasera | Fecha en que lo jugó, calificación, cómo lo jugó | Dibujado con código a partir de la biblioteca del usuario |
+
+El texto del lomo y la parte trasera se dibuja en un `<canvas>` 2D, y esa imagen se convierte en textura. Así cada caja se ve única sin modelar nada a mano.
+
+### Dónde entra la IA
+
+La IA sirve más para **crear el entorno** (el estante, la habitación) que para las cajas:
+
+- Herramientas de texto o imagen a modelo 3D: **Meshy**, **Tripo**, **Higgsfield**.
+- Ejemplo de prompt: *"estante de madera estilo gamer con luces LED"*.
+- **Pedir siempre el formato GLB.**
+- Los modelos generados a veces salen pesados o imperfectos: **Blender** (gratuito) sirve para limpiarlos y aligerarlos.
+
+> Aclaración: cuando hablamos de "modelo" nos referimos al **modelo 3D** (el objeto: forma, superficies y texturas guardados en un archivo), no a un modelo de IA. La IA es la herramienta que lo fabrica.
+
+---
+
+## 6. Conceptos básicos de 3D en la web
+
+### Three.js
+
+Librería de JavaScript puro para 3D en el navegador (sobre WebGL). Es **agnóstica**: no depende de ningún framework.
+
+Se puede pensar como **un pequeño estudio de cine dentro del navegador**:
+
+| Pieza | Qué es |
+|---|---|
+| **Escena** | El escenario donde se ponen las cosas. |
+| **Cámara** | Decide desde dónde se mira. |
+| **Luces** | Sin luz todo se ve negro. |
+| **Renderizador** | Dibuja todo en pantalla muchas veces por segundo. |
+
+Cada objeto se arma con dos partes:
+
+- **Geometría**: la forma.
+- **Material**: cómo se ve la superficie (textura, brillo, color).
+
+### Puentes de Three.js con cada framework
+
+| Framework | Librería |
+|---|---|
+| **React** | **React Three Fiber** (estándar de facto) |
+| Vue | TresJS |
+| Svelte | Threlte |
+| Angular | Angular Three |
+
+**React Three Fiber** no es oficial de React: lo mantiene el colectivo de código abierto **Poimandres** (los mismos de Zustand y Drei). Es muy maduro y en el ecosistema React prácticamente no tiene competencia seria.
+
+### Drei
+
+Colección de componentes ya listos para React Three Fiber ("drei" significa "tres" en alemán). Resuelve lo tedioso:
+
+- `useGLTF` → cargar modelos GLB.
+- `OrbitControls` → girar la cámara con el mouse.
+- `Html` → poner elementos normales de React flotando sobre un objeto 3D (por ejemplo, la ficha del juego sobre la caja).
+- Texto 3D, ambientes de iluminación realistas, etc.
+
+### GLB / glTF
+
+- **glTF** es un formato abierto del **Khronos Group** (el mismo consorcio detrás de WebGL).
+- glTF viene en varias partes (un JSON que describe el objeto + imágenes y datos aparte).
+- **GLB** es la versión binaria: **todo en un solo archivo** (forma, materiales, texturas e incluso animaciones).
+- Le dicen "el JPG del 3D": liviano, pensado para la web y casi todas las herramientas lo exportan.
+- Se puede comprimir con **Draco** para bajar mucho el peso; importante si el estante tiene muchas cosas.
+
+### Ejemplo mínimo con React
+
+```bash
+bun add three @react-three/fiber @react-three/drei
+```
+
+```jsx
+import { Canvas } from '@react-three/fiber'
+import { OrbitControls, useGLTF } from '@react-three/drei'
+
+function Estante() {
+  const { scene } = useGLTF('/modelos/estante.glb')
+  return <primitive object={scene} position={[0, -1, 0]} />
+}
+
+export default function App() {
+  return (
+    <Canvas camera={{ position: [0, 1, 5] }}>
+      <ambientLight intensity={0.5} />
+      <directionalLight position={[3, 5, 2]} />
+      <Estante />
+      <OrbitControls />
+    </Canvas>
+  )
+}
+
+useGLTF.preload('/modelos/estante.glb')
+```
+
+- `Canvas` crea la escena, la cámara y el renderizador de una vez.
+- `ambientLight` ilumina todo por igual; `directionalLight` hace de sol y da volumen.
+- `Estante` carga el GLB y lo pone en la escena.
+- `OrbitControls` permite girar la cámara con el mouse.
+- `useGLTF.preload` precarga el archivo para que no tarde al aparecer.
+
+---
+
+## 7. Componentes y cómo interactúan
+
+```
+                 ┌─────────────────────────────────────┐
+                 │            PÁGINA WEB               │
+                 │                                     │
+                 │  ┌──────────────┐  ┌──────────────┐ │
+                 │  │ EXPERIENCIA  │  │  INTERFAZ    │ │
+                 │  │ INMERSIVA 3D │  │  NORMAL      │ │
+                 │  │              │  │              │ │
+                 │  │ • Estante    │  │ • Búsqueda   │ │
+                 │  │ • Caja       │  │ • Perfil     │ │
+                 │  │ • Ficha      │  │ • Reseñas    │ │
+                 │  └──────▲───────┘  └──────▲───────┘ │
+                 └─────────┼─────────────────┼─────────┘
+                           │                 │
+          modelos GLB      │    datos de     │
+       ┌───────────────────┤    la biblioteca│
+       │                   │                 │
+┌──────┴───────┐     ┌─────┴─────────────────┴─────┐      ┌──────────────┐
+│ ARCHIVOS 3D  │     │          BACKEND            │◄────►│    IGDB      │
+│ (estante,    │     │                             │      │ (catálogo de │
+│  entorno,    │     │ • Usuarios                  │      │  juegos y    │
+│  hechos con  │     │ • Biblioteca de cada uno    │      │  carátulas)  │
+│  IA)         │     │ • Reseñas y calificaciones  │      └──────────────┘
+└──────────────┘     └──────────────┬──────────────┘
+                                    │
+                             ┌──────▼──────┐
+                             │ BASE DE     │
+                             │ DATOS       │
+                             └─────────────┘
+```
+
+### Las piezas
+
+- **Página web**, con dos caras que conviven:
+  - **Experiencia inmersiva 3D**: el estante, la caja que se saca y gira, y la ficha que aparece encima.
+  - **Interfaz normal** (React de siempre): buscar un juego, ver un perfil, leer reseñas.
+- **Backend**: el corazón de los datos propios. Usuarios, qué juegos tiene cada uno, cuándo los jugó, cómo los jugó, calificaciones y reseñas. Al principio pueden ser las **funciones de servidor de TanStack Start**, sin un servicio aparte.
+- **Base de datos**: donde el backend guarda todo lo anterior.
+- **IGDB**: catálogo externo. No se guarda nada propio ahí, solo se consulta (nombres, carátulas, fechas de lanzamiento, plataformas).
+- **Archivos 3D**: GLB estáticos (estante, habitación) que la página carga directamente.
+
+### Decisión importante
+
+La página **no habla directamente con IGDB**, sino a través del backend:
+
+- IGDB pide credenciales que no deben quedar expuestas en el navegador.
+- Permite guardar en caché lo que ya se consultó.
+
+### Flujo principal
+
+1. El usuario busca un juego.
+2. El backend lo trae de IGDB.
+3. El usuario lo agrega con su fecha, calificación y cómo lo jugó.
+4. Se guarda en la base de datos.
+5. Al abrir su estante, cada caja toma la **carátula de IGDB** y los **datos personales de su biblioteca**.
+
+---
+
+## 8. Pendiente por definir
+
+- [ ] Base de datos y autenticación.
+- [ ] Modelo de datos de la biblioteca (ítems con tipo, estados de juego, reseñas, lista de deseos).
+- [ ] Diseño del estante y del entorno 3D.
+- [ ] Interacción exacta al sacar y girar una caja.
+- [ ] Almacenamiento de los modelos 3D a largo plazo (ver abajo).
+- [ ] Abrir la caja y ver el disco por dentro (ver abajo).
+- [ ] Cajas distintas según la consola (ver abajo).
+
+### Cajas distintas según la consola
+
+**Mejora a futuro:** un mismo juego puede existir en varias consolas, y cada una tiene su propia caja. Por ejemplo, GTA V en PS5 y Winning Eleven en PS2 no comparten ni el estuche ni el diseño de la portada.
+
+**Alcance inicial:** soportar solo dos o tres tipos de caja. Hoy existe únicamente la de PS5.
+
+**Qué cambia en cada tipo:** las proporciones, el color del plástico y el diseño de la portada y el lomo.
+
+**Por definir:** cuáles son las otras una o dos consolas del inicio.
+
+### Abrir la caja y ver el disco
+
+**Decisión por ahora (2026-12-18):** queda fuera del prototipo. Se probó y técnicamente funciona, pero depende de tener imágenes de los discos.
+
+**Por investigar:** si existe una fuente con imágenes de discos de buena calidad para la mayoría de los juegos. Si no existe, la función no va.
+
+### Almacenamiento de los modelos 3D
+
+**Decisión por ahora (2026-12-18):** los modelos se guardan en el repositorio, en `public/models/`, en formato GLB. La página los carga desde `/models/<archivo>.glb`.
+
+**Preocupación para más adelante:** si los archivos pesan mucho o son muchos, el historial de Git crece y clonar el repositorio se vuelve lento. Opciones por evaluar cuando eso pase:
+
+- **Railway Buckets:** almacenamiento compatible con S3 en la misma plataforma donde se planea alojar el proyecto. [Cuesta $0.015 por GB al mes y la salida de datos del bucket es gratis](https://docs.railway.com/storage-buckets). Los buckets son privados: habría que servir los modelos con URLs firmadas o a través del servidor, y en ese segundo caso sí se cobra la salida de datos del servicio.
+- **Git LFS:** los archivos siguen ligados al repositorio, pero se almacenan aparte.
+
+---
+
+## 9. Diseño genérico para varios tipos de colección
+
+Se empieza con juegos, pero como la idea a futuro es extenderlo a libros y películas, conviene pensarlo así desde ya. Así no hay que rehacer nada cuando se agreguen los demás.
+
+### Datos: "ítems" con un tipo
+
+En vez de diseñar la base de datos alrededor de "juegos", se diseña alrededor de **ítems**, cada uno con un **tipo**:
+
+| Tipo de ítem | Fuente de datos externa |
+|---|---|
+| Juego | IGDB |
+| Película | TMDB |
+| Libro | Open Library |
+
+- La biblioteca del usuario guarda referencias a ítems, sin importar el tipo.
+- Lo común (calificación, reseña, fecha, lista de deseos) vale para todos los tipos.
+- Cada tipo puede tener sus propios campos. Por ejemplo, "qué tanto lo jugó" (historia, online, todavía lo juega) es propio de los juegos.
+- En el backend, cada fuente externa se conecta detrás de una misma interfaz, para que agregar un tipo nuevo sea agregar un conector nuevo.
+
+### 3D: misma lógica, distintas formas
+
+La caja de juego, el estuche de película y el libro son **formas distintas con la misma lógica de textura encima**: un modelo genérico por tipo, y la carátula y los datos personales pegados como texturas.
+
+### Decisión
+
+- **Empezar solo con juegos**, con la estructura genérica desde el principio.
