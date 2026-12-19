@@ -8,7 +8,10 @@ import {
 import { Canvas } from '@react-three/fiber'
 import { MathUtils } from 'three'
 
+import type { Game } from '#/games/game'
+
 import { CASE_HEIGHT, GameCase } from './GameCase'
+import type { CasePaper } from './GameCase'
 
 // Set VITE_COVER_DIR in .env.local to preview a cover that must not be committed.
 const COVER_DIR = import.meta.env.VITE_COVER_DIR ?? '/covers/ember-hollow'
@@ -34,7 +37,10 @@ const SLEEVE_STRIPS = [
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export function GameCaseScene() {
+export function GameCaseScene({ game }: { game?: Game }) {
+  const paper: CasePaper = game
+    ? { kind: 'drawn', game }
+    : { kind: 'scanned', coverDir: COVER_DIR }
   const [skipMotion] = useState(prefersReducedMotion)
   const [isIdle, setIsIdle] = useState(true)
   const idleTimer = useRef<number>(undefined)
@@ -59,7 +65,7 @@ export function GameCaseScene() {
         <directionalLight position={[-2, 3, 5]} intensity={1.2} />
         <directionalLight position={[2, 3, -5]} intensity={1.2} />
         <Suspense fallback={null}>
-          <GameCase coverDir={COVER_DIR} skipMotion={skipMotion} />
+          <GameCase paper={paper} skipMotion={skipMotion} />
         </Suspense>
         <ContactShadows
           position={[0, -CASE_HEIGHT / 2 - 0.08, 0]}

@@ -1,15 +1,35 @@
 import { ClientOnly, createFileRoute } from '@tanstack/react-router'
+import { z } from 'zod'
 
 import { GameCaseScene } from '#/components/GameCaseScene'
+import { gameSlugSchema, getGame } from '#/games/games.functions'
 
-export const Route = createFileRoute('/')({ component: Home })
+export const Route = createFileRoute('/')({
+  // `/?game=elden-ring` shows a real game; without it, the sample case.
+  validateSearch: z.object({ game: gameSlugSchema.optional().catch(undefined) }),
+  loaderDeps: ({ search }) => ({ slug: search.game }),
+  loader: async ({ deps: { slug } }) =>
+    slug ? await getGame({ data: { slug } }) : undefined,
+  component: Home,
+  notFoundComponent: () => <p className="p-8">Game not found.</p>,
+})
 
 function Home() {
+  const game = Route.useLoaderData()
+
   return (
-    <main className="h-dvh bg-neutral-900 text-neutral-300">
+    <main className="relative h-dvh bg-neutral-900 text-neutral-300">
       <ClientOnly fallback={<p className="p-8">Loading 3D scene...</p>}>
-        <GameCaseScene />
+        <GameCaseScene game={game} />
       </ClientOnly>
+      {game && (
+        <a
+          className="absolute bottom-4 left-4 text-sm underline"
+          href={game.sourceUrl}
+        >
+          Game data from IGDB.com
+        </a>
+      )}
     </main>
   )
 }

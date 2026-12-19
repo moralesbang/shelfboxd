@@ -1,16 +1,22 @@
-import { useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { RoundedBox, useTexture } from '@react-three/drei'
-import { useFrame, useThree } from '@react-three/fiber'
+import { useFrame, useLoader, useThree } from '@react-three/fiber'
 import {
+  CanvasTexture,
   CustomBlending,
+  ImageLoader,
   MathUtils,
   OneFactor,
   SRGBColorSpace,
   ZeroFactor,
 } from 'three'
-import type { Group } from 'three'
+import type { Group, Texture } from 'three'
 
+import type { Game } from '#/games/game'
+
+import { paintPaper } from './casePaper'
 import { createWrapGeometry } from './caseWrap'
+import type { WrapSection } from './caseWrap'
 
 // PS5 case proportions (135 x 170 x 14 mm), where 1 scene unit = 100 mm.
 const CASE_WIDTH = 1.35
@@ -45,13 +51,18 @@ const SLEEVE_GEOMETRY = createWrapGeometry(CASE_SIZE, {
 const INTRO_SCALE = 0.6
 const INTRO_TURN = -Math.PI
 
+export type CasePaper =
+  /** A folder with `front.jpg`, `spine.jpg` and `back.jpg`. */
+  | { kind: 'scanned'; coverDir: string }
+  /** Drawn in the browser, for games that only have a cover. */
+  | { kind: 'drawn'; game: Game }
+
 type GameCaseProps = {
-  /** Folder with `front.jpg`, `spine.jpg` and `back.jpg`. */
-  coverDir: string
+  paper: CasePaper
   skipMotion: boolean
 }
 
-export function GameCase({ coverDir, skipMotion }: GameCaseProps) {
+export function GameCase({ paper, skipMotion }: GameCaseProps) {
   const root = useRef<Group>(null)
   const intro = useRef(skipMotion ? 1 : 0)
 
@@ -76,7 +87,11 @@ export function GameCase({ coverDir, skipMotion }: GameCaseProps) {
           position={[SPINE_WIDTH / 2, 0, (side * CASE_DEPTH) / 4]}
         />
       ))}
-      <PaperInsert coverDir={coverDir} />
+      {paper.kind === 'scanned' ? (
+        <ScannedPaper coverDir={paper.coverDir} />
+      ) : (
+        <DrawnPaper game={paper.game} />
+      )}
       <PlasticSleeve />
     </group>
   )
@@ -107,29 +122,45 @@ function Plastic({
   )
 }
 
-/** The printed sheet: matte, because all the shine comes from the sleeve. */
-function PaperInsert({ coverDir }: { coverDir: string }) {
-  const maxAnisotropy = useThree(({ gl }) => gl.capabilities.getMaxAnisotropy())
-  const textures = useTexture(
-    {
-      back: `${coverDir}/back.jpg`,
-      spine: `${coverDir}/spine.jpg`,
-      front: `${coverDir}/front.jpg`,
-    },
-    (loaded) => {
-      for (const texture of Object.values(loaded)) {
-        texture.colorSpace = SRGBColorSpace
-        // Keeps the print sharp when the case is seen from the side.
-        texture.anisotropy = maxAnisotropy
-        texture.needsUpdate = true
-      }
-    },
+function ScannedPaper({ coverDir }: { coverDir: string }) {
+  const textures = useTexture({
+    back: `${coverDir}/back.jpg`,
+    spine: `${coverDir}/spine.jpg`,
+    front: `${coverDir}/front.jpg`,
+  })
+  return <PaperInsert textures={textures} />
+}
+
+function DrawnPaper({ game }: { game: Game }) {
+  const cover = useLoader(ImageLoader, game.coverUrl)
+  const textures = useMemo(() => {
+    const { back, spine, front } = paintPaper(game, cover)
+    return {
+      back: new CanvasTexture(back),
+      spine: new CanvasTexture(spine),
+      front: new CanvasTexture(front),
+    }
+  }, [game, cover])
+
+  useEffect(
+    () => () => Object.values(textures).forEach((texture) => texture.dispose()),
+    [textures],
   )
+
+  return <PaperInsert textures={textures} />
+}
+
+/** The printed sheet: matte, because all the shine comes from the sleeve. */
+function PaperInsert({ textures }: { textures: Record<WrapSection, Texture> }) {
+  const maxAnisotropy = useThree(({ gl }) => gl.capabilities.getMaxAnisotropy())
 
   return (['back', 'spine', 'front'] as const).map((section) => (
     <mesh key={section} geometry={PAPER_GEOMETRIES[section]}>
       <meshStandardMaterial
         map={textures[section]}
+        map-colorSpace={SRGBColorSpace}
+        // Keeps the print sharp when the case is seen from the side.
+        map-anisotropy={maxAnisotropy}
         roughness={1}
         envMapIntensity={0.6}
       />

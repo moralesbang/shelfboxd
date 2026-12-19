@@ -9,11 +9,15 @@
 
 **Fase 1 terminada.** La página de inicio muestra una caja de PS5 en 3D que gira sola y se puede mover con el mouse. Está publicada en [moralesbang/shelfboxd](https://github.com/moralesbang/shelfboxd).
 
+**Fase 2 en su primera versión.** La caja muestra juegos reales de IGDB con `/?game=<slug>`, por ejemplo `/?game=elden-ring`. El slug es el final de la dirección del juego en igdb.com. Necesita las credenciales de la Fase 2 en `.env.local`; sin `?game=`, la página muestra la caja de siempre y no las necesita.
+
 ### Por dónde seguir
 
-1. **Siguiente paso: conectar la caja con IGDB** (Fase 2). Las credenciales ya funcionan y están en `.env.local`.
-2. Hacer el segundo tipo de caja (sección 8).
-3. Reescribir el `README.md`, que todavía es el de la plantilla. Es importante porque el proyecto es de portafolio.
+1. Hacer un buscador de juegos, porque hoy solo se cambia de juego en la dirección.
+2. Definir la infraestructura de las solicitudes: TanStack Query, reglas que el código debe cumplir y respuestas grabadas para probar sin red.
+3. Hacer el segundo tipo de caja (sección 8). Hoy la caja dice "PS5" con cualquier juego, aunque no exista para esa consola.
+4. Pulir lo provisional: "PS5" es texto simple y no el logo, la parte trasera solo lleva el nombre y el resumen en inglés, y la página de juego no encontrado no tiene diseño.
+5. Reescribir el `README.md`, que todavía es el de la plantilla. Es importante porque el proyecto es de portafolio.
 
 ### Cómo está hecha la caja
 
@@ -27,6 +31,9 @@
 | `src/components/GameCaseScene.tsx` | Escena, luces, cámara y giro |
 | `src/components/GameCase.tsx` | La caja: plástico, papel y funda |
 | `src/components/caseWrap.ts` | La forma que envuelve frente, lomo y parte trasera |
+| `src/components/casePaper.ts` | Dibuja el frente, el lomo y la parte trasera con los datos de un juego |
+| `src/games/games.functions.ts` | La única entrada de la app a los datos de juegos |
+| `src/games/igdb.server.ts` | La conexión con IGDB; solo corre en el servidor |
 
 **Cuidado:** las herramientas de desarrollo de TanStack rompen los componentes 3D al guardar cambios. `vite.config.ts` ya excluye los archivos `GameCase*.tsx`. Si un componente 3D nuevo tiene otro nombre, hay que agregarlo ahí.
 
@@ -95,7 +102,7 @@ Pasos:
 3. Generar el Client Secret y guardarlo junto con el Client ID en `.env.local`, como `IGDB_CLIENT_ID` e `IGDB_CLIENT_SECRET`. No deben llevar el prefijo `VITE_`, porque eso los expondría en el navegador.
 4. Pedir un token y hacer una primera consulta de prueba.
 
-**Después, la integración:**
+**Después, la integración** (primera versión hecha el 2026-12-19):
 
 - Consultar IGDB desde una **función de servidor** de TanStack Start (las credenciales nunca llegan al navegador).
 - La caja toma la carátula y el nombre del juego desde IGDB.
@@ -105,7 +112,7 @@ Pasos:
 
 - **Límites:** 4 solicitudes por segundo, 8 abiertas a la vez y 500 resultados por solicitud. El token dura unos 60 días y hay que renovarlo.
 - **Imágenes de la caja:** solo el frente. La lista `image_types`, consultada con las credenciales, no tiene ningún tipo para el lomo, la parte trasera o el disco.
-- **Carátula:** proporción 3:4 y sin logos de plataforma, así que la franja de PS5 habría que dibujarla. En una muestra de 7, el tamaño original iba de 600x800 a 1851x2468.
+- **Carátula:** proporción 3:4 y sin logos de plataforma, así que la franja de PS5 se dibuja con código. Como es más alta que el frente de la caja, se recorta, sobre todo por abajo, porque la mayoría de los títulos están arriba. En una muestra de 7, el tamaño original iba de 600x800 a 1851x2468.
 - **Uso:** por ahora el proyecto es personal y no comercial, así que se usa el acceso gratuito. Si se vuelve comercial, hay que hacer un acuerdo con IGDB.
 - **Por aclarar si el proyecto crece:** IGDB permite guardar sus datos, pero el [acuerdo general de Twitch](https://legal.twitch.com/legal/developer-agreement/) limita la caché a 24 horas salvo autorización y prohíbe mezclar sus datos con otros.
 
