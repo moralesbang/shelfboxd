@@ -2,12 +2,13 @@ import { notFound } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 
-import { findGameBySlug } from './igdb.server'
+import { findGameBySlug, searchGamesByName } from './igdb.server'
+
+// The app asks for game data only through this file, whatever the provider.
 
 /** Only these characters, so a slug can't change the provider query. */
 export const gameSlugSchema = z.string().regex(/^[a-z0-9-]+$/)
 
-/** The only way the app asks for game data; providers stay behind it. */
 export const getGame = createServerFn({ method: 'GET' })
   .validator(z.object({ slug: gameSlugSchema }))
   .handler(async ({ data }) => {
@@ -15,3 +16,7 @@ export const getGame = createServerFn({ method: 'GET' })
     if (!game) throw notFound()
     return game
   })
+
+export const searchGames = createServerFn({ method: 'GET' })
+  .validator(z.object({ text: z.string().max(100) }))
+  .handler(({ data }) => searchGamesByName(data.text))

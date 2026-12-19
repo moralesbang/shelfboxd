@@ -1,10 +1,17 @@
 import { z } from 'zod'
 
-import type { Game } from './game'
+import type { Game, GameMatch } from './game'
 
 const TOKEN_URL = 'https://id.twitch.tv/oauth2/token'
 const API_URL = 'https://api.igdb.com/v4'
 const IMAGE_URL = 'https://images.igdb.com/igdb/image/upload'
+
+// PlayStation 1, 2, 3, 4 and 5.
+const PLATFORMS = '7, 8, 9, 48, 167'
+// Main games, bundles, standalone expansions, remakes, remasters, expanded
+// games and ports. It leaves out downloadable content, mods and updates.
+const GAME_TYPES = '0, 3, 4, 8, 9, 10, 11'
+const MAX_MATCHES = 8
 
 const TOKEN_MARGIN_MS = 60 * 60 * 1000
 
@@ -23,6 +30,15 @@ const gamesSchema = z.array(
     name: z.string(),
     summary: z.string().default(''),
     url: z.url(),
+    cover: z.object({ image_id: z.string() }),
+  }),
+)
+
+const matchesSchema = z.array(
+  z.object({
+    slug: z.string(),
+    name: z.string(),
+    first_release_date: z.number().optional(),
     cover: z.object({ image_id: z.string() }),
   }),
 )
@@ -48,6 +64,52 @@ export async function findGameBySlug(slug: string): Promise<Game | undefined> {
     coverUrl: `${IMAGE_URL}/t_original/${game.cover.image_id}.jpg`,
     sourceUrl: game.url,
   }
+}
+
+/**
+ * Finds PlayStation games, the best known first. It doesn't use the `search`
+ * of IGDB because that one needs whole words, so it fails while you type.
+ */
+export async function searchGamesByName(
+  text: string,
+): Promise<Array<GameMatch>> {
+  const name = text.replace(/[’‘]/g, "'").replace(/["\\*]/g, '').trim()
+  const slug = toSlug(name)
+  if (slug.length < 2) return []
+
+  const matches = matchesSchema.parse(
+    await query(
+      'games',
+      // Slugs have no accents, so "ragnarok" also finds "Ragnarök".
+      // Alternative names have the short ones, such as "GTA".
+      `fields slug, name, first_release_date, cover.image_id;
+       where (name ~ *"${name}"* | slug ~ *"${slug}"*
+         | alternative_names.name ~ *"${name}"*)
+         & platforms = (${PLATFORMS}) & game_type = (${GAME_TYPES})
+         & version_parent = null & cover != null;
+       sort total_rating_count desc; limit ${MAX_MATCHES};`,
+    ),
+  )
+
+  return matches.map((match) => ({
+    slug: match.slug,
+    name: match.name,
+    releaseYear:
+      match.first_release_date === undefined
+        ? undefined
+        : new Date(match.first_release_date * 1000).getUTCFullYear(),
+    thumbnailUrl: `${IMAGE_URL}/t_cover_small/${match.cover.image_id}.jpg`,
+  }))
+}
+
+/** Writes a name the way IGDB does in its addresses. */
+function toSlug(name: string) {
+  return name
+    .normalize('NFD')
+    .replace(/[\p{M}']/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
 }
 
 async function query(endpoint: string, body: string): Promise<unknown> {

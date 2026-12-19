@@ -6,3 +6,12 @@ export type Game = {
   /** Page of the provider that the data comes from, to credit it. */
   sourceUrl: string
 }
+
+/** What a search shows of each game, enough to pick one. */
+export type GameMatch = {
+  slug: string
+  name: string
+  /** Missing when the game has no release date yet. */
+  releaseYear?: number
+  thumbnailUrl: string
+}

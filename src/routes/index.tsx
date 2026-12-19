@@ -2,6 +2,7 @@ import { ClientOnly, createFileRoute } from '@tanstack/react-router'
 import { z } from 'zod'
 
 import { GameCaseScene } from '#/components/GameCaseScene'
+import { GameSearch } from '#/components/GameSearch'
 import { gameSlugSchema, getGame } from '#/games/games.functions'
 
 export const Route = createFileRoute('/')({
@@ -22,6 +23,7 @@ function Home() {
       <ClientOnly fallback={<p className="p-8">Loading 3D scene...</p>}>
         <GameCaseScene game={game} />
       </ClientOnly>
+      <GameSearch />
       {game && (
         <a
           className="absolute bottom-4 left-4 text-sm underline"

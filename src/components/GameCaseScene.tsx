@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
+import type { ComponentRef } from 'react'
 import {
   ContactShadows,
   Environment,
@@ -44,8 +45,12 @@ export function GameCaseScene({ game }: { game?: Game }) {
   const [skipMotion] = useState(prefersReducedMotion)
   const [isIdle, setIsIdle] = useState(true)
   const idleTimer = useRef<number>(undefined)
+  const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
 
   useEffect(() => () => window.clearTimeout(idleTimer.current), [])
+
+  // Each game starts from the front, even if the last one was turned around.
+  useEffect(() => controls.current?.reset(), [game])
 
   const pauseIdle = () => {
     window.clearTimeout(idleTimer.current)
@@ -65,7 +70,12 @@ export function GameCaseScene({ game }: { game?: Game }) {
         <directionalLight position={[-2, 3, 5]} intensity={1.2} />
         <directionalLight position={[2, 3, -5]} intensity={1.2} />
         <Suspense fallback={null}>
-          <GameCase paper={paper} skipMotion={skipMotion} />
+          <GameCase
+            // A new game gets a new case, which plays the intro again.
+            key={game?.coverUrl}
+            paper={paper}
+            skipMotion={skipMotion}
+          />
         </Suspense>
         <ContactShadows
           position={[0, -CASE_HEIGHT / 2 - 0.08, 0]}
@@ -95,6 +105,7 @@ export function GameCaseScene({ game }: { game?: Game }) {
           ))}
         </Environment>
         <OrbitControls
+          ref={controls}
           enablePan={false}
           minDistance={2.5}
           maxDistance={8}
