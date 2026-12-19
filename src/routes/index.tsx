@@ -1,14 +1,15 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { ClientOnly, createFileRoute } from '@tanstack/react-router'
+
+import { GameCaseScene } from '#/components/GameCaseScene'
 
 export const Route = createFileRoute('/')({ component: Home })
 
 function Home() {
   return (
-    <div className="p-8">
-      <h1 className="text-4xl font-bold">Welcome to TanStack Start</h1>
-      <p className="mt-4 text-lg">
-        Edit <code>src/routes/index.tsx</code> to get started.
-      </p>
-    </div>
+    <main className="h-dvh bg-neutral-900 text-neutral-300">
+      <ClientOnly fallback={<p className="p-8">Loading 3D scene...</p>}>
+        <GameCaseScene />
+      </ClientOnly>
+    </main>
   )
 }

@@ -10,7 +10,13 @@ import { nitro } from 'nitro/vite'
 const config = defineConfig({
   resolve: { tsconfigPaths: true },
   plugins: [
-    devtools(),
+    devtools({
+      injectSource: {
+        enabled: true,
+        // React Three Fiber throws on the injected `data-tsd-source` attribute.
+        ignore: { files: ['**/GameCase*.tsx'] },
+      },
+    }),
     nitro({ rollupConfig: { external: [/^@sentry\//] } }),
     tailwindcss(),
     tanstackStart(),

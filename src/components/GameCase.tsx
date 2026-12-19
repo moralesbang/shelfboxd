@@ -1,0 +1,164 @@
+import { useRef } from 'react'
+import { RoundedBox, useTexture } from '@react-three/drei'
+import { useFrame, useThree } from '@react-three/fiber'
+import {
+  CustomBlending,
+  MathUtils,
+  OneFactor,
+  SRGBColorSpace,
+  ZeroFactor,
+} from 'three'
+import type { Group } from 'three'
+
+import { createWrapGeometry } from './caseWrap'
+
+// PS5 case proportions (135 x 170 x 14 mm), where 1 scene unit = 100 mm.
+const CASE_WIDTH = 1.35
+export const CASE_HEIGHT = 1.7
+const CASE_DEPTH = 0.14
+const CORNER_RADIUS = 0.01
+const SPINE_WIDTH = 0.03
+const SHELL_WIDTH = CASE_WIDTH - SPINE_WIDTH
+
+const CASE_SIZE = {
+  width: CASE_WIDTH,
+  depth: CASE_DEPTH,
+  cornerRadius: CORNER_RADIUS,
+}
+
+const PLASTIC_COLOR = '#1450c8'
+
+const PAPER = { height: 1.62, offset: 0.001, openingInset: 0.02 }
+const PAPER_GEOMETRIES = {
+  back: createWrapGeometry(CASE_SIZE, { ...PAPER, section: 'back' }),
+  spine: createWrapGeometry(CASE_SIZE, { ...PAPER, section: 'spine' }),
+  front: createWrapGeometry(CASE_SIZE, { ...PAPER, section: 'front' }),
+}
+
+const SLEEVE_GEOMETRY = createWrapGeometry(CASE_SIZE, {
+  height: 1.68,
+  offset: 0.004,
+  openingInset: 0.012,
+  rippleHeight: 0.0035,
+})
+
+const INTRO_SCALE = 0.6
+const INTRO_TURN = -Math.PI
+
+type GameCaseProps = {
+  /** Folder with `front.jpg`, `spine.jpg` and `back.jpg`. */
+  coverDir: string
+  skipMotion: boolean
+}
+
+export function GameCase({ coverDir, skipMotion }: GameCaseProps) {
+  const root = useRef<Group>(null)
+  const intro = useRef(skipMotion ? 1 : 0)
+
+  useFrame((_, delta) => {
+    if (!root.current) return
+    intro.current = MathUtils.damp(intro.current, 1, 3, delta)
+    root.current.rotation.y = INTRO_TURN * (1 - intro.current)
+    root.current.scale.setScalar(MathUtils.lerp(INTRO_SCALE, 1, intro.current))
+  })
+
+  return (
+    <group ref={root}>
+      <Plastic
+        size={[SPINE_WIDTH, CASE_HEIGHT, CASE_DEPTH]}
+        position={[(SPINE_WIDTH - CASE_WIDTH) / 2, 0, 0]}
+      />
+      {/* Lid and tray: the rounded edges leave a visible seam between them. */}
+      {[1, -1].map((side) => (
+        <Plastic
+          key={side}
+          size={[SHELL_WIDTH, CASE_HEIGHT, CASE_DEPTH / 2]}
+          position={[SPINE_WIDTH / 2, 0, (side * CASE_DEPTH) / 4]}
+        />
+      ))}
+      <PaperInsert coverDir={coverDir} />
+      <PlasticSleeve />
+    </group>
+  )
+}
+
+type Vector3Tuple = [x: number, y: number, z: number]
+
+function Plastic({
+  size,
+  position,
+}: {
+  size: Vector3Tuple
+  position: Vector3Tuple
+}) {
+  return (
+    <RoundedBox
+      args={size}
+      position={position}
+      radius={CORNER_RADIUS}
+      smoothness={4}
+    >
+      <meshPhysicalMaterial
+        color={PLASTIC_COLOR}
+        roughness={0.3}
+        clearcoat={0.6}
+      />
+    </RoundedBox>
+  )
+}
+
+/** The printed sheet: matte, because all the shine comes from the sleeve. */
+function PaperInsert({ coverDir }: { coverDir: string }) {
+  const maxAnisotropy = useThree(({ gl }) => gl.capabilities.getMaxAnisotropy())
+  const textures = useTexture(
+    {
+      back: `${coverDir}/back.jpg`,
+      spine: `${coverDir}/spine.jpg`,
+      front: `${coverDir}/front.jpg`,
+    },
+    (loaded) => {
+      for (const texture of Object.values(loaded)) {
+        texture.colorSpace = SRGBColorSpace
+        // Keeps the print sharp when the case is seen from the side.
+        texture.anisotropy = maxAnisotropy
+        texture.needsUpdate = true
+      }
+    },
+  )
+
+  return (['back', 'spine', 'front'] as const).map((section) => (
+    <mesh key={section} geometry={PAPER_GEOMETRIES[section]}>
+      <meshStandardMaterial
+        map={textures[section]}
+        roughness={1}
+        envMapIntensity={0.6}
+      />
+    </mesh>
+  ))
+}
+
+/**
+ * Clear film over the paper. A black surface added on top draws only its
+ * reflections; alpha stays untouched because the canvas is transparent.
+ */
+function PlasticSleeve() {
+  return (
+    <mesh geometry={SLEEVE_GEOMETRY}>
+      <meshPhysicalMaterial
+        color="black"
+        roughness={0.06}
+        // A high `ior` keeps the front streaks, while a low `specularIntensity`
+        // caps the glare that would hide the cover at grazing angles.
+        ior={2.333}
+        specularIntensity={0.15}
+        blending={CustomBlending}
+        blendSrc={OneFactor}
+        blendDst={OneFactor}
+        blendSrcAlpha={ZeroFactor}
+        blendDstAlpha={OneFactor}
+        transparent
+        depthWrite={false}
+      />
+    </mesh>
+  )
+}
