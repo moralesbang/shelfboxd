@@ -2,8 +2,10 @@ import { useEffect, useMemo, useRef } from 'react'
 import { RoundedBox, useTexture } from '@react-three/drei'
 import { useFrame, useLoader, useThree } from '@react-three/fiber'
 import {
+  BackSide,
   CanvasTexture,
   CustomBlending,
+  DoubleSide,
   ImageLoader,
   MathUtils,
   OneFactor,
@@ -32,7 +34,11 @@ const CASE_SIZE = {
   cornerRadius: CORNER_RADIUS,
 }
 
-const PLASTIC_COLOR = '#1450c8'
+const PLASTIC_COLOR = '#0f5cff'
+
+// The plastic writes no depth, so the order matters: the floor shadow (0) must
+// not darken it, and the shine of the sleeve goes on top.
+const RENDER_ORDER = { plastic: 1, sleeve: 2 }
 
 const PAPER = { height: 1.62, offset: 0.001, openingInset: 0.02 }
 const PAPER_GEOMETRIES = {
@@ -40,6 +46,8 @@ const PAPER_GEOMETRIES = {
   spine: createWrapGeometry(CASE_SIZE, { ...PAPER, section: 'spine' }),
   front: createWrapGeometry(CASE_SIZE, { ...PAPER, section: 'front' }),
 }
+
+const PAPER_INSIDE_GEOMETRY = createWrapGeometry(CASE_SIZE, PAPER)
 
 const SLEEVE_GEOMETRY = createWrapGeometry(CASE_SIZE, {
   height: 1.68,
@@ -92,6 +100,7 @@ export function GameCase({ paper, skipMotion }: GameCaseProps) {
       ) : (
         <DrawnPaper game={paper.game} />
       )}
+      <PaperInside />
       <PlasticSleeve />
     </group>
   )
@@ -99,6 +108,10 @@ export function GameCase({ paper, skipMotion }: GameCaseProps) {
 
 type Vector3Tuple = [x: number, y: number, z: number]
 
+/**
+ * Translucent shell. It uses alpha because `transmission` can't see the page
+ * background behind the transparent canvas, which makes the blue look dull.
+ */
 function Plastic({
   size,
   position,
@@ -112,11 +125,17 @@ function Plastic({
       position={position}
       radius={CORNER_RADIUS}
       smoothness={4}
+      renderOrder={RENDER_ORDER.plastic}
     >
       <meshPhysicalMaterial
         color={PLASTIC_COLOR}
         roughness={0.3}
-        clearcoat={0.6}
+        clearcoat={1}
+        transparent
+        // Low, because each wall you look through adds its own layer of blue.
+        opacity={0.4}
+        side={DoubleSide}
+        depthWrite={false}
       />
     </RoundedBox>
   )
@@ -168,13 +187,23 @@ function PaperInsert({ textures }: { textures: Record<WrapSection, Texture> }) {
   ))
 }
 
+/** The unprinted side of the sheet, seen through the plastic. */
+function PaperInside() {
+  return (
+    <mesh geometry={PAPER_INSIDE_GEOMETRY}>
+      {/* Grey instead of white: little light gets inside a closed case. */}
+      <meshStandardMaterial color="#a8a8a8" roughness={1} side={BackSide} />
+    </mesh>
+  )
+}
+
 /**
  * Clear film over the paper. A black surface added on top draws only its
  * reflections; alpha stays untouched because the canvas is transparent.
  */
 function PlasticSleeve() {
   return (
-    <mesh geometry={SLEEVE_GEOMETRY}>
+    <mesh geometry={SLEEVE_GEOMETRY} renderOrder={RENDER_ORDER.sleeve}>
       <meshPhysicalMaterial
         color="black"
         roughness={0.06}
