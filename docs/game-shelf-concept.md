@@ -411,6 +411,7 @@ Hasta ahora todo ha sido un prototipo, hecho sobre todo para probar el modelado 
 
 - [ ] **Componentes:** construir la librería propia sobre React Aria, que ya está instalada. El buscador todavía no la usa.
 - [ ] **Solicitudes:** si se usa TanStack Query, cómo se manejan los errores y qué se guarda en caché.
+  - Error por corregir: si el servidor responde 502 durante una búsqueda, el buscador falla con un error interno en vez de mostrar "The search failed". Se vio el 2026-12-19, mientras Railway cambiaba de versión.
 - [ ] **Pruebas con respuestas grabadas de IGDB.**
 
 ### Bases del manejo de datos
