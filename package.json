@@ -10,7 +10,8 @@
     "generate-routes": "vite build",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "oxlint && oxfmt --check && tsc --noEmit",
+    "test": "vitest run",
+    "check": "oxlint && oxfmt --check && tsc --noEmit && vitest run",
     "fix": "oxlint --fix && oxfmt",
     "start": "node .output/server/index.mjs"
   },
@@ -39,7 +40,8 @@
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
     "typescript": "^6.0.2",
-    "vite": "^8.0.0"
+    "vite": "^8.0.0",
+    "vitest": "^5.1.2"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

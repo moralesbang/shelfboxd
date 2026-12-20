@@ -1,6 +1,14 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "import"],
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc",
+    "react",
+    "jsx-a11y",
+    "import",
+    "vitest"
+  ],
   "categories": { "correctness": "error", "suspicious": "error" },
   "rules": {
     "import/no-cycle": "error",
@@ -23,7 +31,11 @@
   },
   "overrides": [
     {
-      "files": ["src/**/*.functions.ts", "src/**/*.server.ts"],
+      "files": [
+        "src/**/*.functions.ts",
+        "src/**/*.server.ts",
+        "src/**/*.server.test.ts"
+      ],
       "rules": { "no-restricted-imports": "off" }
     }
   ],
