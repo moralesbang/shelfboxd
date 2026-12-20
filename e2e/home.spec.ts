@@ -27,5 +27,8 @@ test('says so when the search fails', async ({ page }) => {
 
   await page.getByRole('searchbox').fill('bloodborne')
 
-  await expect(page.getByText('The search failed')).toBeVisible()
+  // Drawing the scene without a graphics card slows the whole page on GitHub.
+  await expect(page.getByText('The search failed')).toBeVisible({
+    timeout: 15_000,
+  })
 })
