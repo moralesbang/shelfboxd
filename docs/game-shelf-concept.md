@@ -15,11 +15,12 @@
 
 ### Por dónde seguir
 
-1. Sentar las bases del proyecto: linting, formato, arquitectura, pruebas e infraestructura de las solicitudes (sección 8).
-2. Revisar las cajas de las otras consolas PlayStation: PS4, PS3, PS2 y PS1 (sección 8). Hoy la caja dice "PS5" con cualquier juego, aunque no exista para esa consola.
-3. Pulir a fondo la carcasa, que todavía se ve de prototipo, con un modelo 3D hecho con IA (sección 8).
-4. Pulir lo provisional: "PS5" es texto simple y no el logo, la parte trasera solo lleva el nombre y el resumen en inglés, y la página de juego no encontrado no tiene diseño.
-5. Reescribir el `README.md`, que todavía es el de la plantilla. Es importante porque el proyecto es de portafolio.
+1. Publicar la página (CD): falta elegir dónde (sección 8).
+2. Terminar las bases del proyecto: faltan la infraestructura de las solicitudes y la librería de componentes (sección 8).
+3. Revisar las cajas de las otras consolas PlayStation: PS4, PS3, PS2 y PS1 (sección 8). Hoy la caja dice "PS5" con cualquier juego, aunque no exista para esa consola.
+4. Pulir a fondo la carcasa, que todavía se ve de prototipo, con un modelo 3D hecho con IA (sección 8).
+5. Pulir lo provisional: "PS5" es texto simple y no el logo, la parte trasera solo lleva el nombre y el resumen en inglés, y la página de juego no encontrado no tiene diseño.
+6. Reescribir el `README.md`, que todavía es el de la plantilla. Es importante porque el proyecto es de portafolio.
 
 ### Cómo está hecha la caja
 
@@ -31,11 +32,11 @@
 
 | Archivo | Qué hace |
 |---|---|
-| `src/components/GameCaseScene.tsx` | Escena, luces, cámara y giro |
-| `src/components/GameCase.tsx` | La caja: plástico, papel y funda |
-| `src/components/caseWrap.ts` | La forma que envuelve frente, lomo y parte trasera |
-| `src/components/casePaper.ts` | Dibuja el frente, el lomo y la parte trasera con los datos de un juego |
-| `src/components/GameSearch.tsx` | El buscador de juegos |
+| `src/components/case/GameCaseScene.tsx` | Escena, luces, cámara y giro |
+| `src/components/case/GameCase.tsx` | La caja: plástico, papel y funda |
+| `src/components/case/caseWrap.ts` | La forma que envuelve frente, lomo y parte trasera |
+| `src/components/case/casePaper.ts` | Dibuja el frente, el lomo y la parte trasera con los datos de un juego |
+| `src/components/search/GameSearch.tsx` | El buscador de juegos |
 | `src/games/games.functions.ts` | La única entrada de la app a los datos de juegos |
 | `src/games/igdb.server.ts` | La conexión con IGDB; solo corre en el servidor |
 
@@ -52,6 +53,8 @@
 
 - El código y los commits van en inglés, con Conventional Commits. La conversación y este documento, en español.
 - Los commits y el repositorio llevan solo la autoría del dueño, sin coautores ni créditos a herramientas.
+- `bun run check` revisa linting, formato, tipos y pruebas. `bun run fix` corrige el formato y los errores de linting sencillos.
+- Las reglas para los agentes de IA están en `AGENTS.md`.
 - El servidor de desarrollo corre en el puerto 3000 (`bun run dev`). Se usa para probar y no se detiene.
 
 ---
@@ -159,6 +162,11 @@ Pasos:
 | Animación (sacar la caja, girarla) | react-spring o GSAP |
 | Catálogo de juegos | API de IGDB (gratuita) |
 | Modelos del entorno | IA (Meshy / Tripo / Higgsfield) → GLB → limpieza en Blender |
+| Componentes de la interfaz | React Aria, de Adobe (`react-aria-components`) |
+| Validación de datos | Zod |
+| Linting y formato | Oxlint y Oxfmt |
+| Pruebas unitarias | Vitest |
+| Pruebas end-to-end | Playwright, con Chromium |
 | Base de datos | Por definir |
 
 ### Por qué TanStack Start
@@ -366,7 +374,8 @@ La página **no habla directamente con IGDB**, sino a través del backend:
 
 ## 8. Pendiente por definir
 
-- [ ] Bases del proyecto: linting, arquitectura y pruebas (ver abajo).
+- [ ] Bases del proyecto: faltan los componentes, las solicitudes y la publicación, entre otras cosas (ver abajo).
+- [ ] Sesión para las bases del manejo de datos y el backend (ver abajo).
 - [ ] Base de datos y autenticación.
 - [ ] Modelo de datos de la biblioteca (ítems con tipo, estados de juego, reseñas, lista de deseos).
 - [ ] Diseño del estante y del entorno 3D.
@@ -382,16 +391,33 @@ La página **no habla directamente con IGDB**, sino a través del backend:
 
 Hasta ahora todo ha sido un prototipo, hecho sobre todo para probar el modelado 3D. Antes de que el código crezca, hay que definir las bases.
 
-**Lo que ya hay:** TypeScript en modo estricto y un solo archivo con las funciones de servidor que piden datos de juegos, con IGDB detrás.
+**Hecho (2026-12-19):**
+
+- [x] **Linting y formato:** Oxlint y Oxfmt, sobre el TypeScript estricto que ya había. Oxfmt no toca los archivos Markdown.
+- [x] **Reglas del código:** están en `AGENTS.md`. Oxlint comprueba la dirección entre carpetas, que solo un archivo `*.functions.ts` use un proveedor externo como IGDB, y que no haya dependencias circulares.
+- [x] **Estructura de carpetas:** la interfaz se agrupa por tema (`src/components/case`, `src/components/search`) y cada tipo de datos tiene su carpeta (`src/games`). Las páginas usan la interfaz y la interfaz usa los datos, nunca al revés. Se eligió porque el nombre de la carpeta le dice a un agente dónde buscar.
+- [x] **Componentes pequeños:** se quedan en el archivo del componente que los usa, para que un agente lea menos archivos.
+- [x] **Comando único:** `bun run check`.
+- [x] **Herramientas de pruebas:** Vitest para piezas sueltas del código y Playwright para recorridos completos en un navegador. Se usan las dos.
+- [x] **Primeras pruebas:** con Vitest, para la conexión con IGDB, sin red ni credenciales, y para la forma que envuelve la caja.
+- [x] **Navegador de Playwright:** Chromium sin ventana. No viene con el paquete: cada computadora lo descarga con `bunx playwright install chromium --only-shell --no-remove`.
+
+- [x] **Pruebas end-to-end:** `bun run test:e2e` compila la página y la prueba en el puerto 3100, sin tocar la del 3000. Las primeras comprueban que la caja carga sin errores y que el buscador avisa cuando falla.
+- [x] **CI (revisión automática en GitHub):** corre `bun run check`, la compilación y las pruebas end-to-end con cada push a `main` y cada pull request.
 
 **Por definir:**
 
-- [ ] **Linting y formato:** qué herramientas usar y con qué reglas.
-- [ ] **Arquitectura:** cómo se organizan las carpetas, qué parte puede usar a cuál y dónde se conectan los proveedores externos.
-- [ ] **Reglas del código:** las que siempre se deben cumplir y cómo comprobarlas de forma automática, para que también guíen a los agentes de IA.
+- [ ] **Componentes:** construir la librería propia sobre React Aria, que ya está instalada. El buscador todavía no la usa.
 - [ ] **Solicitudes:** si se usa TanStack Query, cómo se manejan los errores y qué se guarda en caché.
-- [ ] **Pruebas:** qué se prueba y con qué herramienta, con respuestas grabadas de IGDB para no depender de la red.
-- [ ] **Revisión automática en GitHub:** correr el linting, los tipos, las pruebas y la compilación con cada cambio.
+- [ ] **Pruebas con respuestas grabadas de IGDB.**
+- [ ] **CD (publicación automática):** publicar la página cuando un cambio pase la revisión. Falta elegir dónde.
+
+### Bases del manejo de datos
+
+**Pendiente:** dedicarle una sesión completa, aparte de las bases del proyecto. Ahí se define:
+
+- [ ] **Base de datos:** cuál se usa.
+- [ ] **Arquitectura del backend:** cómo se organiza Shelfboxd de ese lado.
 
 ### Fuentes para el lomo, la parte trasera y el disco
 
