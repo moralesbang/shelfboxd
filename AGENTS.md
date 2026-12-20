@@ -9,3 +9,42 @@ Before editing files for a substantial task:
 - Monorepos: when working across packages, run the skill check from the workspace root and prefer the local skill for the package being changed.
 - Multiple matches: prefer the most specific local skill for the package or concern you are changing; load additional skills only when the task spans multiple packages or concerns.
 <!-- intent-skills:end -->
+
+## Project
+
+Shelfboxd is a public portfolio project: a Letterboxd for video games, with physical cases in 3D. Read `docs/game-shelf-concept.md` before planning a feature: it holds the decisions, the status and the next steps. Update it when one of them changes.
+
+## Verification
+
+A change is done when `bun run check` passes: lint, format, types and unit tests. `bun run fix` corrects the format and the simple lint errors. The 3D scene has no visual tests, so also look at visual changes in a browser.
+
+When a change affects what a visitor can do, also run `bun run test:e2e`. It builds the app and tests it on port 3100, which is safe while port 3000 is running. GitHub runs both commands on every push to `main` and every pull request.
+
+The owner usually has the app running on port 3000. Use that server and leave it running. A second one would share `node_modules/.vite` and damage its cache.
+
+## Structure
+
+Imports go one way: `src/routes` → `src/components/<topic>` → data folders. The linter enforces it.
+
+- `src/routes` puts pages together.
+- `src/components` has one folder per topic of the interface, such as `case` or `search`.
+- Each kind of data has its own folder in `src`, such as `games`. Its types, in a file such as `game.ts`, name no provider.
+
+Create a folder when its first file exists.
+
+## Code
+
+- Keep the small parts of a component in its file, so that a change needs few reads. Move one out when another file uses it.
+- Each provider has its own adapter, a `*.server.ts` file. It validates every answer with Zod and turns it into the types of the app.
+- The interface gets data through the server functions of a `*.functions.ts` file, the only place that imports an adapter.
+- Name 3D components `GameCase*.tsx`. TanStack devtools breaks React Three Fiber, and `vite.config.ts` excludes them by that name.
+- Build interface controls on `react-aria-components`.
+- Keep unit tests next to the code, as `*.test.ts`. Test what a caller can observe, and replace `fetch` so that they need no network or credentials.
+- Put end-to-end tests in `e2e/`, as `*.spec.ts`. Stop the requests to `/_serverFn/`, because GitHub has no credentials.
+
+## Public repository
+
+- Keep secrets in `.env.local`, out of any output, and read them from `process.env` in a `*.server.ts` file. A name that starts with `VITE_` ends up in the browser.
+- Put covers of real games in `public/covers/local/`, which Git ignores: they belong to their publishers.
+- Write code, comments and commits in English, and `docs/` in Spanish.
+- Use Conventional Commits. The owner is the only author: no co-authors or tool credits. Commit or push only when the owner asks.
