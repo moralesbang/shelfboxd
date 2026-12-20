@@ -11,6 +11,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "check": "oxlint && oxfmt --check && tsc --noEmit && vitest run",
     "fix": "oxlint --fix && oxfmt",
     "start": "node .output/server/index.mjs"
@@ -32,6 +33,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tanstack/devtools-vite": "0.8.8",
     "@types/node": "^22.10.2",
     "@types/react": "^19.2.0",
