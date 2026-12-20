@@ -7,7 +7,7 @@
 
 ## Estado actual (2026-12-19)
 
-**Fase 1 terminada.** La página de inicio muestra una caja de PS5 en 3D que gira sola y se puede mover con el mouse. Está publicada en [moralesbang/shelfboxd](https://github.com/moralesbang/shelfboxd).
+**Fase 1 terminada.** La página de inicio muestra una caja de PS5 en 3D que gira sola y se puede mover con el mouse. La página está en [shelfboxd.up.railway.app](https://shelfboxd.up.railway.app) y el código, en [moralesbang/shelfboxd](https://github.com/moralesbang/shelfboxd).
 
 **Fase 2 en su primera versión.** La caja muestra juegos reales de IGDB. Se eligen con un buscador mínimo de juegos de PlayStation, y cada uno queda en la dirección, por ejemplo `/?game=elden-ring`. Necesita las credenciales de la Fase 2 en `.env.local`; sin un juego elegido, la página muestra la caja de siempre y no las necesita.
 
@@ -15,12 +15,11 @@
 
 ### Por dónde seguir
 
-1. Publicar la página (CD): falta elegir dónde (sección 8).
-2. Terminar las bases del proyecto: faltan la infraestructura de las solicitudes y la librería de componentes (sección 8).
-3. Revisar las cajas de las otras consolas PlayStation: PS4, PS3, PS2 y PS1 (sección 8). Hoy la caja dice "PS5" con cualquier juego, aunque no exista para esa consola.
-4. Pulir a fondo la carcasa, que todavía se ve de prototipo, con un modelo 3D hecho con IA (sección 8).
-5. Pulir lo provisional: "PS5" es texto simple y no el logo, la parte trasera solo lleva el nombre y el resumen en inglés, y la página de juego no encontrado no tiene diseño.
-6. Reescribir el `README.md`, que todavía es el de la plantilla. Es importante porque el proyecto es de portafolio.
+1. Terminar las bases del proyecto: faltan la infraestructura de las solicitudes y la librería de componentes (sección 8).
+2. Revisar las cajas de las otras consolas PlayStation: PS4, PS3, PS2 y PS1 (sección 8). Hoy la caja dice "PS5" con cualquier juego, aunque no exista para esa consola.
+3. Pulir a fondo la carcasa, que todavía se ve de prototipo, con un modelo 3D hecho con IA (sección 8).
+4. Pulir lo provisional: "PS5" es texto simple y no el logo, la parte trasera solo lleva el nombre y el resumen en inglés, y la página de juego no encontrado no tiene diseño.
+5. Reescribir el `README.md`, que todavía es el de la plantilla. Es importante porque el proyecto es de portafolio.
 
 ### Cómo está hecha la caja
 
@@ -167,6 +166,7 @@ Pasos:
 | Linting y formato | Oxlint y Oxfmt |
 | Pruebas unitarias | Vitest |
 | Pruebas end-to-end | Playwright, con Chromium |
+| Publicación | Railway |
 | Base de datos | Por definir |
 
 ### Por qué TanStack Start
@@ -374,7 +374,7 @@ La página **no habla directamente con IGDB**, sino a través del backend:
 
 ## 8. Pendiente por definir
 
-- [ ] Bases del proyecto: faltan los componentes, las solicitudes y la publicación, entre otras cosas (ver abajo).
+- [ ] Bases del proyecto: faltan los componentes y las solicitudes, entre otras cosas (ver abajo).
 - [ ] Sesión para las bases del manejo de datos y el backend (ver abajo).
 - [ ] Base de datos y autenticación.
 - [ ] Modelo de datos de la biblioteca (ítems con tipo, estados de juego, reseñas, lista de deseos).
@@ -404,13 +404,14 @@ Hasta ahora todo ha sido un prototipo, hecho sobre todo para probar el modelado 
 
 - [x] **Pruebas end-to-end:** `bun run test:e2e` compila la página y la prueba en el puerto 3100, sin tocar la del 3000. Las primeras comprueban que la caja carga sin errores y que el buscador avisa cuando falla.
 - [x] **CI (revisión automática en GitHub):** corre `bun run check`, la compilación y las pruebas end-to-end con cada push a `main` y cada pull request.
+- [x] **CD (publicación automática):** Railway publica `main` en [shelfboxd.up.railway.app](https://shelfboxd.up.railway.app), con el plan Hobby ($5 al mes, con $5 de uso incluidos para toda la cuenta). Se eligió porque funciona con Nitro sin cambiar el código y puede esperar la revisión de GitHub ("Wait for CI"). Las credenciales de IGDB están en las variables de Railway.
+- [ ] **Comprobar la espera del CI:** confirmar en el próximo push que Railway publica solo después de la revisión.
 
 **Por definir:**
 
 - [ ] **Componentes:** construir la librería propia sobre React Aria, que ya está instalada. El buscador todavía no la usa.
 - [ ] **Solicitudes:** si se usa TanStack Query, cómo se manejan los errores y qué se guarda en caché.
 - [ ] **Pruebas con respuestas grabadas de IGDB.**
-- [ ] **CD (publicación automática):** publicar la página cuando un cambio pase la revisión. Falta elegir dónde.
 
 ### Bases del manejo de datos
 
@@ -507,7 +508,7 @@ Un mismo juego puede existir en varias consolas, y cada una tiene su propia caja
 
 **Preocupación para más adelante:** si los archivos pesan mucho o son muchos, el historial de Git crece y clonar el repositorio se vuelve lento. Opciones por evaluar cuando eso pase:
 
-- **Railway Buckets:** almacenamiento compatible con S3 en la misma plataforma donde se planea alojar el proyecto. [Cuesta $0.015 por GB al mes y la salida de datos del bucket es gratis](https://docs.railway.com/storage-buckets). Los buckets son privados: habría que servir los modelos con URLs firmadas o a través del servidor, y en ese segundo caso sí se cobra la salida de datos del servicio.
+- **Railway Buckets:** almacenamiento compatible con S3 en la misma plataforma donde está alojado el proyecto. [Cuesta $0.015 por GB al mes y la salida de datos del bucket es gratis](https://docs.railway.com/storage-buckets). Los buckets son privados: habría que servir los modelos con URLs firmadas o a través del servidor, y en ese segundo caso sí se cobra la salida de datos del servicio.
 - **Git LFS:** los archivos siguen ligados al repositorio, pero se almacenan aparte.
 
 ---
