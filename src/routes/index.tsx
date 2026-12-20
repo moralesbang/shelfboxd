@@ -1,8 +1,8 @@
 import { ClientOnly, createFileRoute } from '@tanstack/react-router'
 import { z } from 'zod'
 
-import { GameCaseScene } from '#/components/GameCaseScene'
-import { GameSearch } from '#/components/GameSearch'
+import { GameCaseScene } from '#/components/case/GameCaseScene'
+import { GameSearch } from '#/components/search/GameSearch'
 import { gameSlugSchema, getGame } from '#/games/games.functions'
 
 export const Route = createFileRoute('/')({

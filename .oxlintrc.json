@@ -17,6 +17,7 @@
     "react/react-in-jsx-scope": "off",
     // It asks for `toSorted`, which is newer than the ES2022 of tsconfig.json.
     "unicorn/no-array-sort": "off",
+    // For data folders, such as src/games. The overrides are the exceptions.
     "no-restricted-imports": [
       "error",
       {
@@ -24,6 +25,10 @@
           {
             "group": ["**/*.server", "**/*.server.ts"],
             "message": "Only a *.functions.ts file can use a provider. Call one of its server functions instead."
+          },
+          {
+            "group": ["**/components/**", "**/routes/**"],
+            "message": "Data can't depend on the interface. Move the shared code to the data folder."
           }
         ]
       }
@@ -31,12 +36,60 @@
   },
   "overrides": [
     {
+      "files": ["src/routes/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/*.server", "**/*.server.ts"],
+                "message": "Only a *.functions.ts file can use a provider. Call one of its server functions instead."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/components/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/*.server", "**/*.server.ts"],
+                "message": "Only a *.functions.ts file can use a provider. Call one of its server functions instead."
+              },
+              {
+                "group": ["**/routes/**"],
+                "message": "Routes use components, not the other way around. Receive what you need as props."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": [
         "src/**/*.functions.ts",
         "src/**/*.server.ts",
         "src/**/*.server.test.ts"
       ],
-      "rules": { "no-restricted-imports": "off" }
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/components/**", "**/routes/**"],
+                "message": "Data can't depend on the interface. Move the shared code to the data folder."
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "ignorePatterns": ["src/routeTree.gen.ts"]
