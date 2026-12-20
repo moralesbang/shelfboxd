@@ -1,5 +1,3 @@
-import { Suspense, useEffect, useRef, useState } from 'react'
-import type { ComponentRef } from 'react'
 import {
   ContactShadows,
   Environment,
@@ -7,6 +5,8 @@ import {
   OrbitControls,
 } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
+import { Suspense, useEffect, useRef, useState } from 'react'
+import type { ComponentRef } from 'react'
 import { MathUtils } from 'three'
 
 import type { Game } from '#/games/game'
@@ -50,6 +50,7 @@ export function GameCaseScene({ game }: { game?: Game }) {
   useEffect(() => () => window.clearTimeout(idleTimer.current), [])
 
   // Each game starts from the front, even if the last one was turned around.
+  // oxlint-disable-next-line react/exhaustive-effect-dependencies -- `game` is what triggers it.
   useEffect(() => controls.current?.reset(), [game])
 
   const pauseIdle = () => {
@@ -87,9 +88,17 @@ export function GameCaseScene({ game }: { game?: Game }) {
         {/* Studio softboxes, only seen as reflections on the plastic. */}
         <Environment resolution={512}>
           <Lightformer position={[0, 5, 2]} scale={[6, 2, 1]} intensity={2} />
-          <Lightformer position={[-5, 1, 2]} scale={[1.5, 5, 1]} intensity={3} />
+          <Lightformer
+            position={[-5, 1, 2]}
+            scale={[1.5, 5, 1]}
+            intensity={3}
+          />
           <Lightformer position={[5, 1, 1]} scale={[1, 5, 1]} intensity={2} />
-          <Lightformer position={[0, 1, -5]} scale={[5, 3, 1]} intensity={1.5} />
+          <Lightformer
+            position={[0, 1, -5]}
+            scale={[5, 3, 1]}
+            intensity={1.5}
+          />
           {/* These draw the streaks on the sleeve, from any angle. */}
           {SLEEVE_STRIPS.map(({ angle, width }) => (
             <Lightformer

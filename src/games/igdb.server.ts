@@ -73,7 +73,10 @@ export async function findGameBySlug(slug: string): Promise<Game | undefined> {
 export async function searchGamesByName(
   text: string,
 ): Promise<Array<GameMatch>> {
-  const name = text.replace(/[’‘]/g, "'").replace(/["\\*]/g, '').trim()
+  const name = text
+    .replace(/[’‘]/g, "'")
+    .replace(/["\\*]/g, '')
+    .trim()
   const slug = toSlug(name)
   if (slug.length < 2) return []
 

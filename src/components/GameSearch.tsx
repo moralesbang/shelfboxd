@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
+import { useEffect, useState } from 'react'
 
 import type { GameMatch } from '#/games/game'
 import { searchGames } from '#/games/games.functions'
@@ -7,11 +7,11 @@ import { searchGames } from '#/games/games.functions'
 const TYPING_PAUSE_MS = 300
 const MIN_LENGTH = 2
 
-type SearchState =
-  | { kind: 'idle' }
-  | { kind: 'loading' }
+type SearchResult =
   | { kind: 'failed' }
   | { kind: 'done'; matches: Array<GameMatch> }
+
+type SearchState = { kind: 'idle' } | { kind: 'loading' } | SearchResult
 
 /** Finds a game by name and opens it in the case. */
 export function GameSearch() {
@@ -35,7 +35,9 @@ export function GameSearch() {
           aria-live="polite"
           className="mt-2 max-h-[70dvh] overflow-y-auto rounded-lg bg-neutral-900/90"
         >
-          {state.kind === 'loading' && <p className="px-4 py-2">Searching...</p>}
+          {state.kind === 'loading' && (
+            <p className="px-4 py-2">Searching...</p>
+          )}
           {state.kind === 'failed' && (
             <p className="px-4 py-2">The search failed. Try again.</p>
           )}
@@ -73,23 +75,22 @@ export function GameSearch() {
 }
 
 function useGameSearch(text: string): SearchState {
-  const [state, setState] = useState<SearchState>({ kind: 'idle' })
+  const [answer, setAnswer] = useState<{ text: string; result: SearchResult }>()
 
   useEffect(() => {
-    if (text.length < MIN_LENGTH) {
-      setState({ kind: 'idle' })
-      return
-    }
+    if (text.length < MIN_LENGTH) return
 
     // An answer that arrives after the text changed must not be shown.
     let isCurrent = true
-    setState({ kind: 'loading' })
+    const answerWith = (result: SearchResult) => {
+      if (isCurrent) setAnswer({ text, result })
+    }
     const timer = window.setTimeout(async () => {
       try {
         const matches = await searchGames({ data: { text } })
-        if (isCurrent) setState({ kind: 'done', matches })
+        answerWith({ kind: 'done', matches })
       } catch {
-        if (isCurrent) setState({ kind: 'failed' })
+        answerWith({ kind: 'failed' })
       }
     }, TYPING_PAUSE_MS)
 
@@ -99,5 +100,6 @@ function useGameSearch(text: string): SearchState {
     }
   }, [text])
 
-  return state
+  if (text.length < MIN_LENGTH) return { kind: 'idle' }
+  return answer?.text === text ? answer.result : { kind: 'loading' }
 }

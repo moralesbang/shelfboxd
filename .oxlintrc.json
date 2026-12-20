@@ -1,0 +1,31 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "import"],
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "rules": {
+    "import/no-cycle": "error",
+    "typescript/no-explicit-any": "error",
+    // The compiler adds the JSX import on its own.
+    "react/react-in-jsx-scope": "off",
+    // It asks for `toSorted`, which is newer than the ES2022 of tsconfig.json.
+    "unicorn/no-array-sort": "off",
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["**/*.server", "**/*.server.ts"],
+            "message": "Only a *.functions.ts file can use a provider. Call one of its server functions instead."
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/**/*.functions.ts", "src/**/*.server.ts"],
+      "rules": { "no-restricted-imports": "off" }
+    }
+  ],
+  "ignorePatterns": ["src/routeTree.gen.ts"]
+}

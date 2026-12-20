@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef } from 'react'
 import { RoundedBox, useTexture } from '@react-three/drei'
 import { useFrame, useLoader, useThree } from '@react-three/fiber'
+import { useEffect, useMemo, useRef } from 'react'
 import {
   BackSide,
   CanvasTexture,

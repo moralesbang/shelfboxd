@@ -7,7 +7,9 @@ import { gameSlugSchema, getGame } from '#/games/games.functions'
 
 export const Route = createFileRoute('/')({
   // `/?game=elden-ring` shows a real game; without it, the sample case.
-  validateSearch: z.object({ game: gameSlugSchema.optional().catch(undefined) }),
+  validateSearch: z.object({
+    game: gameSlugSchema.optional().catch(undefined),
+  }),
   loaderDeps: ({ search }) => ({ slug: search.game }),
   loader: async ({ deps: { slug } }) =>
     slug ? await getGame({ data: { slug } }) : undefined,
