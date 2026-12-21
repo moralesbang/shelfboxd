@@ -65,6 +65,10 @@ Shelfboxd does not record a percentage of progress.
 - If there is one option, Shelfboxd assigns it without asking. If there are several, the person marks one or more.
 - On the shelf, someone who played on several consoles can choose which case is the main one and appears first. They can switch between the cases without duplicating the entry.
 
+### The case
+
+- For now, the back of the case shows the name and the summary of the game, as it does today.
+
 ### Rating and review
 
 - Both are optional with any status, and people can add them later.
@@ -82,8 +86,7 @@ Shelfboxd does not record a percentage of progress.
 
 ## Open questions
 
-- [ ] What are the English labels of the three statuses?
-- [ ] What goes on the back of the case: the back cover of the game, as today, or the owner's own data, such as the year, the rating and the console?
+- [ ] What are the English labels of the three statuses? The proposal is "Played", "Playing" and "Unfinished".
 - [ ] Does the first version record how a game was played, beyond the console and the status? That is the second thing that sets Shelfboxd apart.
 - [ ] Is the wishlist always private, or can its owner publish it? "Private by default" suggests a setting that the first version does not have.
 - [ ] What exactly happens when someone takes a case out and turns it?
