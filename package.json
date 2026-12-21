@@ -6,7 +6,7 @@
     "#/*": "./src/*"
   },
   "scripts": {
-    "dev": "vite dev --port 3000",
+    "dev": "bun --bun vite dev --port 3000",
     "generate-routes": "vite build",
     "build": "vite build",
     "preview": "vite preview",
@@ -14,7 +14,7 @@
     "test:e2e": "playwright test",
     "check": "bun lint && bun fmt --check && bun check && bun test",
     "fix": "bun lint --fix && bun fmt",
-    "start": "node .output/server/index.mjs",
+    "start": "bun .output/server/index.mjs",
     "prepare": "git config core.hooksPath .githooks 2>/dev/null || true"
   },
   "dependencies": {

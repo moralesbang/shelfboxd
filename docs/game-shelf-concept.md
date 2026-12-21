@@ -50,7 +50,7 @@
 
 ### Cómo trabajamos
 
-- El código y los commits van en inglés, con Conventional Commits. La conversación y este documento, en español.
+- Todo lo que se guarda en el repositorio va en inglés, con Conventional Commits en los commits. La conversación va en español. Este documento sigue en español hasta que se traduzca.
 - Los commits y el repositorio llevan solo la autoría del dueño, sin coautores ni créditos a herramientas.
 - Usamos Bun 1.5.0. Antes de instalar con `bun install --frozen-lockfile`, comprueba que `bun --version` coincide con `packageManager` en `package.json`.
 - `bun run check` ejecuta el linter, comprueba el formato y los tipos, y corre las pruebas unitarias. `bun run fix` aplica las correcciones automáticas. Para comprobar solo los tipos, usa `bun check --no-script`.
@@ -155,7 +155,7 @@ Pasos:
 | Necesidad | Tecnología |
 |---|---|
 | Framework web | **TanStack Start** (sobre Vite) |
-| Gestor de paquetes y ejecución de scripts | Bun 1.5.0 |
+| Gestor de paquetes, scripts y ejecución del backend | Bun 1.5.0 |
 | UI | React |
 | 3D | Three.js + React Three Fiber |
 | Ayudas 3D | Drei |
@@ -170,7 +170,7 @@ Pasos:
 | Pruebas end-to-end | Playwright, con Chromium |
 | Publicación | Railway |
 | Base de datos | SQLite para la primera versión (sección 8) |
-| Controlador de SQLite | Por confirmar: `bun:sqlite` exige ejecutar el backend con Bun (sección 8) |
+| Controlador de SQLite | `bun:sqlite` ([ADR 01](adr/01-run-the-backend-on-bun.md)) |
 | Esquema y consultas tipadas | Drizzle ORM |
 | Generación de migraciones SQL | Drizzle Kit |
 | Proveedor de identidad | Google (OpenID Connect sobre OAuth 2.0) |
@@ -419,7 +419,7 @@ React                  Recibe el resultado y actualiza el estante.
 
 Hasta ahora todo ha sido un prototipo, hecho sobre todo para probar el modelado 3D. Antes de que el código crezca, hay que definir las bases.
 
-**[Migración a Bun 1.5](migracion-bun-1-5.md) completada el 2026-12-21.** GitHub Actions lee la versión de `package.json` y la verifica antes de instalar. Railway publicó `acd5a75` con Bun 1.5.0 y Node 26.15.0. Vite sigue compilando la aplicación y Node ejecuta Nitro.
+**Migración a Bun 1.5 completada el 2026-12-21.** GitHub Actions lee la versión de `package.json` y la verifica antes de instalar. Railway publicó `acd5a75` con Bun 1.5.0 y Node 26.15.0. Vite sigue compilando la aplicación. Desde el [ADR 01](adr/01-run-the-backend-on-bun.md), Bun ejecuta Nitro en lugar de Node.
 
 **Hecho:**
 
@@ -450,7 +450,7 @@ Hasta ahora todo ha sido un prototipo, hecho sobre todo para probar el modelado 
 - [x] Elegir la biblioteca de autenticación y gestión de sesiones (Better Auth).
 - [x] Elegir las herramientas para el esquema, las consultas y las migraciones (Drizzle ORM y Drizzle Kit).
 - [x] Definir la arquitectura del backend como un monolito modular en TanStack Start (sección 7).
-- [ ] Confirmar el entorno de ejecución del backend (Bun o Node) y, con él, el controlador de SQLite.
+- [x] Elegir el entorno de ejecución del backend (Bun) y, con él, el controlador de SQLite (`bun:sqlite`).
 - [ ] Integrar Drizzle, definir el esquema y generar y revisar las primeras migraciones SQL.
 - [ ] Verificar la compilación, ejecutar las pruebas con `bun test` y comprobar que Drizzle ORM acceda a SQLite con el controlador elegido.
 - [ ] Integrar Better Auth en TanStack Start y guardar las cuentas y sesiones en SQLite.
@@ -460,7 +460,7 @@ Hasta ahora todo ha sido un prototipo, hecho sobre todo para probar el modelado 
 
 - **Inicio de sesión.** En la primera versión, Google será el único proveedor de acceso. Cuando el usuario elija «Continuar con Google», Google verificará su identidad. El acceso con Discord queda fuera de esta versión. Shelfboxd no accederá al buzón de Gmail ni solicitará permisos para leer el correo. Tampoco gestionará contraseñas propias ni enviará códigos por correo electrónico.
 - **Autenticación y sesiones.** Better Auth gestionará la autenticación y las sesiones dentro de TanStack Start. Las cuentas y las sesiones se guardarán en SQLite.
-- **Ejecución del backend, por confirmar.** El 2026-12-19 se eligió Bun para ejecutar el backend en desarrollo y en Railway, con su controlador integrado, `bun:sqlite`. La [migración a Bun 1.5](migracion-bun-1-5.md) del 2026-12-21 mantuvo Nitro sobre Node: `start` ejecuta `node .output/server/index.mjs`. Como `bun:sqlite` solo funciona con Bun, hay que elegir antes de integrar SQLite: ejecutar el backend con Bun o usar un controlador compatible con Node.
+- **Ejecución del backend.** Bun ejecuta el backend en desarrollo y en Railway, y SQLite usará su controlador integrado, `bun:sqlite`. Las razones están en el [ADR 01](adr/01-run-the-backend-on-bun.md).
 - **Base de datos.** Se eligió SQLite para simplificar el desarrollo y las pruebas locales, sin Docker ni un servicio de base de datos aparte. Shelfboxd es un proyecto personal que se desarrolla por afición y para el portafolio. Por ahora no tiene usuarios ni hay un lanzamiento previsto, así que se espera poco tráfico.
   - **Despliegue en Railway.** Se usará una sola instancia del servicio. Habrá que guardar el archivo de SQLite en un [volumen persistente](https://docs.railway.com/volumes) y planificar las [copias de seguridad](https://docs.railway.com/volumes/backups).
   - Se reconsiderará PostgreSQL si se observa [contención entre escrituras](https://www.sqlite.org/whentouse.html) o si hacen falta varias instancias del servicio.

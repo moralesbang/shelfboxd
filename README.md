@@ -34,7 +34,7 @@ Playwright builds the app and starts it on port 3100.
 
 ## Building for production
 
-Build the app with Vite and start the Nitro server on Node.js.
+Build the app with Vite and start the Nitro server on Bun.
 
 ```bash
 bun run build
