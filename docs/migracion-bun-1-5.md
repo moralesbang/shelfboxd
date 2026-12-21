@@ -1,6 +1,6 @@
 # Plan de migración a Bun 1.5
 
-**Decisión del 2026-12-21.** Usar [Bun 1.5.0](https://github.com/oven-sh/bun/releases/tag/bun-v1.5.0) para instalar dependencias, ejecutar scripts, revisar el código y correr las pruebas unitarias. Los diagnósticos y el formato de Bun serán la referencia para Shelfboxd. Se mantienen Vite, Nitro sobre Node y Playwright. El mismo día, el [ADR 0001](adr/0001-ejecutar-el-backend-con-bun.md) pasó Nitro a Bun.
+**Decisión del 2026-12-21.** Usar [Bun 1.5.0](https://github.com/oven-sh/bun/releases/tag/bun-v1.5.0) para instalar dependencias, ejecutar scripts, revisar el código y correr las pruebas unitarias. Los diagnósticos y el formato de Bun serán la referencia para Shelfboxd. Se mantienen Vite, Nitro sobre Node y Playwright. El mismo día, el [ADR 01](adr/01-run-the-backend-on-bun.md) pasó Nitro a Bun.
 
 ## Punto de partida
 
