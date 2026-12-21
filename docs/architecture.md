@@ -23,7 +23,7 @@ flowchart TB
   backend <--> db
 ```
 
-Today only the case, the search and the IGDB connection exist. The rest is planned.
+Today the case, the search and the IGDB connection work. The database schema exists, but no feature uses it yet. The rest is planned.
 
 | Need | Choice |
 |---|---|
@@ -35,7 +35,7 @@ Today only the case, the search and the IGDB connection exist. The rest is plann
 | End-to-end tests | Playwright with Chromium |
 | Hosting | Railway ([ADR 03](adr/03-deploy-on-railway.md)) |
 | Game catalog | IGDB ([research](research.md#igdb)) |
-| Database, planned | SQLite with Drizzle ORM ([ADR 05](adr/05-store-data-in-sqlite-with-drizzle.md)) |
+| Database | SQLite with Drizzle ORM ([ADR 05](adr/05-store-data-in-sqlite-with-drizzle.md)), not used by a feature yet |
 | Sign-in, planned | Google through Better Auth ([ADR 06](adr/06-sign-in-with-google-through-better-auth.md)) |
 | Case animation, undecided | react-spring or GSAP |
 
@@ -59,9 +59,39 @@ Choosing a game puts its identifier in the URL, as in `/?game=elden-ring`. The p
 | Catalog | Get game data from IGDB, including covers and platforms. |
 | Library | Manage the wishlist, logged games, consoles, main case, ratings, reviews and corrections. |
 | Profiles | Prepare the public profile and shelf without exposing the wishlist or personal settings. |
-| Persistence | Keep the schema and connect Drizzle ORM to SQLite. |
+| Persistence | Open SQLite and apply the migrations. |
 
-The folders of the backend are not decided yet.
+## The database
+
+Each data folder defines its own tables in a `*.schema.server.ts` file, and `src/database` opens the database.
+
+| Folder | Tables |
+|---|---|
+| `src/auth` | `user`, `session`, `account` and `verification`, as Better Auth defines them, plus `username` |
+| `src/items` | `items`: the identity of anything that a person can log |
+| `src/games` | `games`: a copy of the IGDB data ([ADR 07](adr/07-keep-provider-data-apart-from-the-library.md)) |
+| `src/library` | `entries`, `game_entries`, `game_entry_consoles` and `wishlist` |
+
+```mermaid
+erDiagram
+  user ||--o{ session : has
+  user ||--o{ account : "signs in with"
+  user ||--o{ entries : logs
+  user ||--o{ wishlist : "wants to play"
+  items ||--o{ entries : "is logged in"
+  items ||--o{ wishlist : "is wanted in"
+  items ||--o| games : "has a copy in"
+  entries ||--o| game_entries : "for a game"
+  game_entries ||--o{ game_entry_consoles : "played on"
+```
+
+- **`entries` holds what is common to all types**, such as the year, the rating and the review. `game_entries` and `game_entry_consoles` hold what only games have.
+- **A rating is a whole number from 1 to 10**, in half stars.
+- **The database rejects** a second entry for the same game, an invalid rating or month, and a second main console.
+- **The library rules must check the rest**: at least one console, exactly one main console, and no game on the shelf and in the wishlist at once.
+- **`wishlisted_at` keeps the original date** of a game that came from the wishlist, so that it can return with it.
+
+To change the schema, edit the tables, run `bun run db:generate --name <change>` and review the SQL in `drizzle/`. `openDatabase` applies the pending migrations. It turns the foreign keys on after them, because SQLite has them off by default and a migration that rebuilds a table would delete rows in cascade.
 
 ### Logging a game from the wishlist
 

@@ -1,3 +1,7 @@
+/** The consoles that Shelfboxd supports. */
+export const GAME_CONSOLES = ['ps1', 'ps2', 'ps3', 'ps4', 'ps5'] as const
+export type GameConsole = (typeof GAME_CONSOLES)[number]
+
 /** A game as the app sees it, whichever provider it comes from. */
 export type Game = {
   name: string

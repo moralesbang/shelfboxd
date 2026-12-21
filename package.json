@@ -7,6 +7,7 @@
   },
   "scripts": {
     "dev": "bun --bun vite dev --port 3000",
+    "db:generate": "drizzle-kit generate",
     "generate-routes": "vite build",
     "build": "vite build",
     "preview": "vite preview",
@@ -25,6 +26,7 @@
     "@tanstack/react-router": "1.171.0",
     "@tanstack/react-router-devtools": "1.167.5",
     "@tanstack/react-start": "1.170.1",
+    "drizzle-orm": "0.45.4",
     "nitro": "3.0.260610-beta",
     "react": "^19.2.0",
     "react-aria-components": "^1.23.0",
@@ -44,6 +46,7 @@
     "@types/react-dom": "^19.2.0",
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.0.1",
+    "drizzle-kit": "0.31.11",
     "vite": "^8.0.0"
   },
   "commitlint": {

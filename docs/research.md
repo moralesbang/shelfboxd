@@ -14,7 +14,11 @@ Checked on 2026-12-19 in the [official documentation](https://api-docs.igdb.com/
 - **Release year:** `first_release_date` can be missing. A query for PlayStation games without a date returned eight, which was the limit of that query, so we do not know how common this is.
 - **Terms:** access is free for non-commercial use. A commercial project needs an agreement with IGDB.
 
-**To settle before storing IGDB data:** IGDB allows storing its data, but the [Twitch developer agreement](https://legal.twitch.com/legal/developer-agreement/) limits caches to 24 hours without authorization. It also forbids mixing its data with other data.
+**Storing IGDB data**, checked on 2026-12-21:
+
+- The FAQ in the [IGDB documentation](https://api-docs.igdb.com/) says that apps can store the data, and that IGDB prefers it.
+- The [Twitch developer agreement](https://legal.twitch.com/legal/developer-agreement/) limits copies to 24 hours unless Twitch authorizes more in writing. It also forbids mixing its data with other data, and asks for a clear path to the source.
+- We read the FAQ as that authorization, but nobody has confirmed it. The review is [pending](plan.md#foundations).
 
 ## Spine, back and disc images
 

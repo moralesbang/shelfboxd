@@ -31,6 +31,9 @@ The status labels below are the Spanish ones. The English ones are an [open ques
 ### Account and privacy
 
 - Google is the only way to sign in. See [ADR 06](adr/06-sign-in-with-google-through-better-auth.md).
+- After the first sign-in, each person chooses a unique username. Uppercase and lowercase letters count as the same.
+- The public profile shows the username. It never shows the name, the photo or the email of the Google account.
+- People can upload a profile photo. Without one, the profile shows a small symmetrical creature in pixel art, with its own colors. It is generated from the identifier of the account, so it stays the same if the username changes.
 - Every profile, shelf, review and rating is public. There are no private profiles and no visibility settings.
 - The wishlist is always private, with no setting to publish it.
 - Signed-in owners can reach their settings and display preferences. These are private and stay out of the public profile. Only the owner can manage their content.
@@ -40,7 +43,7 @@ The status labels below are the Spanish ones. The English ones are an [open ques
 - There is one entry for each person and game, with no history of playthroughs.
 - An entry has a status, the year played, the consoles, and an optional rating and review. The first version records nothing else about how the game was played.
 - Shelfboxd stores the exact date when the game was added. This is internal data that the interface does not show for now.
-- Owners can edit an entry, including its status and consoles. They can also undo a move from the wishlist that they made by mistake.
+- Owners can edit an entry, including its status and consoles. They can also [return a game to the wishlist](#wishlist).
 
 ### Status
 
@@ -81,6 +84,8 @@ Shelfboxd does not record a percentage of progress.
 - The wishlist is a separate list of games to play later, as in Letterboxd. It is not a fourth status.
 - Adding a game to it does not ask for a console or a year.
 - When a person logs a game from the wishlist, it leaves the wishlist automatically. This happens once the year is chosen or confirmed and the entry has at least one console.
+- A game cannot be on the shelf and in the wishlist at once, not even to play it again on another console.
+- A game that came from the wishlist can always return to it, with its original date. The entry is deleted. If it has a rating or a review, Shelfboxd first warns that they will be lost, and the person confirms or cancels.
 - Search results show whether a game is already in the wishlist. The person can log it there, without opening the wishlist or removing the game by hand.
 
 **Example.** *Elden Ring* is in someone's wishlist. They find it in the search, choose «Lo estoy jugando» and confirm the year. Shelfboxd assigns the console if there is one option, or asks if there are several. The game then moves from the wishlist to the shelf.
@@ -90,6 +95,14 @@ Shelfboxd does not record a percentage of progress.
 Before writing the interface text:
 
 - [ ] What are the English labels of the three statuses? The proposal is "Played", "Playing" and "Unfinished".
+
+Before building the sign-in:
+
+- [ ] Which characters and lengths can a username have, and can people change it later?
+
+Before building the public profile:
+
+- [ ] Where are the uploaded profile photos stored?
 
 Before building the shelf:
 
