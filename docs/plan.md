@@ -16,6 +16,7 @@ The prototype is finished and published at [shelfboxd.up.railway.app](https://sh
 - [ ] Accounts: sign-in and sessions, tested with a real Google account.
 - [ ] Requests: decide whether to use TanStack Query, how to handle errors and what to cache.
 - [ ] Components: build our own library on React Aria along with the real features. Then add the lint rule that requires it. The current search is part of the prototype and does not use it.
+- [ ] Languages: show the interface in English and Spanish. The current text is only in English, and so are the game summaries from IGDB.
 - [ ] Tests with recorded IGDB answers.
 
 ## Phases

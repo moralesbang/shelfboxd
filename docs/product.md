@@ -21,7 +21,12 @@ The name nods to Letterboxd, so people get the reference at once. It also names 
 
 ## Rules for the first version
 
-The labels in quotation marks are the Spanish originals. The final interface text is an [open question](#open-questions).
+### Language
+
+- The interface is in English and Spanish.
+- It follows the language that the person has set in their browser. If that is neither of the two, it uses English.
+
+The status labels below are the Spanish ones. The English ones are an [open question](#open-questions).
 
 ### Account and privacy
 
@@ -77,7 +82,7 @@ Shelfboxd does not record a percentage of progress.
 
 ## Open questions
 
-- [ ] What language is the interface in, and what are the final labels? The app is in English today, but the statuses were defined in Spanish.
+- [ ] What are the English labels of the three statuses?
 - [ ] What goes on the back of the case: the back cover of the game, as today, or the owner's own data, such as the year, the rating and the console?
 - [ ] Does the first version record how a game was played, beyond the console and the status? That is the second thing that sets Shelfboxd apart.
 - [ ] Is the wishlist always private, or can its owner publish it? "Private by default" suggests a setting that the first version does not have.
