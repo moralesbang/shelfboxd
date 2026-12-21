@@ -23,20 +23,20 @@ flowchart TB
   backend <--> db
 ```
 
-Today the case, the search and the IGDB connection work. The database schema exists, but no feature uses it yet. The rest is planned.
+Today the case, the search, the IGDB connection and the accounts work. The database has the tables of the library, but no feature uses them yet. The rest is planned.
 
 | Need | Choice |
 |---|---|
 | Web framework | TanStack Start on Vite ([ADR 02](adr/02-build-on-tanstack-start.md)) |
 | Runtime, package manager, linter, formatter, type checker and unit tests | Bun ([ADR 01](adr/01-run-the-backend-on-bun.md)) |
 | 3D | Three.js, React Three Fiber and Drei |
-| Interface components | React Aria (`react-aria-components`), installed and not used yet |
+| Interface components | React Aria (`react-aria-components`), used by the account controls |
 | Data validation | Zod |
 | End-to-end tests | Playwright with Chromium |
 | Hosting | Railway ([ADR 03](adr/03-deploy-on-railway.md)) |
 | Game catalog | IGDB ([research](research.md#igdb)) |
-| Database | SQLite with Drizzle ORM ([ADR 05](adr/05-store-data-in-sqlite-with-drizzle.md)), not used by a feature yet |
-| Sign-in, planned | Google through Better Auth ([ADR 06](adr/06-sign-in-with-google-through-better-auth.md)) |
+| Database | SQLite with Drizzle ORM ([ADR 05](adr/05-store-data-in-sqlite-with-drizzle.md)) |
+| Sign-in | Google through Better Auth ([ADR 06](adr/06-sign-in-with-google-through-better-auth.md)) |
 | Case animation, undecided | react-spring or GSAP |
 
 ## How the interface reaches the server
@@ -51,15 +51,28 @@ GameSearch.tsx → searchGames in games.functions.ts → igdb.server.ts → IGDB
 
 Choosing a game puts its identifier in the URL, as in `/?game=elden-ring`. The page loader calls `getGame` with it, and React shows the case. Without a game, the page shows the sample case and needs no credentials.
 
+## Accounts
+
+Better Auth runs on the server, and the interface only calls server functions:
+
+```text
+AccountControl.tsx, UsernameForm.tsx → auth.functions.ts → auth.server.ts → Better Auth → SQLite
+Google → /api/auth/callback/google → auth.functions.ts → Better Auth
+```
+
+- **Sign-in is optional for the server.** It needs the four variables of `.env.example`. If any is missing or not valid, the app works without accounts, hides the sign-in and does not open the database.
+- **The root loader reads the account once** and keeps it between pages. After a sign-out or a new username, `router.invalidate` reads it again.
+- **The interface never receives the Google data.** `getAccount` returns only whether there is a session, and the username.
+- **Only `chooseUsername` writes the username.** It takes the person from the session. The unique index decides whether the name is free.
+- **The Google tokens are encrypted** in the database.
+
 ## Planned modules
 
 | Module | Responsibility |
 |---|---|
-| Authentication | Handle Google sign-in and sessions through Better Auth and a server route. |
 | Catalog | Get game data from IGDB, including covers and platforms. |
 | Library | Manage the wishlist, logged games, consoles, main case, ratings, reviews and corrections. |
 | Profiles | Prepare the public profile and shelf without exposing the wishlist or personal settings. |
-| Persistence | Open SQLite and apply the migrations. |
 
 ## The database
 
@@ -90,6 +103,12 @@ erDiagram
 - **The database rejects** a second entry for the same game, an invalid rating or month, and a second main console.
 - **The library rules must check the rest**: at least one console, exactly one main console, and no game on the shelf and in the wishlist at once.
 - **`wishlisted_at` keeps the original date** of a game that came from the wishlist, so that it can return with it.
+
+`getDatabase` opens the file of the app on first use: `data/shelfboxd.db`, which Git ignores, or the path in `DATABASE_PATH`. The local file is permanent, so accounts and data stay between restarts. Production will have its own file, with the same schema and separate data. Automated tests never use the local file: unit tests open `:memory:`, and end-to-end tests run without accounts.
+
+To look at the data, run `bun run db:studio` and open the address that it shows. Drizzle Studio can also edit and delete the rows of the file. It needs the `@libsql/client` driver, because Drizzle Kit cannot use `bun:sqlite`.
+
+`openDatabase` reads the `drizzle` folder from the working directory, so start the app from the root of the repository.
 
 To change the schema, edit the tables, run `bun run db:generate --name <change>` and review the SQL in `drizzle/`. `openDatabase` applies the pending migrations. It turns the foreign keys on after them, because SQLite has them off by default and a migration that rebuilds a table would delete rows in cascade.
 

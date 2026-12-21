@@ -4,19 +4,18 @@ The prototype is finished and published at [shelfboxd.up.railway.app](https://sh
 
 ## Next steps
 
-1. Integrate Better Auth with Google sign-in. Its tables already exist, with an extra `username` field that its configuration has to declare.
-2. Return the identifier and the platforms of each game from the IGDB adapter, and save the copy in `games`.
-3. Write the library rules and the server functions that log a game and return it to the wishlist.
-4. Rewrite `README.md`, which is still mostly the template. It matters because this is a portfolio project.
+1. Return the identifier and the platforms of each game from the IGDB adapter, and save the copy in `games`.
+2. Write the library rules and the server functions that log a game and return it to the wishlist.
+3. Rewrite `README.md`, which is still mostly the template. It matters because this is a portfolio project.
 
 ## Foundations
 
 - [x] Data: the schema and the first migration.
-- [ ] Data in production: the path of the file, a persistent volume on Railway and backups.
+- [ ] Data in production: a persistent volume on Railway, `DATABASE_PATH` pointing to it, and backups. Check that the deployment includes the `drizzle` folder. Set the sign-in variables of `.env.example` on Railway only after this: without the volume, each deployment would delete the accounts.
 - [ ] Policies: review the terms for storing IGDB data before the launch. It is not urgent (decided on 2026-12-21). See the [research](research.md#igdb).
-- [ ] Accounts: sign-in and sessions, tested with a real Google account.
+- [x] Accounts: sign-in, sessions and the username, tested locally with a real Google account on 2026-12-21.
 - [ ] Requests: decide whether to use TanStack Query, how to handle errors and what to cache.
-- [ ] Components: build our own library on React Aria along with the real features. Then add the lint rule that requires it. The current search is part of the prototype and does not use it.
+- [ ] Components: build our own library on React Aria along with the real features. Then add the lint rule that requires it. The account controls already use React Aria. The current search is part of the prototype and does not.
 - [ ] Languages: show the interface in English and Spanish. The current text is only in English, and so are the game summaries from IGDB.
 - [ ] Writing guide for the interface: define how its text sounds in English and in Spanish, including the tone, the regional variety and the slang. Write it before the text of the real features.
 - [ ] Tests with recorded IGDB answers.

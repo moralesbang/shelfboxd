@@ -26,7 +26,7 @@ These worked locally on 2026-12-21 with Bun 1.5.0, in development and in the pro
 - A Drizzle ORM 0.45.4 migration and queries through `bun:sqlite`.
 - Creating an account and its session with Better Auth 1.7.31, stored in SQLite.
 
-Better Auth also generated the Google sign-in URL with test credentials. The full Google sign-in remains to be tested when it is integrated.
+Better Auth also completed a sign-in with a real Google account, in development.
 
 ## Consequences
 
