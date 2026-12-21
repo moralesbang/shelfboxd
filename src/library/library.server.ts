@@ -12,8 +12,6 @@ import {
 
 type LibraryKey = { userId: string; itemId: number }
 
-// Both changes read before they write. An immediate transaction stops another
-// process from changing the rows in between.
 const IMMEDIATE = { behavior: 'immediate' } as const
 
 /**

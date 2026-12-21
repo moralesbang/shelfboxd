@@ -112,7 +112,9 @@ To look at the data, run `bun run db:studio` and open the address that it shows.
 
 `openDatabase` reads the `drizzle` folder from the working directory, so start the app from the root of the repository.
 
-To change the schema, edit the tables, run `bun run db:generate --name <change>` and review the SQL in `drizzle/`. `openDatabase` applies the pending migrations. It turns the foreign keys on after them, because SQLite has them off by default and a migration that rebuilds a table would delete rows in cascade.
+To change the schema, edit the tables, run `bun run db:generate --name <change>` and review the SQL in `drizzle/`. `openDatabase` applies the pending migrations. It turns the foreign keys off while they run, because a migration that rebuilds a table would delete the rows that refer to it in cascade. Then it turns them on, because the app needs them and SQLite has them off by default.
+
+Two processes can have the same file open, such as the app and a second server. SQLite lets only one write at a time, so `openDatabase` makes the others wait up to 5 seconds before they fail.
 
 ### Logging a game from the wishlist
 
@@ -132,6 +134,7 @@ React                Receives the result and updates the shelf.
 
 - **The library rules are pure functions**, so tests need no network or database. The server function reads the session and the catalog, and passes the data to them. [Product](product.md#rules-for-the-first-version) defines the rules, and `src/library/library.ts` holds them.
 - **The move is one transaction.** It saves the status, the year and the consoles, and removes the game from the wishlist. If it fails, the game stays in the wishlist.
+- **The transactions of the library are immediate.** They read before they write, so they lock the database from the start. Otherwise, another process could change the rows in between.
 - **A rejected change is an answer, not an error.** `logGame` and `returnToWishlist` say what is wrong, such as a missing console or a rating that would be lost, so that the interface can ask for it.
 
 ## The 3D case
