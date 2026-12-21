@@ -4,9 +4,8 @@ The prototype is finished and published at [shelfboxd.up.railway.app](https://sh
 
 ## Next steps
 
-1. Return the identifier and the platforms of each game from the IGDB adapter, and save the copy in `games`.
-2. Write the library rules and the server functions that log a game and return it to the wishlist.
-3. Rewrite `README.md`, which is still mostly the template. It matters because this is a portfolio project.
+1. Write the library rules and the server functions that log a game and return it to the wishlist. They are the first to call `saveGame`, which saves the copy of a game and returns its item.
+2. Rewrite `README.md`, which is still mostly the template. It matters because this is a portfolio project.
 
 ## Foundations
 
