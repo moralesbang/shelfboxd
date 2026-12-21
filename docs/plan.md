@@ -4,11 +4,10 @@ The prototype is finished and published at [shelfboxd.up.railway.app](https://sh
 
 ## Next steps
 
-1. Answer the [open questions](product.md#open-questions) that the data model depends on.
-2. Define the folders of the backend and the schema of the library.
-3. Integrate Drizzle ORM with SQLite, and generate and review the first migrations.
-4. Integrate Better Auth with Google sign-in.
-5. Rewrite `README.md`, which is still mostly the template. It matters because this is a portfolio project.
+1. Define the folders of the backend and the schema of the library.
+2. Integrate Drizzle ORM with SQLite, and generate and review the first migrations.
+3. Integrate Better Auth with Google sign-in.
+4. Rewrite `README.md`, which is still mostly the template. It matters because this is a portfolio project.
 
 ## Foundations
 
@@ -24,7 +23,7 @@ The prototype is finished and published at [shelfboxd.up.railway.app](https://sh
 
 - [x] **1. Prototype.** One case in 3D with a cover, which turns with the mouse.
 - [ ] **2. Real data from IGDB.** The first version works. The case still says "PS5" for every game, even if the game is not on that console.
-- [ ] **3. The shelf.** Many cases on a shelf, the animation to take one out, a floating card with the game, and a shelf or room made with AI.
+- [ ] **3. The shelf.** Its [open questions](product.md#open-questions) come first. Many cases on a shelf, the animation to take one out, a floating card with the game, and a shelf or room made with AI.
 - [ ] **4. Users and library.** Accounts, the database, and the [rules for the first version](product.md#rules-for-the-first-version).
 - [ ] **5. Social.** The public profile with its shelf, reviews and comments.
 

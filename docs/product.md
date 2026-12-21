@@ -32,7 +32,7 @@ The status labels below are the Spanish ones. The English ones are an [open ques
 
 - Google is the only way to sign in. See [ADR 06](adr/06-sign-in-with-google-through-better-auth.md).
 - Every profile, shelf, review and rating is public. There are no private profiles and no visibility settings.
-- The wishlist is private by default.
+- The wishlist is always private, with no setting to publish it.
 - Signed-in owners can reach their settings and display preferences. These are private and stay out of the public profile. Only the owner can manage their content.
 
 ### Library
@@ -87,7 +87,11 @@ Shelfboxd does not record a percentage of progress.
 
 ## Open questions
 
+Before writing the interface text:
+
 - [ ] What are the English labels of the three statuses? The proposal is "Played", "Playing" and "Unfinished".
-- [ ] Is the wishlist always private, or can its owner publish it? "Private by default" suggests a setting that the first version does not have.
+
+Before building the shelf:
+
 - [ ] What exactly happens when someone takes a case out and turns it?
 - [ ] What do the shelf and its surroundings look like?
