@@ -50,3 +50,4 @@ Create a folder when its first file exists.
 - Put covers of real games in `public/covers/local/`, which Git ignores: they belong to their publishers.
 - Write code, comments and commits in English, and `docs/` in Spanish.
 - Use Conventional Commits. The owner is the only author: no co-authors or tool credits. Commit or push only when the owner asks.
+- After a pull request is merged, delete its local branch and worktree. GitHub deletes the remote branch. Squash merges make `git branch -d` refuse, so confirm the merge with `gh pr view <branch>` before using `-D`. Ask the owner before discarding uncommitted work or commits that the pull request does not contain.
