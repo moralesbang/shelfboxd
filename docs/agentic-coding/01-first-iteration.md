@@ -59,3 +59,17 @@ Our own lint rules use the JavaScript plugins of Oxlint, which are in alpha, so 
 ## For later
 
 - [ ] Consider a lint rule for the names of 3D components. `AGENTS.md` asks for `GameCase*.tsx`, because TanStack devtools breaks React Three Fiber in any other file, but nothing checks it.
+
+### End-to-end tests that do not depend on the 3D drawing
+
+GitHub has no graphics card, so the processor draws the scene and slows the whole page. In 4 of the 15 runs checked on 2026-12-21, two of them on `main`, the test that searches for a game failed on its first try. In the fourth, on pull request 12, the retry failed too. The trace shows about 0.7 seconds per frame and two pauses of about 8 seconds. The game was already open when the 30 seconds of the test ran out.
+
+**First step:** each test has 90 seconds instead of 30, in `playwright.config.ts`. This gives the test time to finish, but it does not make the page faster. More 3D models can bring the problem back.
+
+**Lasting solution:** test what a visitor can do apart from how the scene looks.
+
+- [ ] Give the end-to-end tests a way to run without drawing the scene. Decide how to turn it on so that visitors never get it.
+- [ ] Make the scene say when it is ready, so that a test waits for that signal and not for the drawing.
+- [ ] Keep one small test that draws the real scene, to know that it still works.
+- [ ] Test the logic of the 3D models with unit tests, as `caseWrap.test.ts` does.
+- [ ] If the appearance needs automatic checks, compare images in a separate GitHub job, so that a slow drawing does not block the rest.
