@@ -30,6 +30,25 @@
   },
   "overrides": [
     {
+      "files": ["src/**"],
+      "excludeFiles": ["src/**/*.server.ts"],
+      "rules": {
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "process",
+            "property": "env",
+            "message": "Read secrets only in a *.server.ts file, so that they never reach the browser."
+          },
+          {
+            "object": "Bun",
+            "property": "env",
+            "message": "Read secrets only in a *.server.ts file, so that they never reach the browser."
+          }
+        ]
+      }
+    },
+    {
       "files": ["src/routes/**"],
       "rules": {
         "no-restricted-imports": [
