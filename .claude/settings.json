@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=$(jq -r '.tool_input.file_path // empty'); case \"$f\" in \"$CLAUDE_PROJECT_DIR\"/*) cd \"$CLAUDE_PROJECT_DIR\" && bun fmt --ignore-unknown --no-error-on-unmatched-pattern \"$f\" ;; esac",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
