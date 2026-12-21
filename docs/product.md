@@ -33,6 +33,7 @@ The status labels below are the Spanish ones. The English ones are an [open ques
 - Google is the only way to sign in. See [ADR 06](adr/06-sign-in-with-google-through-better-auth.md).
 - After the first sign-in, each person chooses a unique username. Uppercase and lowercase letters count as the same.
 - The public profile shows the username. It never shows the name, the photo or the email of the Google account.
+- People can upload a profile photo. Without one, the profile shows a small symmetrical creature in pixel art, with its own colors. It is generated from the identifier of the account, so it stays the same if the username changes.
 - Every profile, shelf, review and rating is public. There are no private profiles and no visibility settings.
 - The wishlist is always private, with no setting to publish it.
 - Signed-in owners can reach their settings and display preferences. These are private and stay out of the public profile. Only the owner can manage their content.
@@ -98,6 +99,10 @@ Before writing the interface text:
 Before building the sign-in:
 
 - [ ] Which characters and lengths can a username have, and can people change it later?
+
+Before building the public profile:
+
+- [ ] Where are the uploaded profile photos stored?
 
 Before building the shelf:
 
