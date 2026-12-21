@@ -78,7 +78,7 @@ function useGameSearch(text: string): SearchState {
   const [answer, setAnswer] = useState<{ text: string; result: SearchResult }>()
 
   useEffect(() => {
-    if (text.length < MIN_LENGTH) return
+    if (text.length < MIN_LENGTH) return undefined
 
     // An answer that arrives after the text changed must not be shown.
     let isCurrent = true

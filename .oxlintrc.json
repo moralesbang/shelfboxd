@@ -1,6 +1,8 @@
 {
   "$schema": "https://cdn.jsdelivr.net/npm/oxlint@1.98.0/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "import"],
+  // Also runs the rules that need the types, such as no-floating-promises.
+  "options": { "typeAware": true },
   "categories": { "correctness": "error", "suspicious": "error" },
   "rules": {
     "import/no-cycle": "error",
