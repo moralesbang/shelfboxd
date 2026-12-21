@@ -23,7 +23,7 @@ flowchart TB
   backend <--> db
 ```
 
-Today the case, the search, the IGDB connection and the accounts work. The database has the tables of the games and the library, but no feature uses them yet. The rest is planned.
+Today the case, the search, the IGDB connection and the accounts work. The server can also log a game and return it to the wishlist, but the interface does not use it yet. The rest is planned.
 
 | Need | Choice |
 |---|---|
@@ -104,7 +104,7 @@ erDiagram
 - **The library rules must check the rest**: at least one console, exactly one main console, and no game on the shelf and in the wishlist at once.
 - **`wishlisted_at` keeps the original date** of a game that came from the wishlist, so that it can return with it.
 
-`saveGame` in `src/games/games.server.ts` saves the copy of a game, or refreshes it, and returns the identifier of its item. The library will call it when someone logs a game or adds it to the wishlist. Opening the page of a game saves nothing.
+`saveGame` in `src/games/games.server.ts` saves the copy of a game, or refreshes it, and returns the identifier of its item. `logGame` calls it when someone logs a game. Opening the page of a game saves nothing.
 
 `getDatabase` opens the file of the app on first use: `data/shelfboxd.db`, which Git ignores, or the path in `DATABASE_PATH`. The local file is permanent, so accounts and data stay between restarts. Production will have its own file, with the same schema and separate data. Automated tests never use the local file: unit tests open `:memory:`, and end-to-end tests run without accounts.
 
@@ -125,13 +125,14 @@ Server function      Validates the data with Zod.
   ↓
 Library rules        Check the year and the consoles.
   ↓
-Persistence          Saves the change in one transaction.
+Persistence          Saves the copy of the game, and then the change in one transaction.
   ↓
 React                Receives the result and updates the shelf.
 ```
 
-- **The library rules are pure functions**, so tests need no network or database. The server function reads the session and the catalog, and passes the data to them. [Product](product.md#rules-for-the-first-version) defines the rules.
+- **The library rules are pure functions**, so tests need no network or database. The server function reads the session and the catalog, and passes the data to them. [Product](product.md#rules-for-the-first-version) defines the rules, and `src/library/library.ts` holds them.
 - **The move is one transaction.** It saves the status, the year and the consoles, and removes the game from the wishlist. If it fails, the game stays in the wishlist.
+- **A rejected change is an answer, not an error.** `logGame` and `returnToWishlist` say what is wrong, such as a missing console or a rating that would be lost, so that the interface can ask for it.
 
 ## The 3D case
 

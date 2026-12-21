@@ -4,8 +4,9 @@ The prototype is finished and published at [shelfboxd.up.railway.app](https://sh
 
 ## Next steps
 
-1. Write the library rules and the server functions that log a game and return it to the wishlist. They are the first to call `saveGame`, which saves the copy of a game and returns its item.
-2. Rewrite `README.md`, which is still mostly the template. It matters because this is a portfolio project.
+1. Write the server functions that add a game to the wishlist, remove it, read the library, and edit an entry with its rating and review.
+2. Build the interface that logs a game. It needs the [English labels of the statuses](product.md#open-questions) and the writing guide.
+3. Rewrite `README.md`, which is still mostly the template. It matters because this is a portfolio project.
 
 ## Foundations
 

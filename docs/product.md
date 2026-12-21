@@ -61,14 +61,15 @@ Shelfboxd does not record a percentage of progress.
 - To log a game with any status, the person must choose or confirm the year they played it. They can estimate it if they do not remember.
 - The month is optional. Shelfboxd does not ask for the day or store it.
 - If IGDB has the year of the first release, the picker suggests it. The suggestion alone is not enough to save the entry. If IGDB has no year, the person still has to choose one.
-- The picker is not a generic list of years that goes back to 1900.
+- The picker is not a generic list of years that goes back to 1900. The first year is 1994, when PlayStation went on sale.
+- The year and the month cannot be in the future.
 
 ### Consoles
 
 - An entry needs at least one console, whatever its status.
 - The options are the platforms that IGDB lists for the game and that Shelfboxd supports.
 - If there is one option, Shelfboxd assigns it without asking. If there are several, the person marks one or more.
-- On the shelf, someone who played on several consoles can choose which case is the main one and appears first. They can switch between the cases without duplicating the entry.
+- On the shelf, someone who played on several consoles can choose which case is the main one and appears first. Until they do, it is the first console that they marked. They can switch between the cases without duplicating the entry.
 
 ### The case
 
