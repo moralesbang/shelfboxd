@@ -1,0 +1,7 @@
+#!/bin/sh
+# Checks only the staged files, so that unfinished work in the same folder
+# does not block a commit. It changes nothing: `bun run fix` corrects the files.
+bun lint --staged && bun fmt --check --staged || {
+  echo 'Commit stopped. Run "bun run fix", stage the changes and try again.' >&2
+  exit 1
+}

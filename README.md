@@ -24,6 +24,9 @@ credentials.
 `bun run check` runs the linter, checks formatting and types, and runs the unit
 tests. Use `bun run fix` to apply lint fixes and format the code.
 
+`bun install` also turns on a Git hook that checks the lint and format of the
+staged files before each commit.
+
 To run the browser tests, install Chromium once with
 `bunx playwright install --only-shell chromium`, then run `bun run test:e2e`.
 Playwright builds the app and starts it on port 3100.
