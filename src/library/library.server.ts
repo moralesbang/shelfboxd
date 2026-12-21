@@ -1,7 +1,7 @@
 import { and, eq } from 'drizzle-orm'
 
 import type { AppDatabase } from '../database/database.server'
-import { checkReturn } from './library'
+import { checkReturnToWishlist } from './library'
 import type { GameLog } from './library'
 import {
   entries,
@@ -10,8 +10,7 @@ import {
   wishlist,
 } from './library.schema.server'
 
-/** What identifies an entry, and also a game in a wishlist. */
-type Owned = { userId: string; itemId: number }
+type LibraryKey = { userId: string; itemId: number }
 
 // Both changes read before they write. An immediate transaction stops another
 // process from changing the rows in between.
@@ -23,20 +22,20 @@ const IMMEDIATE = { behavior: 'immediate' } as const
  */
 export function saveGameLog(
   database: AppDatabase,
-  owned: Owned,
+  key: LibraryKey,
   log: GameLog,
 ): 'logged' | 'alreadyLogged' {
   return database.transaction((tx) => {
     const isWished = and(
-      eq(wishlist.userId, owned.userId),
-      eq(wishlist.itemId, owned.itemId),
+      eq(wishlist.userId, key.userId),
+      eq(wishlist.itemId, key.itemId),
     )
     const wished = tx.select().from(wishlist).where(isWished).get()
 
     const entry = tx
       .insert(entries)
       .values({
-        ...owned,
+        ...key,
         year: log.year,
         month: log.month,
         addedAt: new Date(),
@@ -67,7 +66,7 @@ export function saveGameLog(
 
 export function returnEntryToWishlist(
   database: AppDatabase,
-  owned: Owned,
+  key: LibraryKey,
   acceptsLoss: boolean,
 ): 'returned' | 'notLogged' | 'notFromWishlist' | 'wouldLoseRatingOrReview' {
   return database.transaction((tx) => {
@@ -75,17 +74,17 @@ export function returnEntryToWishlist(
       .select()
       .from(entries)
       .where(
-        and(eq(entries.userId, owned.userId), eq(entries.itemId, owned.itemId)),
+        and(eq(entries.userId, key.userId), eq(entries.itemId, key.itemId)),
       )
       .get()
     if (!entry) return 'notLogged'
 
-    const check = checkReturn(entry, acceptsLoss)
+    const check = checkReturnToWishlist(entry, acceptsLoss)
     if (check.kind !== 'allowed') return check.kind
 
     tx.delete(entries).where(eq(entries.id, entry.id)).run()
     tx.insert(wishlist)
-      .values({ ...owned, addedAt: check.addedAt })
+      .values({ ...key, addedAt: check.addedAt })
       .run()
     return 'returned'
   }, IMMEDIATE)

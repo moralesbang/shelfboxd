@@ -16,8 +16,8 @@ const game: Game = {
   externalId: '1',
   summary: 'A made-up game.',
   coverUrl: COVER_URL,
-  sourceUrl: 'https://www.igdb.com/games/ember-hollow',
-  consoles: ['ps5'],
+  creditUrl: 'https://www.igdb.com/games/ember-hollow',
+  supportedConsoles: ['ps5'],
 }
 
 test('finds a game and opens it in the case', async ({ page }) => {
@@ -45,7 +45,7 @@ test('finds a game and opens it in the case', async ({ page }) => {
   await expect(page).toHaveURL('/?game=ember-hollow')
   await expect(
     page.getByRole('link', { name: 'Game data from IGDB.com' }),
-  ).toHaveAttribute('href', game.sourceUrl)
+  ).toHaveAttribute('href', game.creditUrl)
   expect((await cover).ok()).toBe(true)
   await expect(page.getByRole('searchbox')).toHaveValue('')
 })

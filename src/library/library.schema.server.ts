@@ -30,7 +30,6 @@ export const entries = sqliteTable(
     ratingInHalfStars: integer('rating'),
     review: text('review'),
     addedAt: integer('added_at', { mode: 'timestamp_ms' }).notNull(),
-    /** When it entered the wishlist, to put it back there with its date. */
     wishlistedAt: integer('wishlisted_at', { mode: 'timestamp_ms' }),
   },
   (table) => [
@@ -62,7 +61,6 @@ export const gameEntryConsoles = sqliteTable(
       .notNull()
       .references(() => gameEntries.entryId, { onDelete: 'cascade' }),
     console: text('console', { enum: GAME_CONSOLES }).notNull(),
-    /** The one whose case appears first on the shelf. */
     isMain: integer('is_main', { mode: 'boolean' }).notNull(),
   },
   (table) => [

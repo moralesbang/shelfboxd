@@ -14,8 +14,6 @@ export type Game = GameMatch & {
   externalId: string
   summary: string
   coverUrl: string
-  /** Page of the provider that the data comes from, to credit it. */
-  sourceUrl: string
-  /** Empty when the game is on none of the consoles that the app supports. */
-  consoles: Array<GameConsole>
+  creditUrl: string
+  supportedConsoles: Array<GameConsole>
 }

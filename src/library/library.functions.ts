@@ -14,7 +14,7 @@ export const logGame = createServerFn({ method: 'POST' })
     const userId = await requireUserId()
     // The consoles come from the provider, never from the browser.
     const game = await getGame({ data: { slug } })
-    const check = checkGameLog(log, game.consoles, new Date())
+    const check = checkGameLog(log, game.supportedConsoles, new Date())
     if (check.kind === 'invalid') return check
 
     const database = getDatabase()

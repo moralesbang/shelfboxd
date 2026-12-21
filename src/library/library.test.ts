@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 
-import { checkGameLog, checkReturn } from './library'
+import { checkGameLog, checkReturnToWishlist } from './library'
 import type { GameLogRequest } from './library'
 
 const NOW = new Date('2026-12-21T12:00:00Z')
@@ -93,7 +93,10 @@ test('the new year counts as soon as it starts somewhere', () => {
 const ENTRY = { wishlistedAt: NOW, ratingInHalfStars: null, review: null }
 
 test('an entry returns to the wishlist with its original date', () => {
-  expect(checkReturn(ENTRY, false)).toEqual({ kind: 'allowed', addedAt: NOW })
+  expect(checkReturnToWishlist(ENTRY, false)).toEqual({
+    kind: 'allowed',
+    addedAt: NOW,
+  })
 })
 
 test.each([{ ratingInHalfStars: 8 }, { review: 'Great.' }])(
@@ -101,15 +104,20 @@ test.each([{ ratingInHalfStars: 8 }, { review: 'Great.' }])(
   (opinion) => {
     const entry = { ...ENTRY, ...opinion }
 
-    expect(checkReturn(entry, false)).toEqual({
+    expect(checkReturnToWishlist(entry, false)).toEqual({
       kind: 'wouldLoseRatingOrReview',
     })
-    expect(checkReturn(entry, true)).toEqual({ kind: 'allowed', addedAt: NOW })
+    expect(checkReturnToWishlist(entry, true)).toEqual({
+      kind: 'allowed',
+      addedAt: NOW,
+    })
   },
 )
 
 test('an entry that did not come from the wishlist cannot go there', () => {
-  expect(checkReturn({ ...ENTRY, wishlistedAt: null }, true)).toEqual({
-    kind: 'notFromWishlist',
-  })
+  expect(checkReturnToWishlist({ ...ENTRY, wishlistedAt: null }, true)).toEqual(
+    {
+      kind: 'notFromWishlist',
+    },
+  )
 })
