@@ -38,6 +38,7 @@ The status labels below are the Spanish ones. The English ones are an [open ques
 ### Library
 
 - There is one entry for each person and game, with no history of playthroughs.
+- An entry has a status, the year played, the consoles, and an optional rating and review. The first version records nothing else about how the game was played.
 - Shelfboxd stores the exact date when the game was added. This is internal data that the interface does not show for now.
 - Owners can edit an entry, including its status and consoles. They can also undo a move from the wishlist that they made by mistake.
 
@@ -87,7 +88,6 @@ Shelfboxd does not record a percentage of progress.
 ## Open questions
 
 - [ ] What are the English labels of the three statuses? The proposal is "Played", "Playing" and "Unfinished".
-- [ ] Does the first version record how a game was played, beyond the console and the status? That is the second thing that sets Shelfboxd apart.
 - [ ] Is the wishlist always private, or can its owner publish it? "Private by default" suggests a setting that the first version does not have.
 - [ ] What exactly happens when someone takes a case out and turns it?
 - [ ] What do the shelf and its surroundings look like?
