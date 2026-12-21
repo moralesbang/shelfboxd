@@ -19,7 +19,13 @@ bun run dev
 ```
 
 To search for games, copy `.env.example` to `.env.local` and fill in the IGDB
-credentials.
+credentials. They are free for non-commercial use:
+
+1. Create a Twitch account, or use yours, and turn on two-factor authentication.
+2. Register an app in the [Twitch developer console](https://dev.twitch.tv/console/apps).
+   Use `https://localhost` as the redirect URL and **Confidential** as the client
+   type.
+3. Generate a client secret. Save it with the client ID in `.env.local`.
 
 `bun run check` runs the linter, checks formatting and types, and runs the unit
 tests. Use `bun run fix` to apply lint fixes and format the code.

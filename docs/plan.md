@@ -1,0 +1,43 @@
+# Plan
+
+The prototype is finished and published at [shelfboxd.up.railway.app](https://shelfboxd.up.railway.app). It shows a PS5 case in 3D that people can turn, with real games from IGDB and a minimal search. Next come the foundations of the first version.
+
+## Next steps
+
+1. Define the folders of the backend and the schema of the library.
+2. Integrate Drizzle ORM with SQLite, and generate and review the first migrations.
+3. Integrate Better Auth with Google sign-in.
+4. Rewrite `README.md`, which is still mostly the template. It matters because this is a portfolio project.
+
+## Foundations
+
+- [ ] Data: schema, migrations, a persistent volume on Railway and backups.
+- [ ] Accounts: sign-in and sessions, tested with a real Google account.
+- [ ] Requests: decide whether to use TanStack Query, how to handle errors and what to cache.
+- [ ] Components: build our own library on React Aria along with the real features. Then add the lint rule that requires it. The current search is part of the prototype and does not use it.
+- [ ] Languages: show the interface in English and Spanish. The current text is only in English, and so are the game summaries from IGDB.
+- [ ] Writing guide for the interface: define how its text sounds in English and in Spanish, including the tone, the regional variety and the slang. Write it before the text of the real features.
+- [ ] Tests with recorded IGDB answers.
+
+## Phases
+
+- [x] **1. Prototype.** One case in 3D with a cover, which turns with the mouse.
+- [ ] **2. Real data from IGDB.** The first version works. The case still says "PS5" for every game, even if the game is not on that console.
+- [ ] **3. The shelf.** Its [open questions](product.md#open-questions) come first. Many cases on a shelf, the animation to take one out, a floating card with the game, and a shelf or room made with AI.
+- [ ] **4. Users and library.** Accounts, the database, and the [rules for the first version](product.md#rules-for-the-first-version).
+- [ ] **5. Social.** The public profile with its shelf, reviews and comments.
+
+Later: books, with Open Library, and films, with TMDB.
+
+## The case
+
+- [ ] **Cases of PS4, PS3, PS2 and PS1.** For each one, check the size and shape, the color of the plastic, the design of the front and spine, and the differences between regions. The app also has to know the consoles of each game, so that it does not show a case that does not exist. *Ghost of Tsushima*, for example, came out first on PS4, and the PS5 version is the Director's Cut.
+- [ ] **A better shell.** The current one stays for now, because it is a prototype (decided on 2026-12-19). Its 3D model will be made with AI, with a tool still to be chosen. It should keep what works today: the size, the continuous paper and sleeve, the translucent plastic and the reflections.
+- [ ] **Provisional parts.** "PS5" is plain text and not the logo. The back only has the name and the summary in English. The page for a game that is not found has no design.
+- [ ] **Spine and back images.** Find a source, or keep drawing them. See the [research](research.md#spine-back-and-disc-images).
+
+**Left out for now: opening the case to see the disc** (decided on 2026-12-18). It works technically, but no source has good discs for most games. The test is only on the owner's computer, in `docs/GameCase-opening.tsx.local`.
+
+## Known bugs
+
+- [ ] If the server answers 502 during a search, the search fails with an internal error instead of showing "The search failed". Seen on 2026-12-19, while Railway changed versions.

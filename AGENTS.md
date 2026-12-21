@@ -12,7 +12,13 @@ Before editing files for a substantial task:
 
 ## Project
 
-Shelfboxd is a public portfolio project: a Letterboxd for video games, with physical cases in 3D. Read `docs/game-shelf-concept.md` before planning a feature: it holds the decisions, the status and the next steps. Update it when one of them changes.
+Shelfboxd is a public portfolio project: a Letterboxd for video games, with physical cases in 3D. Read the document that matches the task, and update it in the same change when something in it stops being true:
+
+- `docs/product.md`: what the app does, the rules of the first version and the open questions. Read it before planning or building a feature.
+- `docs/architecture.md`: how the parts fit and how the 3D case works. Read it before adding a module or changing the case.
+- `docs/adr/`: the reasons for the architecture decisions. Read the one that applies before replacing a technology.
+- `docs/plan.md`: status, next steps, pending work and known bugs. Read it to choose what to do next.
+- `docs/research.md`: what is known about IGDB and the sources of case images. Read it before using an external source.
 
 ## Verification
 
@@ -48,7 +54,7 @@ Create a folder when its first file exists.
 
 - Keep secrets in `.env.local`, out of any output, and read them from `process.env` in a `*.server.ts` file. A name that starts with `VITE_` ends up in the browser.
 - Put covers of real games in `public/covers/local/`, which Git ignores: they belong to their publishers.
-- Write everything in the repository in English: code, comments, commits, pull requests, docs and file names. Talk with the owner in Spanish. `docs/game-shelf-concept.md` predates this rule: edit it in Spanish until it is translated.
-- Record each architecture decision in `docs/adr/`, as `NN-short-title.md` with a two-digit number. Give it a date and no status.
+- Write everything in the repository in English: code, comments, commits, pull requests, docs and file names. Talk with the owner in Spanish.
+- Record each architecture decision in `docs/adr/`, as `NN-short-title.md` with a two-digit number. Give it a date and no status. Product rules go in `docs/product.md`.
 - Use Conventional Commits, also in the title of a pull request, which becomes the commit on `main`. A Git hook and GitHub check them. The owner is the only author: no co-authors or tool credits. Commit or push only when the owner asks.
 - After a pull request is merged, delete its local branch and worktree. GitHub deletes the remote branch. Squash merges make `git branch -d` refuse, so confirm the merge with `gh pr view <branch>` before using `-D`. Ask the owner before discarding uncommitted work or commits that the pull request does not contain.
