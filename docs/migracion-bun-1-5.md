@@ -58,6 +58,7 @@ bun run test:e2e
 
 ## 4. Verificar el despliegue y la vuelta atrás
 
-- [ ] Tras integrar en `main` y pasar el CI, comprobar en Railway que Railpack usó Bun 1.5.0 y que Nitro arrancó con Node. Si difieren las versiones, revisar la configuración del servicio antes de dar por terminada la migración.
-- [ ] Abrir la portada, girar la caja y comprobar las tres caras. Buscar Elden Ring, elegirlo y recargar `/?game=elden-ring`. Deben conservarse el juego y su carátula sin errores en la consola. Esta búsqueda cubre la conexión real con IGDB que [Playwright](../e2e/home.spec.ts) no ejercita.
-- [ ] Si falla el despliegue o aparece una regresión, restaurar el último despliegue correcto de Railway. Revertir la migración completa, incluidos los scripts, las configuraciones, las pruebas y `bun.lock`. Volver a seleccionar Bun 1.4.5 en local y repetir las verificaciones.
+- [x] El 2026-12-21 pasó el [CI de `main`](https://github.com/moralesbang/shelfboxd/actions/runs/50832091976) para `acd5a75`. En el despliegue `d76939f1`, Railpack 0.44.0 usó Bun 1.5.0 y Node 26.15.0. Nitro arrancó con `node .output/server/index.mjs` y quedó escuchando en el puerto 8080.
+- [x] En producción se comprobaron el frente, el lomo y la parte trasera de la caja al girarla. La búsqueda real en IGDB devolvió Elden Ring (2022). Tras seleccionarlo y recargar [el enlace del juego](https://shelfboxd.up.railway.app/?game=elden-ring), se conservaron el juego y su carátula sin errores en la consola.
+
+**Vuelta atrás si aparece una regresión.** Restaurar el despliegue anterior de Railway (`eaf6f628`). Revertir la migración completa, incluidos los scripts, las configuraciones, las pruebas y `bun.lock`. Volver a seleccionar Bun 1.4.5 en local y repetir las verificaciones.
