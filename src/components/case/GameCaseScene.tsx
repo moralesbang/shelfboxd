@@ -6,7 +6,7 @@ import {
 } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
 import { Suspense, useEffect, useRef, useState } from 'react'
-import type { ComponentRef } from 'react'
+import type { ComponentRef, RefObject } from 'react'
 import { MathUtils } from 'three'
 
 import type { Game } from '#/games/game'
@@ -48,10 +48,6 @@ export function GameCaseScene({ game }: { game?: Game }) {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
 
   useEffect(() => () => window.clearTimeout(idleTimer.current), [])
-
-  // Each game starts from the front, even if the last one was turned around.
-  // oxlint-disable-next-line react/exhaustive-effect-dependencies -- `game` is what triggers it.
-  useEffect(() => controls.current?.reset(), [game])
 
   const pauseIdle = () => {
     window.clearTimeout(idleTimer.current)
@@ -113,6 +109,7 @@ export function GameCaseScene({ game }: { game?: Game }) {
             />
           ))}
         </Environment>
+        <StartFromFront key={game?.coverUrl} controls={controls} />
         <OrbitControls
           ref={controls}
           enablePan={false}
@@ -127,4 +124,13 @@ export function GameCaseScene({ game }: { game?: Game }) {
       </Canvas>
     </div>
   )
+}
+
+type StartFromFrontProps = {
+  controls: RefObject<ComponentRef<typeof OrbitControls> | null>
+}
+
+function StartFromFront({ controls }: StartFromFrontProps) {
+  useEffect(() => controls.current?.reset(), [controls])
+  return null
 }

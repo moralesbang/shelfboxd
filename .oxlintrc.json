@@ -1,10 +1,12 @@
 {
   "$schema": "https://cdn.jsdelivr.net/npm/oxlint@1.98.0/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "import"],
+  "jsPlugins": ["./lint/shelfboxd.js"],
   // Also runs the rules that need the types, such as no-floating-promises.
   "options": { "typeAware": true },
   "categories": { "correctness": "error", "suspicious": "error" },
   "rules": {
+    "shelfboxd/no-lint-skips": "error",
     "import/no-cycle": "error",
     "typescript/no-explicit-any": "error",
     // The compiler adds the JSX import on its own.
