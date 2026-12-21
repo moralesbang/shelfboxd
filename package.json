@@ -10,10 +10,10 @@
     "generate-routes": "vite build",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "bun test",
     "test:e2e": "playwright test",
-    "check": "oxlint && oxfmt --check && tsc --noEmit && vitest run",
-    "fix": "oxlint --fix && oxfmt",
+    "check": "bun lint && bun fmt --check && bun check && bun test",
+    "fix": "bun lint --fix && bun fmt",
     "start": "node .output/server/index.mjs"
   },
   "dependencies": {
@@ -35,17 +35,15 @@
   "devDependencies": {
     "@playwright/test": "^1.66.1",
     "@tanstack/devtools-vite": "0.8.8",
+    "@types/bun": "1.5.0",
     "@types/node": "^22.10.2",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.0.1",
-    "oxfmt": "^0.83.0",
-    "oxlint": "^1.98.0",
-    "typescript": "^6.0.2",
-    "vite": "^8.0.0",
-    "vitest": "^5.1.2"
+    "vite": "^8.0.0"
   },
+  "packageManager": "bun@1.5.0",
   "pnpm": {
     "onlyBuiltDependencies": [
       "esbuild",

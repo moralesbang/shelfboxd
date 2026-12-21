@@ -1,20 +1,32 @@
-Welcome to your new TanStack Start app!
+# Shelfboxd
 
-# Getting Started
+## Getting started
 
-To run this application:
+Use Node.js 26 and Bun 1.5.0. Run `bun --version` and check that the result
+matches the version in the `packageManager` field of [package.json](package.json).
+If it differs, switch to the declared version before installing dependencies.
+
+Install dependencies and start the development server.
 
 ```bash
-bun install
-bun --bun run dev
+bun install --frozen-lockfile
+bun run dev
 ```
 
-# Building For Production
+`bun run check` runs the linter, checks formatting and types, and runs the unit
+tests. Use `bun run fix` to apply lint fixes and format the code.
 
-To build this application for production:
+To run the browser tests, install Chromium once with
+`bunx playwright install --only-shell chromium`, then run `bun run test:e2e`.
+Playwright builds the app and starts it on port 3100.
+
+## Building for production
+
+Build the app with Vite and start the Nitro server on Node.js.
 
 ```bash
-bun --bun run build
+bun run build
+bun run start
 ```
 
 ## Styling

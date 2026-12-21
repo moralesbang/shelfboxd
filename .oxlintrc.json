@@ -1,14 +1,6 @@
 {
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "typescript",
-    "unicorn",
-    "oxc",
-    "react",
-    "jsx-a11y",
-    "import",
-    "vitest"
-  ],
+  "$schema": "https://cdn.jsdelivr.net/npm/oxlint@1.98.0/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "import"],
   "categories": { "correctness": "error", "suspicious": "error" },
   "rules": {
     "import/no-cycle": "error",

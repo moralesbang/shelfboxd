@@ -16,6 +16,8 @@ Shelfboxd is a public portfolio project: a Letterboxd for video games, with phys
 
 ## Verification
 
+Use Bun 1.5.0 as pinned in `package.json`. Check `bun --version` before installing dependencies with `bun install --frozen-lockfile`.
+
 A change is done when `bun run check` passes: lint, format, types and unit tests. `bun run fix` corrects the format and the simple lint errors. The 3D scene has no visual tests, so also look at visual changes in a browser.
 
 When a change affects what a visitor can do, also run `bun run test:e2e`. It builds the app and tests it on port 3100, which is safe while port 3000 is running. GitHub runs both commands on every push to `main` and every pull request.
@@ -39,7 +41,7 @@ Create a folder when its first file exists.
 - The interface gets data through the server functions of a `*.functions.ts` file, the only place that imports an adapter.
 - Name 3D components `GameCase*.tsx`. TanStack devtools breaks React Three Fiber, and `vite.config.ts` excludes them by that name.
 - Build interface controls on `react-aria-components`.
-- Keep unit tests next to the code, as `*.test.ts`. Test what a caller can observe, and replace `fetch` so that they need no network or credentials.
+- Use `bun:test` for unit tests. Keep them next to the code, as `*.test.ts`. Test what a caller can observe, and replace `fetch` so that they need no network or credentials.
 - Put end-to-end tests in `e2e/`, as `*.spec.ts`. Stop the requests to `/_serverFn/`, because GitHub has no credentials.
 
 ## Public repository

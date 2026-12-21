@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+import { expect, test } from 'bun:test'
 
 import { createWrapGeometry } from './caseWrap'
 import type { WrapSection } from './caseWrap'

@@ -1,8 +1,9 @@
-import { beforeEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'bun:test'
 
 const IMAGES = 'https://images.igdb.com/igdb/image/upload'
 
-const fetchMock = vi.fn<typeof fetch>()
+const fetchMock =
+  vi.fn<(...args: Parameters<typeof fetch>) => Promise<Response>>()
 let igdb: typeof import('./igdb.server')
 
 beforeEach(async () => {
@@ -12,6 +13,11 @@ beforeEach(async () => {
   // The module remembers its token, so each test starts with a fresh copy.
   vi.resetModules()
   igdb = await import('./igdb.server')
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
 })
 
 /** Twitch always gives a token; IGDB gives these answers, one per query. */
