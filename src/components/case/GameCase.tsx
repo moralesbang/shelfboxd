@@ -20,10 +20,10 @@ import { paintPaper } from './casePaper'
 import { createWrapGeometry } from './caseWrap'
 import type { WrapSection } from './caseWrap'
 
-// PS5 case proportions (135 x 170 x 14 mm), where 1 scene unit = 100 mm.
-const CASE_WIDTH = 1.35
-export const CASE_HEIGHT = 1.7
-const CASE_DEPTH = 0.14
+const MM_PER_UNIT = 100
+const CASE_WIDTH = 135 / MM_PER_UNIT
+export const CASE_HEIGHT = 170 / MM_PER_UNIT
+const CASE_DEPTH = 14 / MM_PER_UNIT
 const CORNER_RADIUS = 0.01
 const SPINE_WIDTH = 0.03
 const SHELL_WIDTH = CASE_WIDTH - SPINE_WIDTH
@@ -35,10 +35,14 @@ const CASE_SIZE = {
 }
 
 const PLASTIC_COLOR = '#0f5cff'
+const PLASTIC_OPACITY_PER_WALL = 0.4
+const UNLIT_PAPER_COLOR = '#a8a8a8'
+const STREAKS_WITHOUT_GLARE = { ior: 2.333, specularIntensity: 0.15 }
 
-// The plastic writes no depth, so the order matters: the floor shadow (0) must
-// not darken it, and the shine of the sleeve goes on top.
-const RENDER_ORDER = { plastic: 1, sleeve: 2 }
+export const RENDER_ORDER = { floorShadow: 0, plastic: 1, sleeve: 2 }
+
+const LID_SIDE = 1
+const TRAY_SIDE = -1
 
 const PAPER = {
   height: 1.62,
@@ -64,9 +68,7 @@ const INTRO_SCALE = 0.6
 const INTRO_TURN = -Math.PI
 
 export type CasePaper =
-  /** A folder with `front.jpg`, `spine.jpg` and `back.jpg`. */
   | { kind: 'scanned'; coverDir: string }
-  /** Drawn in the browser, for games that only have a cover. */
   | { kind: 'drawn'; game: Game }
 
 type GameCaseProps = {
@@ -91,8 +93,7 @@ export function GameCase({ paper, skipMotion }: GameCaseProps) {
         size={[SPINE_WIDTH, CASE_HEIGHT, CASE_DEPTH]}
         position={[(SPINE_WIDTH - CASE_WIDTH) / 2, 0, 0]}
       />
-      {/* Lid and tray: the rounded edges leave a visible seam between them. */}
-      {[1, -1].map((side) => (
+      {[LID_SIDE, TRAY_SIDE].map((side) => (
         <Plastic
           key={side}
           size={[SHELL_WIDTH, CASE_HEIGHT, CASE_DEPTH / 2]}
@@ -112,10 +113,6 @@ export function GameCase({ paper, skipMotion }: GameCaseProps) {
 
 type Vector3Tuple = [x: number, y: number, z: number]
 
-/**
- * Translucent shell. It uses alpha because `transmission` can't see the page
- * background behind the transparent canvas, which makes the blue look dull.
- */
 function Plastic({
   size,
   position,
@@ -136,8 +133,7 @@ function Plastic({
         roughness={0.3}
         clearcoat={1}
         transparent
-        // Low, because each wall you look through adds its own layer of blue.
-        opacity={0.4}
+        opacity={PLASTIC_OPACITY_PER_WALL}
         side={DoubleSide}
         depthWrite={false}
       />
@@ -173,7 +169,6 @@ function DrawnPaper({ game }: { game: Game }) {
   return <PaperInsert textures={textures} />
 }
 
-/** The printed sheet: matte, because all the shine comes from the sleeve. */
 function PaperInsert({ textures }: { textures: Record<WrapSection, Texture> }) {
   const maxAnisotropy = useThree(({ gl }) => gl.capabilities.getMaxAnisotropy())
 
@@ -182,7 +177,6 @@ function PaperInsert({ textures }: { textures: Record<WrapSection, Texture> }) {
       <meshStandardMaterial
         map={textures[section]}
         map-colorSpace={SRGBColorSpace}
-        // Keeps the print sharp when the case is seen from the side.
         map-anisotropy={maxAnisotropy}
         roughness={1}
         envMapIntensity={0.6}
@@ -194,26 +188,22 @@ function PaperInsert({ textures }: { textures: Record<WrapSection, Texture> }) {
 function UnprintedPaperSide() {
   return (
     <mesh geometry={UNPRINTED_PAPER_GEOMETRY}>
-      {/* Grey instead of white: little light gets inside a closed case. */}
-      <meshStandardMaterial color="#a8a8a8" roughness={1} side={BackSide} />
+      <meshStandardMaterial
+        color={UNLIT_PAPER_COLOR}
+        roughness={1}
+        side={BackSide}
+      />
     </mesh>
   )
 }
 
-/**
- * Clear film over the paper. A black surface added on top draws only its
- * reflections; alpha stays untouched because the canvas is transparent.
- */
 function PlasticSleeve() {
   return (
     <mesh geometry={SLEEVE_GEOMETRY} renderOrder={RENDER_ORDER.sleeve}>
       <meshPhysicalMaterial
         color="black"
         roughness={0.06}
-        // A high `ior` keeps the front streaks, while a low `specularIntensity`
-        // caps the glare that would hide the cover at grazing angles.
-        ior={2.333}
-        specularIntensity={0.15}
+        {...STREAKS_WITHOUT_GLARE}
         blending={CustomBlending}
         blendSrc={OneFactor}
         blendDst={OneFactor}

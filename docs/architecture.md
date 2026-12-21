@@ -142,9 +142,13 @@ React                Receives the result and updates the shelf.
 One generic model serves every game: only the images on its faces change.
 
 - **Code draws the case**, without a GLB model: translucent blue plastic, printed paper and a clear plastic sleeve.
-- **The plastic uses simple transparency**, not the `transmission` effect of Three.js. That effect does not see the page background, and it dulls the blue.
-- **The paper and the sleeve are continuous** from the front to the spine and the back, as in a real case.
-- **The sleeve only draws reflections.** Its waves are a light effect, because with real relief the sleeve seemed to float. The brightness is limited so that it does not hide the cover.
+- **The plastic uses simple transparency**, not the `transmission` effect of Three.js. That effect does not see the page background, and it dulls the blue. The opacity is low, because each wall that you look through adds its own layer of blue.
+- **The drawing order is fixed**: the shadow on the floor, the plastic and the sleeve. The plastic writes no depth, so in another order the shadow would darken it or the shine would end up behind it.
+- **The paper and the sleeve are continuous** from the front to the spine and the back, as in a real case. The paper is matte, because all the shine comes from the sleeve. Its texture filter (anisotropy) is at the maximum, so that the print stays sharp from the side.
+- **The sleeve only draws reflections.** Its waves are a light effect, because with real relief the sleeve seemed to float. The brightness is limited so that it does not hide the cover: a high `ior` keeps the streaks of light on the front, and a low `specularIntensity` limits the glare from the side.
+- **The colors of the cover stay as they are.** The canvas is `flat`, which turns off the tone mapping of Three.js.
+- **A new game gets a new case**, through its `key`, so the entrance animation plays again.
+- **The scene runs only in the browser**, inside `ClientOnly`, so its code can use `window`.
 - **The case turns by itself slowly**, about 100 seconds per turn. It stops when someone moves it and continues 3 seconds later. It respects the reduced motion setting of the system.
 - **The front comes from IGDB.** Code draws the spine and the back on a 2D `<canvas>` that becomes a texture. The PS5 strip is also drawn, because IGDB covers have no platform logos.
 - **The cover is cropped**, mostly at the bottom, because it is taller than the front of the case and most titles are at the top.
