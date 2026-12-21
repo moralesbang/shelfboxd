@@ -19,6 +19,7 @@ Shelfboxd is a public portfolio project: a Letterboxd for video games, with phys
 - `docs/adr/`: the reasons for the architecture decisions. Read the one that applies before replacing a technology.
 - `docs/plan.md`: status, next steps, pending work and known bugs. Read it to choose what to do next.
 - `docs/research.md`: what is known about IGDB and the sources of case images. Read it before using an external source.
+- `docs/agentic-coding/`: how the repository is being made easier and safer for coding agents, with one plan per iteration. Read it before changing the lint rules, the checks or these instructions.
 
 ## Verification
 
@@ -47,6 +48,7 @@ Create a folder when its first file exists.
 - The interface gets data through the server functions of a `*.functions.ts` file, the only place that imports an adapter.
 - Name 3D components `GameCase*.tsx`. TanStack devtools breaks React Three Fiber, and `vite.config.ts` excludes them by that name.
 - Build interface controls on `react-aria-components`.
+- When a lint rule complains, change the code. The linter rejects comments that skip a rule, such as `oxlint-disable`. Our own rules are in `lint/shelfboxd.js`.
 - Use `bun:test` for unit tests. Keep them next to the code, as `*.test.ts`. Test what a caller can observe, and replace `fetch` so that they need no network or credentials.
 - Put end-to-end tests in `e2e/`, as `*.spec.ts`. Stop the requests to `/_serverFn/`, because GitHub has no credentials.
 

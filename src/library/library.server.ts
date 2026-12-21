@@ -64,7 +64,6 @@ export function saveGameLog(
   }, IMMEDIATE)
 }
 
-/** Deletes the entry and puts the game back in the wishlist. */
 export function returnEntryToWishlist(
   database: AppDatabase,
   owned: Owned,

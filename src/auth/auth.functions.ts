@@ -10,7 +10,6 @@ export const getAccount = createServerFn({ method: 'GET' }).handler(() =>
   findAccount(getAuth(), getRequestHeaders()),
 )
 
-/** Returns the address of the Google page where the person signs in. */
 export const startGoogleSignIn = createServerFn({ method: 'POST' }).handler(
   async () => {
     const { url } = await requireAuth().api.signInSocial({
@@ -42,7 +41,6 @@ export const requireUserId = createServerOnlyFn(async () => {
   return current.user.id
 })
 
-/** Answers the requests to `/api/auth/*`, such as the return from Google. */
 export const handleAuthRequest = createServerOnlyFn(
   (request: Request) =>
     getAuth()?.handler(request) ?? new Response(null, { status: 404 }),

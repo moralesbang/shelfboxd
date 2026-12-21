@@ -139,7 +139,6 @@ function idOf(name: string) {
   return row.id
 }
 
-/** Goes to Google and back, and returns the headers of the session. */
 async function signIn(name: string) {
   answerAsGoogle(name)
   const end = await returnFromGoogle({ code: 'code' })

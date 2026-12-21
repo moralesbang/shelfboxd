@@ -1,0 +1,75 @@
+---
+author: Juan Morales
+date: 2026-12-21
+description: Remove the comments from the code, and make the linter reject new ones so that they cannot come back.
+---
+
+# Agentic coding: first iteration
+
+This iteration makes the repository easier and safer for coding agents. It turns rules that an agent has to remember into checks that fail when someone breaks them.
+
+The first invariant is that **the code has no comments**.
+
+## Enforcement
+
+An invariant counts only when a check enforces it. The enforcement of this one must meet these conditions:
+
+- **It is a lint rule of our own.** It rejects every comment in the TypeScript and JavaScript written by hand.
+- **It runs everywhere.** `bun run check`, the pre-commit hook and GitHub all run it.
+- **Its message says how to fix the problem.** It names the line and says where the information goes: a name, a type, a test or `docs/`.
+- **A comment cannot turn it off.** The only place for an exception is `.oxlintrc.json`, where a reviewer can see it.
+- **It starts before the cleanup ends.** A list holds the files that still have comments, and it only gets shorter.
+- **A test proves that it fails** when someone adds a comment.
+
+## How we work
+
+The owner and the agent decide each part together before the code changes. Update this file in the same change as the work: mark what is done, and record what is left out or postponed.
+
+## Decisions
+
+- **No comments in the code** (decided on 2026-12-21). They fill the files, and nothing fails when they stop being true. What a comment knows moves to a name, a type, a test or `docs/`.
+- **No comments that skip a lint rule** (decided on 2026-12-21). When a rule complains, the code changes. The linter must reject these comments.
+
+## 1. Stop skipping lint rules
+
+The code written by hand had one such comment, in `src/components/case/GameCaseScene.tsx`. It silenced `react/exhaustive-effect-dependencies` on the effect that returns the camera to the front when the game changes. The effect came before the linter, and the comment arrived with the linter.
+
+- [x] Refactor the effect so that it needs no exception. `StartFromFront` mounts again with each game, through its `key`, and resets the camera.
+- [x] Check in a browser that the camera returns to the front when the game changes.
+- [x] Add a lint rule that rejects the comments that skip lint rules: `no-lint-skips`, in `lint/shelfboxd.js`. It reports each one at the start of the file, because a comment such as `oxlint-disable` also hides the errors on its own line.
+- [x] Prove that the new rule fails when someone adds one of these comments, in `lint/shelfboxd.test.ts`.
+- [x] Add the rule to `AGENTS.md`.
+
+## 2. Remove the comments
+
+On 2026-12-21 there were 151 comments in 40 TypeScript files, without counting the generated `src/routeTree.gen.ts`. Each category needs its own decision:
+
+- [x] **Comments that repeat the code.** Deleted, because no information was lost. There were 21, and 128 comments remain.
+- [ ] **Comments that make up for a name or a type.** Improve the name or the type first.
+- [ ] **Comments that explain a hidden reason.** Decide where each reason goes. One example is why the migrations run with the foreign keys off in `src/database/database.server.ts`.
+- [ ] Add the lint rule that the [enforcement](#enforcement) describes.
+
+Our own lint rules use the JavaScript plugins of Oxlint, which are in alpha, so an update can break them. The test shows it if that happens.
+
+## Left as it is
+
+- **The two rules turned off in `.oxlintrc.json`.** They do not fit the project: `react/react-in-jsx-scope` asks for an import that the compiler adds, and `unicorn/no-array-sort` asks for a method newer than ES2022.
+- **The comments in `src/routeTree.gen.ts`.** TanStack generates that file.
+
+## For later
+
+- [ ] Consider a lint rule for the names of 3D components. `AGENTS.md` asks for `GameCase*.tsx`, because TanStack devtools breaks React Three Fiber in any other file, but nothing checks it.
+
+### End-to-end tests that do not depend on the 3D drawing
+
+GitHub has no graphics card, so the processor draws the scene and slows the whole page. In 4 of the 15 runs checked on 2026-12-21, two of them on `main`, the test that searches for a game failed on its first try. In the fourth, on pull request 12, the retry failed too. The trace shows about 0.7 seconds per frame and two pauses of about 8 seconds. The game was already open when the 30 seconds of the test ran out.
+
+**First step:** each test has 90 seconds instead of 30, in `playwright.config.ts`. This gives the test time to finish, but it does not make the page faster. More 3D models can bring the problem back.
+
+**Lasting solution:** test what a visitor can do apart from how the scene looks.
+
+- [ ] Give the end-to-end tests a way to run without drawing the scene. Decide how to turn it on so that visitors never get it.
+- [ ] Make the scene say when it is ready, so that a test waits for that signal and not for the drawing.
+- [ ] Keep one small test that draws the real scene, to know that it still works.
+- [ ] Test the logic of the 3D models with unit tests, as `caseWrap.test.ts` does.
+- [ ] If the appearance needs automatic checks, compare images in a separate GitHub job, so that a slow drawing does not block the rest.

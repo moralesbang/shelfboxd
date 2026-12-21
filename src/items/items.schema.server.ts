@@ -10,7 +10,6 @@ export const items = sqliteTable(
     id: integer('id').primaryKey(),
     type: text('type', { enum: ['game'] }).notNull(),
     source: text('source', { enum: ['igdb'] }).notNull(),
-    /** Identifier that the source gives to the item. */
     externalId: text('external_id').notNull(),
   },
   (table) => [unique().on(table.type, table.source, table.externalId)],

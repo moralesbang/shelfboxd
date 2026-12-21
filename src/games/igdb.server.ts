@@ -7,7 +7,6 @@ const TOKEN_URL = 'https://id.twitch.tv/oauth2/token'
 const API_URL = 'https://api.igdb.com/v4'
 const IMAGE_URL = 'https://images.igdb.com/igdb/image/upload'
 
-/** Identifier that IGDB gives to each console. */
 const PLATFORM_IDS: Record<GameConsole, number> = {
   ps1: 7,
   ps2: 8,

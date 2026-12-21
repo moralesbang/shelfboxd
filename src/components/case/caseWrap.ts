@@ -149,7 +149,6 @@ function createProfile(
   return points
 }
 
-/** Slopes of a surface made of a few overlapping waves. */
 function rippleSlope(
   along: number,
   y: number,
