@@ -4,7 +4,12 @@
 
 Use Node.js 26 and Bun 1.5.0. Run `bun --version` and check that the result
 matches the version in the `packageManager` field of [package.json](package.json).
-If it differs, switch to the declared version before installing dependencies.
+If it differs, install the declared version. `bun upgrade` can install a newer
+one, so pass the version to the installer:
+
+```bash
+curl -fsSL https://bun.sh/install | bash -s "bun-v1.5.0"
+```
 
 Install dependencies and start the development server.
 
@@ -12,6 +17,9 @@ Install dependencies and start the development server.
 bun install --frozen-lockfile
 bun run dev
 ```
+
+To search for games, copy `.env.example` to `.env.local` and fill in the IGDB
+credentials.
 
 `bun run check` runs the linter, checks formatting and types, and runs the unit
 tests. Use `bun run fix` to apply lint fixes and format the code.
