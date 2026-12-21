@@ -12,10 +12,12 @@ const match: GameMatch = {
 }
 
 const game: Game = {
-  name: 'Ember Hollow',
+  ...match,
+  externalId: '1',
   summary: 'A made-up game.',
   coverUrl: COVER_URL,
   sourceUrl: 'https://www.igdb.com/games/ember-hollow',
+  consoles: ['ps5'],
 }
 
 test('finds a game and opens it in the case', async ({ page }) => {

@@ -23,7 +23,7 @@ flowchart TB
   backend <--> db
 ```
 
-Today the case, the search, the IGDB connection and the accounts work. The database has the tables of the library, but no feature uses them yet. The rest is planned.
+Today the case, the search, the IGDB connection and the accounts work. The database has the tables of the games and the library, but no feature uses them yet. The rest is planned.
 
 | Need | Choice |
 |---|---|
@@ -103,6 +103,8 @@ erDiagram
 - **The database rejects** a second entry for the same game, an invalid rating or month, and a second main console.
 - **The library rules must check the rest**: at least one console, exactly one main console, and no game on the shelf and in the wishlist at once.
 - **`wishlisted_at` keeps the original date** of a game that came from the wishlist, so that it can return with it.
+
+`saveGame` in `src/games/games.server.ts` saves the copy of a game, or refreshes it, and returns the identifier of its item. The library will call it when someone logs a game or adds it to the wishlist. Opening the page of a game saves nothing.
 
 `getDatabase` opens the file of the app on first use: `data/shelfboxd.db`, which Git ignores, or the path in `DATABASE_PATH`. The local file is permanent, so accounts and data stay between restarts. Production will have its own file, with the same schema and separate data. Automated tests never use the local file: unit tests open `:memory:`, and end-to-end tests run without accounts.
 

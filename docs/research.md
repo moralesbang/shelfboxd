@@ -10,7 +10,7 @@ Checked on 2026-12-19 in the [official documentation](https://api-docs.igdb.com/
 - **Search:** the search of IGDB only finds whole words. Our search compares parts of the name instead, ignores accents and sorts by popularity.
 - **Case images:** only the front. `image_types` has no type for the spine, the back or the disc.
 - **Covers:** they are 3:4 and have no platform logos. In a sample of 7, the original size went from 600x800 to 1851x2468.
-- **Platforms:** [`platforms`](https://api-docs.igdb.com/#game) lists the identifiers of the platforms of a game, and `platforms.name` gives their names. Our search filters by PlayStation but does not ask for the list yet.
+- **Platforms:** [`platforms`](https://api-docs.igdb.com/#game) lists the identifiers of the platforms of a game, and `platforms.name` gives their names. Our search filters by PlayStation, and the page of a game asks for its list.
 - **Release year:** `first_release_date` can be missing. A query for PlayStation games without a date returned eight, which was the limit of that query, so we do not know how common this is.
 - **Terms:** access is free for non-commercial use. A commercial project needs an agreement with IGDB.
 

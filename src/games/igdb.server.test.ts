@@ -43,24 +43,43 @@ function sentQuery() {
   return body
 }
 
-test('a game has its full-size cover and a link to credit IGDB', async () => {
-  igdbAnswers(
-    Response.json([
-      {
-        name: 'Bloodborne',
-        summary: 'A hunt in Yharnam.',
-        url: 'https://www.igdb.com/games/bloodborne',
-        cover: { image_id: 'abc' },
-      },
-    ]),
-  )
+const BLOODBORNE = {
+  id: 7334,
+  slug: 'bloodborne',
+  name: 'Bloodborne',
+  summary: 'A hunt in Yharnam.',
+  url: 'https://www.igdb.com/games/bloodborne',
+  first_release_date: Date.UTC(2015, 2, 24) / 1000,
+  platforms: [48],
+  cover: { image_id: 'abc' },
+}
+
+test('a game has all the data that the app shows and saves', async () => {
+  igdbAnswers(Response.json([BLOODBORNE]))
 
   expect(await igdb.findGameBySlug('bloodborne')).toEqual({
+    externalId: '7334',
+    slug: 'bloodborne',
     name: 'Bloodborne',
     summary: 'A hunt in Yharnam.',
+    releaseYear: 2015,
     coverUrl: `${IMAGES}/t_original/abc.jpg`,
+    thumbnailUrl: `${IMAGES}/t_cover_small/abc.jpg`,
     sourceUrl: 'https://www.igdb.com/games/bloodborne',
+    consoles: ['ps4'],
   })
+})
+
+test.each([
+  // 6 is Windows, which the app does not support.
+  { platforms: [167, 6, 48], consoles: ['ps4', 'ps5'] },
+  { platforms: [9, 8, 7], consoles: ['ps1', 'ps2', 'ps3'] },
+  { platforms: [6], consoles: [] },
+  { platforms: undefined, consoles: [] },
+])('platforms $platforms are $consoles', async ({ platforms, consoles }) => {
+  igdbAnswers(Response.json([{ ...BLOODBORNE, platforms }]))
+
+  expect(await igdb.findGameBySlug('bloodborne')).toMatchObject({ consoles })
 })
 
 test('a game that IGDB does not know is undefined', async () => {
