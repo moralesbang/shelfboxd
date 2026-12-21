@@ -57,4 +57,5 @@ Create a folder when its first file exists.
 - Write everything in the repository in English: code, comments, commits, pull requests, docs and file names. Talk with the owner in Spanish.
 - Record each architecture decision in `docs/adr/`, as `NN-short-title.md` with a two-digit number. Give it a date and no status. Product rules go in `docs/product.md`.
 - Use Conventional Commits, also in the title of a pull request, which becomes the commit on `main`. A Git hook and GitHub check them. The owner is the only author: no co-authors or tool credits. Commit or push only when the owner asks.
+- Merge pull requests only with "Squash and merge", so that each one is a single commit on `main`. The repository settings on GitHub allow no other method.
 - After a pull request is merged, delete its local branch and worktree. GitHub deletes the remote branch. Squash merges make `git branch -d` refuse, so confirm the merge with `gh pr view <branch>` before using `-D`. Ask the owner before discarding uncommitted work or commits that the pull request does not contain.
