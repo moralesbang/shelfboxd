@@ -50,7 +50,7 @@ function Home() {
       {game && (
         <a
           className="absolute bottom-4 left-4 text-sm underline"
-          href={game.sourceUrl}
+          href={game.creditUrl}
         >
           Game data from IGDB.com
         </a>

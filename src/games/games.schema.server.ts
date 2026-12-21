@@ -16,10 +16,10 @@ export const games = sqliteTable('games', {
   summary: text('summary').notNull(),
   coverUrl: text('cover_url').notNull(),
   thumbnailUrl: text('thumbnail_url').notNull(),
-  sourceUrl: text('source_url').notNull(),
+  creditUrl: text('source_url').notNull(),
   /** Null when the provider has no release date. */
   releaseYear: integer('release_year'),
-  consoles: text('consoles', { mode: 'json' })
+  supportedConsoles: text('consoles', { mode: 'json' })
     .$type<Array<GameConsole>>()
     .notNull(),
   fetchedAt: integer('fetched_at', { mode: 'timestamp_ms' }).notNull(),

@@ -11,8 +11,7 @@ const BAND_LINE = HEIGHT * 0.005
 const ART_TOP = BAND_HEIGHT + BAND_LINE
 const MARGIN = FLAT_WIDTH * 0.08
 
-// Share of the cropped height taken from the top, where most titles are.
-const CROP_FROM_TOP = 0.2
+const CROP_SHARE_FROM_TOP = 0.2
 
 const FONT = '"Helvetica Neue", Arial, sans-serif'
 
@@ -33,7 +32,7 @@ function paintFront(cover: HTMLImageElement) {
   context.drawImage(
     cover,
     (FLAT_WIDTH - width) / 2,
-    ART_TOP + (artHeight - height) * CROP_FROM_TOP,
+    ART_TOP + (artHeight - height) * CROP_SHARE_FROM_TOP,
     width,
     height,
   )
@@ -45,7 +44,7 @@ function paintFront(cover: HTMLImageElement) {
 
 function paintSpine(game: Game, cover: HTMLImageElement) {
   const context = createContext(SPINE_WIDTH)
-  paintCoverColor(context, cover)
+  paintDarkenedAverageColor(context, cover)
   paintBand(context, SPINE_WIDTH)
   context.textAlign = 'center'
   context.font = `700 ${SPINE_WIDTH * 0.38}px ${FONT}`
@@ -64,14 +63,18 @@ function paintSpine(game: Game, cover: HTMLImageElement) {
 
 function paintBack(game: Game, cover: HTMLImageElement) {
   const context = createContext(FLAT_WIDTH)
-  paintCoverColor(context, cover)
+  paintDarkenedAverageColor(context, cover)
   context.fillStyle = 'white'
   context.textBaseline = 'top'
 
-  let y = MARGIN
-  y = paintText(context, game.name, { y, size: 120, weight: 700, maxLines: 3 })
-  paintText(context, game.summary, {
-    y: y + MARGIN / 2,
+  const { nextY } = paintParagraph(context, game.name, {
+    y: MARGIN,
+    size: 120,
+    weight: 700,
+    maxLines: 3,
+  })
+  paintParagraph(context, game.summary, {
+    y: nextY + MARGIN / 2,
     size: 62,
     weight: 400,
     maxLines: 20,
@@ -98,8 +101,7 @@ function paintBand(context: CanvasRenderingContext2D, width: number) {
   context.fillStyle = 'black'
 }
 
-/** Fills with the average color of the cover, dark enough for white text. */
-function paintCoverColor(
+function paintDarkenedAverageColor(
   context: CanvasRenderingContext2D,
   cover: HTMLImageElement,
 ) {
@@ -115,8 +117,7 @@ function paintCoverColor(
 
 type TextOptions = { y: number; size: number; weight: number; maxLines: number }
 
-/** Writes a wrapped paragraph and returns where the next one can start. */
-function paintText(
+function paintParagraph(
   context: CanvasRenderingContext2D,
   text: string,
   { y, size, weight, maxLines }: TextOptions,
@@ -131,7 +132,7 @@ function paintText(
   visible.forEach((line, index) => {
     context.fillText(line, MARGIN, y + index * lineHeight, maxWidth)
   })
-  return y + visible.length * lineHeight
+  return { nextY: y + visible.length * lineHeight }
 }
 
 function wrapText(

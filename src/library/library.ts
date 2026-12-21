@@ -6,7 +6,6 @@ import type { GameConsole } from '../games/game'
 export const GAME_STATUSES = ['played', 'playing', 'unfinished'] as const
 export type GameStatus = (typeof GAME_STATUSES)[number]
 
-/** PlayStation went on sale that year, so nobody played these games before. */
 export const FIRST_YEAR_PLAYED = 1994
 
 const HOUR_MS = 60 * 60 * 1000
@@ -82,8 +81,7 @@ type ReturnableEntry = {
   review: string | null
 }
 
-/** Decides if an entry can go back to the wishlist, which deletes it. */
-export function checkReturn(
+export function checkReturnToWishlist(
   { wishlistedAt, ratingInHalfStars, review }: ReturnableEntry,
   acceptsLoss: boolean,
 ):

@@ -65,22 +65,27 @@ test('a game has all the data that the app shows and saves', async () => {
     releaseYear: 2015,
     coverUrl: `${IMAGES}/t_original/abc.jpg`,
     thumbnailUrl: `${IMAGES}/t_cover_small/abc.jpg`,
-    sourceUrl: 'https://www.igdb.com/games/bloodborne',
-    consoles: ['ps4'],
+    creditUrl: 'https://www.igdb.com/games/bloodborne',
+    supportedConsoles: ['ps4'],
   })
 })
 
 test.each([
   // 6 is Windows, which the app does not support.
-  { platforms: [167, 6, 48], consoles: ['ps4', 'ps5'] },
-  { platforms: [9, 8, 7], consoles: ['ps1', 'ps2', 'ps3'] },
-  { platforms: [6], consoles: [] },
-  { platforms: undefined, consoles: [] },
-])('platforms $platforms are $consoles', async ({ platforms, consoles }) => {
-  igdbAnswers(Response.json([{ ...BLOODBORNE, platforms }]))
+  { platforms: [167, 6, 48], supportedConsoles: ['ps4', 'ps5'] },
+  { platforms: [9, 8, 7], supportedConsoles: ['ps1', 'ps2', 'ps3'] },
+  { platforms: [6], supportedConsoles: [] },
+  { platforms: undefined, supportedConsoles: [] },
+])(
+  'platforms $platforms are $supportedConsoles',
+  async ({ platforms, supportedConsoles }) => {
+    igdbAnswers(Response.json([{ ...BLOODBORNE, platforms }]))
 
-  expect(await igdb.findGameBySlug('bloodborne')).toMatchObject({ consoles })
-})
+    expect(await igdb.findGameBySlug('bloodborne')).toMatchObject({
+      supportedConsoles,
+    })
+  },
+)
 
 test('a game that IGDB does not know is undefined', async () => {
   igdbAnswers(Response.json([]))

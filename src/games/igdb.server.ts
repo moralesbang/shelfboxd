@@ -14,9 +14,15 @@ const PLATFORM_IDS: Record<GameConsole, number> = {
   ps4: 48,
   ps5: 167,
 }
-// Main games, bundles, standalone expansions, remakes, remasters, expanded
-// games and ports. It leaves out downloadable content, mods and updates.
-const GAME_TYPES = '0, 3, 4, 8, 9, 10, 11'
+const SEARCHED_GAME_TYPES = {
+  mainGame: 0,
+  bundle: 3,
+  standaloneExpansion: 4,
+  remake: 8,
+  remaster: 9,
+  expandedGame: 10,
+  port: 11,
+}
 const MAX_MATCHES = 8
 
 const TOKEN_MARGIN_MS = 60 * 60 * 1000
@@ -66,8 +72,8 @@ export async function findGameBySlug(slug: string): Promise<Game | undefined> {
     externalId: String(game.id),
     summary: game.summary,
     coverUrl: `${IMAGE_URL}/t_original/${game.cover.image_id}.jpg`,
-    sourceUrl: game.url,
-    consoles: GAME_CONSOLES.filter((console) =>
+    creditUrl: game.url,
+    supportedConsoles: GAME_CONSOLES.filter((console) =>
       game.platforms.includes(PLATFORM_IDS[console]),
     ),
   }
@@ -95,7 +101,7 @@ export async function searchGamesByName(
       `fields slug, name, first_release_date, cover.image_id;
        where (name ~ *"${name}"* | slug ~ *"${slug}"*
          | alternative_names.name ~ *"${name}"*)
-         & platforms = (${Object.values(PLATFORM_IDS).join(', ')}) & game_type = (${GAME_TYPES})
+         & platforms = (${Object.values(PLATFORM_IDS).join(', ')}) & game_type = (${Object.values(SEARCHED_GAME_TYPES).join(', ')})
          & version_parent = null & cover != null;
        sort total_rating_count desc; limit ${MAX_MATCHES};`,
     ),

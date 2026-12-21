@@ -120,8 +120,8 @@ test('deleting the copy of the provider keeps the library', () => {
       summary: '',
       coverUrl: 'https://example.com/cover.jpg',
       thumbnailUrl: 'https://example.com/thumbnail.jpg',
-      sourceUrl: 'https://example.com/bloodborne',
-      consoles: ['ps4'],
+      creditUrl: 'https://example.com/bloodborne',
+      supportedConsoles: ['ps4'],
       fetchedAt: NOW,
     })
     .run()

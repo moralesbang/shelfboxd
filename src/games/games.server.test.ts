@@ -16,8 +16,8 @@ const GAME: Game = {
   releaseYear: 2015,
   coverUrl: 'https://example.com/cover.jpg',
   thumbnailUrl: 'https://example.com/thumbnail.jpg',
-  sourceUrl: 'https://example.com/bloodborne',
-  consoles: ['ps4'],
+  creditUrl: 'https://example.com/bloodborne',
+  supportedConsoles: ['ps4'],
 }
 
 let database: ReturnType<typeof openDatabase>
@@ -45,13 +45,17 @@ test('saving a game again refreshes its copy and keeps its item', () => {
     ...GAME,
     slug: 'bloodborne-1',
     releaseYear: undefined,
-    consoles: ['ps4', 'ps5'],
+    supportedConsoles: ['ps4', 'ps5'],
   })
 
   expect(again).toBe(itemId)
   expect(database.select().from(items).all()).toHaveLength(1)
   expect(database.select().from(games).all()).toMatchObject([
-    { slug: 'bloodborne-1', releaseYear: null, consoles: ['ps4', 'ps5'] },
+    {
+      slug: 'bloodborne-1',
+      releaseYear: null,
+      supportedConsoles: ['ps4', 'ps5'],
+    },
   ])
 })
 

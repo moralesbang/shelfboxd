@@ -51,7 +51,7 @@ const PAPER_GEOMETRIES = {
   front: createWrapGeometry(CASE_SIZE, { ...PAPER, section: 'front' }),
 }
 
-const PAPER_INSIDE_GEOMETRY = createWrapGeometry(CASE_SIZE, PAPER)
+const UNPRINTED_PAPER_GEOMETRY = createWrapGeometry(CASE_SIZE, PAPER)
 
 const SLEEVE_GEOMETRY = createWrapGeometry(CASE_SIZE, {
   height: 1.68,
@@ -104,7 +104,7 @@ export function GameCase({ paper, skipMotion }: GameCaseProps) {
       ) : (
         <DrawnPaper game={paper.game} />
       )}
-      <PaperInside />
+      <UnprintedPaperSide />
       <PlasticSleeve />
     </group>
   )
@@ -191,10 +191,9 @@ function PaperInsert({ textures }: { textures: Record<WrapSection, Texture> }) {
   ))
 }
 
-/** The unprinted side of the sheet, seen through the plastic. */
-function PaperInside() {
+function UnprintedPaperSide() {
   return (
-    <mesh geometry={PAPER_INSIDE_GEOMETRY}>
+    <mesh geometry={UNPRINTED_PAPER_GEOMETRY}>
       {/* Grey instead of white: little light gets inside a closed case. */}
       <meshStandardMaterial color="#a8a8a8" roughness={1} side={BackSide} />
     </mesh>
