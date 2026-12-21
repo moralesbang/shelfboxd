@@ -1,0 +1,3 @@
+#!/bin/sh
+# Conventional Commits, with the rules in the "commitlint" field of package.json.
+bunx --no-install commitlint --edit "$1"

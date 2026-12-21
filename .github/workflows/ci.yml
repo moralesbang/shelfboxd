@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+    # The default types and "edited", to check the title again when it changes.
+    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read
@@ -31,6 +33,12 @@ jobs:
           echo "Expected $expected, found $actual"
           test "$actual" = "$expected"
       - run: bun install --frozen-lockfile
+      # A squash merge uses the title as the commit message on main.
+      - name: Check the pull request title
+        if: github.event_name == 'pull_request'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$TITLE" | bunx --no-install commitlint
       - run: bun run check
       - run: bunx playwright install --with-deps --only-shell chromium
       - run: bun run test:e2e

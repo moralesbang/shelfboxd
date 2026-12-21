@@ -34,6 +34,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@playwright/test": "^1.66.1",
     "@tanstack/devtools-vite": "0.8.8",
     "@types/bun": "1.5.0",
@@ -43,6 +45,11 @@
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.0.1",
     "vite": "^8.0.0"
+  },
+  "commitlint": {
+    "extends": [
+      "@commitlint/config-conventional"
+    ]
   },
   "packageManager": "bun@1.5.0",
   "pnpm": {
