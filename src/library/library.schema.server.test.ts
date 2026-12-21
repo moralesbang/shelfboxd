@@ -56,14 +56,17 @@ test('a person has one entry for each game', () => {
   expect(() => database.insert(entries).values(ENTRY).run()).toThrow('UNIQUE')
 })
 
-test.each([0, 4.5, 11])('a rating of %p half stars is rejected', (rating) => {
-  expect(() =>
-    database
-      .insert(entries)
-      .values({ ...ENTRY, rating })
-      .run(),
-  ).toThrow('CHECK')
-})
+test.each([0, 4.5, 11])(
+  'a rating of %p half stars is rejected',
+  (ratingInHalfStars) => {
+    expect(() =>
+      database
+        .insert(entries)
+        .values({ ...ENTRY, ratingInHalfStars })
+        .run(),
+    ).toThrow('CHECK')
+  },
+)
 
 test.each([0, 13])('month %p is rejected', (month) => {
   expect(() =>

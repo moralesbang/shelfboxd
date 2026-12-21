@@ -31,7 +31,7 @@ const SHELL_WIDTH = CASE_WIDTH - SPINE_WIDTH
 const CASE_SIZE = {
   width: CASE_WIDTH,
   depth: CASE_DEPTH,
-  cornerRadius: CORNER_RADIUS,
+  spineCornerRadius: CORNER_RADIUS,
 }
 
 const PLASTIC_COLOR = '#0f5cff'
@@ -40,7 +40,11 @@ const PLASTIC_COLOR = '#0f5cff'
 // not darken it, and the shine of the sleeve goes on top.
 const RENDER_ORDER = { plastic: 1, sleeve: 2 }
 
-const PAPER = { height: 1.62, offset: 0.001, openingInset: 0.02 }
+const PAPER = {
+  height: 1.62,
+  distanceFromCase: 0.001,
+  uncoveredAtOpening: 0.02,
+}
 const PAPER_GEOMETRIES = {
   back: createWrapGeometry(CASE_SIZE, { ...PAPER, section: 'back' }),
   spine: createWrapGeometry(CASE_SIZE, { ...PAPER, section: 'spine' }),
@@ -51,8 +55,8 @@ const PAPER_INSIDE_GEOMETRY = createWrapGeometry(CASE_SIZE, PAPER)
 
 const SLEEVE_GEOMETRY = createWrapGeometry(CASE_SIZE, {
   height: 1.68,
-  offset: 0.004,
-  openingInset: 0.012,
+  distanceFromCase: 0.004,
+  uncoveredAtOpening: 0.012,
   rippleHeight: 0.0035,
 })
 

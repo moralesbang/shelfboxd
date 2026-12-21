@@ -65,7 +65,7 @@ export async function findAccount(
   auth: Auth | undefined,
   headers: Headers,
 ): Promise<Account> {
-  if (!auth) return { kind: 'unavailable' }
+  if (!auth) return { kind: 'signInUnavailable' }
   const current = await auth.api.getSession({ headers })
   if (!current) return { kind: 'signedOut' }
   return { kind: 'signedIn', username: current.user.username ?? null }

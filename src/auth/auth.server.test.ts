@@ -77,7 +77,7 @@ test('signing out ends the session', async () => {
 
 test('without credentials there are no accounts', async () => {
   expect(await findAccount(undefined, new Headers())).toEqual({
-    kind: 'unavailable',
+    kind: 'signInUnavailable',
   })
 })
 

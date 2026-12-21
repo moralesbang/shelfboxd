@@ -18,7 +18,7 @@ export function AccountControl({
   account,
   signInFailed = false,
 }: AccountControlProps) {
-  if (account.kind === 'unavailable') return null
+  if (account.kind === 'signInUnavailable') return null
   if (account.kind === 'signedOut') return <SignIn hasFailed={signInFailed} />
   return (
     <div className="flex gap-2">

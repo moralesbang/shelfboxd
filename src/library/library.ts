@@ -13,42 +13,55 @@ const HOUR_MS = 60 * 60 * 1000
 /** The time zone that is furthest ahead is 14 hours ahead of UTC. */
 const FURTHEST_TIME_ZONE_MS = 14 * HOUR_MS
 
+const chosenConsolesSchema = z.object({
+  mainConsole: z.enum(GAME_CONSOLES),
+  otherConsoles: z.array(z.enum(GAME_CONSOLES)),
+})
+
 export const gameLogSchema = z.object({
   status: z.enum(GAME_STATUSES),
   year: z.int(),
   month: z.int().min(1).max(12).optional(),
-  /** The main one goes first. Empty when the person did not have to choose. */
-  consoles: z.array(z.enum(GAME_CONSOLES)),
+  consoles: chosenConsolesSchema.optional(),
 })
-export type GameLog = z.infer<typeof gameLogSchema>
+export type GameLogRequest = z.infer<typeof gameLogSchema>
+export type GameLog = GameLogRequest & {
+  consoles: z.infer<typeof chosenConsolesSchema>
+}
 
 export type GameLogProblem =
-  /** The date is in the future, or before the first PlayStation. */
-  | 'invalidDate'
-  /** The game is on no console that the app supports. */
-  | 'unsupportedGame'
-  /** The game has several consoles and the person chose none. */
-  | 'consoleRequired'
-  /** The game is not on one of the chosen consoles. */
-  | 'consoleUnavailable'
+  | 'dateOutOfRange'
+  | 'noSupportedConsole'
+  | 'consoleNotChosen'
+  | 'consoleNotInGame'
 
 export function checkGameLog(
-  log: GameLog,
+  log: GameLogRequest,
   available: Array<GameConsole>,
   now: Date,
 ):
   | { kind: 'valid'; log: GameLog }
   | { kind: 'invalid'; problem: GameLogProblem } {
-  if (!isPossibleDate(log, now)) return invalid('invalidDate')
-  if (available.length === 0) return invalid('unsupportedGame')
+  if (!isPossibleDate(log, now)) return invalid('dateOutOfRange')
+  const [firstAvailable, ...restAvailable] = available
+  if (!firstAvailable) return invalid('noSupportedConsole')
 
-  const chosen = [...new Set(log.consoles)]
-  if (chosen.some((console) => !available.includes(console))) {
-    return invalid('consoleUnavailable')
+  if (!log.consoles) {
+    if (restAvailable.length > 0) return invalid('consoleNotChosen')
+    const consoles = { mainConsole: firstAvailable, otherConsoles: [] }
+    return valid({ ...log, consoles })
   }
-  if (chosen.length > 0) return valid({ ...log, consoles: chosen })
-  if (available.length > 1) return invalid('consoleRequired')
-  return valid({ ...log, consoles: available })
+
+  const { mainConsole } = log.consoles
+  const chosen = new Set([mainConsole, ...log.consoles.otherConsoles])
+  if ([...chosen].some((console) => !available.includes(console))) {
+    return invalid('consoleNotInGame')
+  }
+  chosen.delete(mainConsole)
+  return valid({
+    ...log,
+    consoles: { mainConsole, otherConsoles: [...chosen] },
+  })
 }
 
 const valid = (log: GameLog) => ({ kind: 'valid', log }) as const
@@ -56,7 +69,7 @@ const invalid = (problem: GameLogProblem) =>
   ({ kind: 'invalid', problem }) as const
 
 /** The year can have started for the person before it starts for the server. */
-function isPossibleDate({ year, month }: GameLog, now: Date) {
+function isPossibleDate({ year, month }: GameLogRequest, now: Date) {
   const latest = new Date(now.getTime() + FURTHEST_TIME_ZONE_MS)
   const latestYear = latest.getUTCFullYear()
   if (year < FIRST_YEAR_PLAYED || year > latestYear) return false
@@ -65,22 +78,21 @@ function isPossibleDate({ year, month }: GameLog, now: Date) {
 
 type ReturnableEntry = {
   wishlistedAt: Date | null
-  rating: number | null
+  ratingInHalfStars: number | null
   review: string | null
 }
 
 /** Decides if an entry can go back to the wishlist, which deletes it. */
 export function checkReturn(
-  { wishlistedAt, rating, review }: ReturnableEntry,
+  { wishlistedAt, ratingInHalfStars, review }: ReturnableEntry,
   acceptsLoss: boolean,
 ):
   | { kind: 'allowed'; addedAt: Date }
   | { kind: 'notFromWishlist' }
-  /** The rating or the review would be lost, and the person must accept it. */
-  | { kind: 'needsConfirmation' } {
+  | { kind: 'wouldLoseRatingOrReview' } {
   if (!wishlistedAt) return { kind: 'notFromWishlist' }
-  if (!acceptsLoss && (rating !== null || review !== null)) {
-    return { kind: 'needsConfirmation' }
+  if (!acceptsLoss && (ratingInHalfStars !== null || review !== null)) {
+    return { kind: 'wouldLoseRatingOrReview' }
   }
   return { kind: 'allowed', addedAt: wishlistedAt }
 }

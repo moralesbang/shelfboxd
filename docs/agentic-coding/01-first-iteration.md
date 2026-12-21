@@ -45,7 +45,9 @@ The code written by hand had one such comment, in `src/components/case/GameCaseS
 On 2026-12-21 there were 151 comments in 40 TypeScript files, without counting the generated `src/routeTree.gen.ts`. Each category needs its own decision:
 
 - [x] **Comments that repeat the code.** Deleted, because no information was lost. There were 21, and 128 comments remain.
-- [ ] **Comments that make up for a name or a type.** Improve the name or the type first.
+- [ ] **Comments that make up for a name or a type.** When a name needs a comment, change the name. When the comment explains how the data works, change the type.
+  - [x] First batch of 12. Eleven names now say what the comment said, such as `ratingInHalfStars`. The database columns keep their names. The main console is now apart from the others, in `mainConsole` and `otherConsoles`, instead of being the first one of a list.
+  - [ ] Choose the next batch from the 116 comments that remain.
 - [ ] **Comments that explain a hidden reason.** Decide where each reason goes. One example is why the migrations run with the foreign keys off in `src/database/database.server.ts`.
 - [ ] Add the lint rule that the [enforcement](#enforcement) describes.
 

@@ -3,14 +3,14 @@ import { expect, test } from 'bun:test'
 import { createWrapGeometry } from './caseWrap'
 import type { WrapSection } from './caseWrap'
 
-const CASE = { width: 1.35, depth: 0.14, cornerRadius: 0.02 }
+const CASE = { width: 1.35, depth: 0.14, spineCornerRadius: 0.02 }
 
 /** Where a section starts and ends, seen from above, and its image there. */
 function endsOf(section: WrapSection) {
   const geometry = createWrapGeometry(CASE, {
     height: 1.62,
-    offset: 0.001,
-    openingInset: 0.02,
+    distanceFromCase: 0.001,
+    uncoveredAtOpening: 0.02,
     section,
   })
   const position = geometry.getAttribute('position')
