@@ -15,7 +15,7 @@ const config = defineConfig({
         ignore: { files: ['**/GameCase*.tsx'] },
       },
     }),
-    nitro({ rollupConfig: { external: [/^@sentry\//] } }),
+    nitro({ preset: 'bun', rollupConfig: { external: [/^@sentry\//] } }),
     tailwindcss(),
     tanstackStart(),
     viteReact(),
