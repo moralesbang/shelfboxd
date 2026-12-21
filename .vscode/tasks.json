@@ -1,0 +1,68 @@
+{
+  "version": "2.0.0",
+  "osx": {
+    "options": {
+      "env": {
+        "PATH": "${workspaceFolder}/.bun.local/bin:${env:PATH}"
+      }
+    }
+  },
+  "tasks": [
+    {
+      "label": "bun run check",
+      "type": "process",
+      "command": "bun",
+      "args": ["run", "check"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": [
+        {
+          "owner": "bun-lint",
+          "source": "bun lint",
+          "fileLocation": "autoDetect",
+          "pattern": {
+            "regexp": "^(.+):(\\d+):(\\d+): (error|warn(?:ing)?) ([^:]+): (.+)$",
+            "file": 1,
+            "line": 2,
+            "column": 3,
+            "severity": 4,
+            "code": 5,
+            "message": 6
+          }
+        },
+        {
+          "owner": "bun-check",
+          "source": "bun check",
+          "fileLocation": "autoDetect",
+          "pattern": [
+            {
+              "regexp": "^error: (TS\\d+): (.+)$",
+              "code": 1,
+              "message": 2
+            },
+            {
+              "regexp": "^\\s*at (.+):(\\d+):(\\d+)\\s*$",
+              "file": 1,
+              "line": 2,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "bun run fix",
+      "type": "process",
+      "command": "bun",
+      "args": ["run", "fix"],
+      "problemMatcher": []
+    },
+    {
+      "label": "bun test",
+      "type": "process",
+      "command": "bun",
+      "args": ["test"],
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    }
+  ]
+}
