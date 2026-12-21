@@ -25,4 +25,4 @@ Three groups of tables hold the data:
 
 - The copy can be refreshed or deleted without losing what people wrote.
 - Showing a library needs a join with `games`, and a way to fetch a copy that is missing or old.
-- The IGDB adapter has to return the identifier and the platforms of each game, which it does not do yet.
+- The IGDB adapter has to return the identifier and the platforms of each game.

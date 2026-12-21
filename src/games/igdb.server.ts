@@ -1,13 +1,20 @@
 import { z } from 'zod'
 
-import type { Game, GameMatch } from './game'
+import { GAME_CONSOLES } from './game'
+import type { Game, GameConsole, GameMatch } from './game'
 
 const TOKEN_URL = 'https://id.twitch.tv/oauth2/token'
 const API_URL = 'https://api.igdb.com/v4'
 const IMAGE_URL = 'https://images.igdb.com/igdb/image/upload'
 
-// PlayStation 1, 2, 3, 4 and 5.
-const PLATFORMS = '7, 8, 9, 48, 167'
+/** Identifier that IGDB gives to each console. */
+const PLATFORM_IDS: Record<GameConsole, number> = {
+  ps1: 7,
+  ps2: 8,
+  ps3: 9,
+  ps4: 48,
+  ps5: 167,
+}
 // Main games, bundles, standalone expansions, remakes, remasters, expanded
 // games and ports. It leaves out downloadable content, mods and updates.
 const GAME_TYPES = '0, 3, 4, 8, 9, 10, 11'
@@ -25,23 +32,19 @@ const tokenSchema = z.object({
   expires_in: z.number(),
 })
 
-const gamesSchema = z.array(
-  z.object({
-    name: z.string(),
-    summary: z.string().default(''),
-    url: z.url(),
-    cover: z.object({ image_id: z.string() }),
-  }),
-)
+const matchSchema = z.object({
+  slug: z.string(),
+  name: z.string(),
+  first_release_date: z.number().optional(),
+  cover: z.object({ image_id: z.string() }),
+})
 
-const matchesSchema = z.array(
-  z.object({
-    slug: z.string(),
-    name: z.string(),
-    first_release_date: z.number().optional(),
-    cover: z.object({ image_id: z.string() }),
-  }),
-)
+const gameSchema = matchSchema.extend({
+  id: z.number(),
+  summary: z.string().default(''),
+  url: z.url(),
+  platforms: z.array(z.number()).default([]),
+})
 
 type Token = { value: string; expiresAt: number }
 
@@ -49,20 +52,25 @@ let cachedToken: Promise<Token> | undefined
 
 /** Games without a cover are left out: the case has nothing to show for them. */
 export async function findGameBySlug(slug: string): Promise<Game | undefined> {
-  const [game] = gamesSchema.parse(
+  const [game] = z.array(gameSchema).parse(
     await query(
       'games',
-      `fields name, summary, url, cover.image_id;
+      `fields id, slug, name, summary, url, first_release_date, platforms,
+         cover.image_id;
        where slug = "${slug}" & cover != null; limit 1;`,
     ),
   )
   if (!game) return undefined
 
   return {
-    name: game.name,
+    ...toMatch(game),
+    externalId: String(game.id),
     summary: game.summary,
     coverUrl: `${IMAGE_URL}/t_original/${game.cover.image_id}.jpg`,
     sourceUrl: game.url,
+    consoles: GAME_CONSOLES.filter((console) =>
+      game.platforms.includes(PLATFORM_IDS[console]),
+    ),
   }
 }
 
@@ -80,7 +88,7 @@ export async function searchGamesByName(
   const slug = toSlug(name)
   if (slug.length < 2) return []
 
-  const matches = matchesSchema.parse(
+  const matches = z.array(matchSchema).parse(
     await query(
       'games',
       // Slugs have no accents, so "ragnarok" also finds "Ragnarök".
@@ -88,13 +96,17 @@ export async function searchGamesByName(
       `fields slug, name, first_release_date, cover.image_id;
        where (name ~ *"${name}"* | slug ~ *"${slug}"*
          | alternative_names.name ~ *"${name}"*)
-         & platforms = (${PLATFORMS}) & game_type = (${GAME_TYPES})
+         & platforms = (${Object.values(PLATFORM_IDS).join(', ')}) & game_type = (${GAME_TYPES})
          & version_parent = null & cover != null;
        sort total_rating_count desc; limit ${MAX_MATCHES};`,
     ),
   )
 
-  return matches.map((match) => ({
+  return matches.map(toMatch)
+}
+
+function toMatch(match: z.infer<typeof matchSchema>): GameMatch {
+  return {
     slug: match.slug,
     name: match.name,
     releaseYear:
@@ -102,7 +114,7 @@ export async function searchGamesByName(
         ? undefined
         : new Date(match.first_release_date * 1000).getUTCFullYear(),
     thumbnailUrl: `${IMAGE_URL}/t_cover_small/${match.cover.image_id}.jpg`,
-  }))
+  }
 }
 
 /** Writes a name the way IGDB does in its addresses. */
