@@ -29,12 +29,18 @@ export const signOut = createServerFn({ method: 'POST' }).handler(async () => {
 export const chooseUsername = createServerFn({ method: 'POST' })
   .validator(z.object({ username: usernameSchema }))
   .handler(async ({ data }) => {
-    const current = await requireAuth().api.getSession({
-      headers: getRequestHeaders(),
-    })
-    if (!current) throw new Error('Sign in to choose a username.')
-    return saveUsername(getDatabase(), current.user.id, data.username)
+    const userId = await requireUserId()
+    return saveUsername(getDatabase(), userId, data.username)
   })
+
+/** The person who makes the request. Every private function starts with it. */
+export const requireUserId = createServerOnlyFn(async () => {
+  const current = await requireAuth().api.getSession({
+    headers: getRequestHeaders(),
+  })
+  if (!current) throw new Error('This needs a session.')
+  return current.user.id
+})
 
 /** Answers the requests to `/api/auth/*`, such as the return from Google. */
 export const handleAuthRequest = createServerOnlyFn(
