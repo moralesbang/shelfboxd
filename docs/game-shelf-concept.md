@@ -419,7 +419,7 @@ React                  Recibe el resultado y actualiza el estante.
 
 Hasta ahora todo ha sido un prototipo, hecho sobre todo para probar el modelado 3D. Antes de que el código crezca, hay que definir las bases.
 
-**[Migración a Bun 1.5](migracion-bun-1-5.md) completada el 2026-12-21.** GitHub Actions lee la versión de `package.json` y la verifica antes de instalar. Railway publicó `acd5a75` con Bun 1.5.0 y Node 26.15.0. Vite sigue compilando la aplicación. Desde el [ADR 01](adr/01-run-the-backend-on-bun.md), Bun ejecuta Nitro en lugar de Node.
+**Migración a Bun 1.5 completada el 2026-12-21.** GitHub Actions lee la versión de `package.json` y la verifica antes de instalar. Railway publicó `acd5a75` con Bun 1.5.0 y Node 26.15.0. Vite sigue compilando la aplicación. Desde el [ADR 01](adr/01-run-the-backend-on-bun.md), Bun ejecuta Nitro en lugar de Node.
 
 **Hecho:**
 
