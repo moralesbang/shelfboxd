@@ -169,7 +169,12 @@ Pasos:
 | Pruebas unitarias | `bun test` |
 | Pruebas end-to-end | Playwright, con Chromium |
 | Publicación | Railway |
-| Base de datos | Por definir |
+| Base de datos | SQLite para la primera versión (sección 8) |
+| Controlador de SQLite | Por confirmar: `bun:sqlite` exige ejecutar el backend con Bun (sección 8) |
+| Esquema y consultas tipadas | Drizzle ORM |
+| Generación de migraciones SQL | Drizzle Kit |
+| Proveedor de identidad | Google (OpenID Connect sobre OAuth 2.0) |
+| Autenticación y sesiones | Better Auth en TanStack Start, con cuentas y sesiones en SQLite |
 
 ### Por qué TanStack Start
 
@@ -195,10 +200,8 @@ Pasos:
 - Calificación (rating).
 - Comentario o reseña.
 - Fecha en que lo jugó.
-- **Qué tanto lo jugó** (el diferenciador frente a Letterboxd):
-  - Modo historia completado.
-  - Jugó el online.
-  - Todavía lo juega.
+- Consolas en las que lo jugó.
+- Estado del juego, compartido entre las consolas marcadas (ver [decisiones para la primera versión](#decisiones-para-la-primera-versión)).
 
 ---
 
@@ -316,6 +319,8 @@ useGLTF.preload('/modelos/estante.glb')
 
 ## 7. Componentes y cómo interactúan
 
+La primera versión será un **monolito modular**. La interfaz React y el backend se desplegarán juntos en una sola aplicación TanStack Start. Cada módulo se ocupará de una funcionalidad. La organización física de las carpetas y los archivos del backend sigue abierta.
+
 ```
                  ┌─────────────────────────────────────┐
                  │            PÁGINA WEB               │
@@ -347,38 +352,59 @@ useGLTF.preload('/modelos/estante.glb')
                              └─────────────┘
 ```
 
-### Las piezas
+### Cómo llega React al servidor
 
-- **Página web**, con dos caras que conviven:
-  - **Experiencia inmersiva 3D**: el estante, la caja que se saca y gira, y la ficha que aparece encima.
-  - **Interfaz normal** (React de siempre): buscar un juego, ver un perfil, leer reseñas.
-- **Backend**: el corazón de los datos propios. Usuarios, qué juegos tiene cada uno, cuándo los jugó, cómo los jugó, calificaciones y reseñas. Al principio pueden ser las **funciones de servidor de TanStack Start**, sin un servicio aparte.
-- **Base de datos**: donde el backend guarda todo lo anterior.
-- **IGDB**: catálogo externo. No se guarda nada propio ahí, solo se consulta (nombres, carátulas, fechas de lanzamiento, plataformas).
-- **Archivos 3D**: GLB estáticos (estante, habitación) que la página carga directamente.
+La página cargará directamente los modelos GLB del estante y del entorno. Para consultar o modificar datos, los componentes React y los `loader` de las rutas llaman a funciones de servidor de TanStack Start.
 
-### Decisión importante
+Al abrir una página, su [`loader` puede ejecutarse en el servidor](https://tanstack.com/start/latest/docs/framework/react/guide/execution-model). Al navegar dentro de la aplicación, puede ejecutarse en el navegador. En ambos casos, el [`handler` de `createServerFn`](https://tanstack.com/start/latest/docs/framework/react/guide/server-functions) se ejecuta solo en el servidor.
 
-La página **no habla directamente con IGDB**, sino a través del backend:
+Las rutas y los componentes acceden a los proveedores a través de las funciones de servidor. Los módulos de datos no importan componentes ni rutas.
 
-- IGDB pide credenciales que no deben quedar expuestas en el navegador.
-- Permite guardar en caché lo que ya se consultó.
+### Responsabilidades de los módulos
 
-### Flujo principal
+| Módulo | Responsabilidad |
+|---|---|
+| Autenticación | Gestionar el inicio de sesión con Google y las sesiones mediante Better Auth y una ruta de servidor. |
+| Catálogo | Consultar IGDB para obtener los datos del juego, incluidas la carátula y las plataformas. |
+| Biblioteca | Gestionar deseos, jugados, consolas, caja principal, valoración, reseña y correcciones del registro. |
+| Perfiles | Preparar el perfil y el estante públicos sin exponer la lista de deseos privada ni los ajustes personales. |
+| Persistencia | Mantener el esquema y conectar Drizzle ORM con SQLite. |
 
-1. El usuario busca un juego.
-2. El backend lo trae de IGDB.
-3. El usuario lo agrega con su fecha, calificación y cómo lo jugó.
-4. Se guarda en la base de datos.
-5. Al abrir su estante, cada caja toma la **carátula de IGDB** y los **datos personales de su biblioteca**.
+### El buscador actual
+
+```text
+GameSearch.tsx → searchGames en games.functions.ts → igdb.server.ts → IGDB
+```
+
+El buscador ya consulta juegos de PlayStation. Al elegir uno, el `loader` de la página llama a `getGame` con el identificador de la URL y React muestra la caja. Las credenciales de IGDB se quedan en el servidor, que además permite guardar en caché lo que ya se consultó. El buscador todavía no consulta la biblioteca personal.
+
+### Flujo previsto para pasar *Elden Ring* de deseos a jugados
+
+```text
+React                  El usuario elige «Lo estoy jugando» e indica el año.
+  ↓
+Función de servidor    Valida los datos con Zod.
+  ├─ Autenticación     Identifica al titular a partir de la sesión.
+  └─ Catálogo          Consulta las plataformas del juego en IGDB.
+  ↓
+Reglas de biblioteca   Comprueban el año y las consolas antes de guardar.
+  ↓
+Persistencia           Guarda el cambio en una transacción con Drizzle.
+  ↓
+React                  Recibe el resultado y actualiza el estante.
+```
+
+**Reglas antes de escribir.** La función de servidor consultará la sesión y el catálogo y pasará los datos a las reglas de la biblioteca. Estas serán funciones puras que se podrán probar sin red ni base de datos. Exigirán que el usuario haya elegido o confirmado explícitamente el año y que haya al menos una consola válida. Si solo hay una plataforma del juego admitida por Shelfboxd, se asignará automáticamente. Si hay varias, el usuario deberá marcar una o más.
+
+**Un solo cambio en la biblioteca.** En la misma transacción se guardarán el estado «Lo estoy jugando», el año y las consolas, y se quitará el juego de deseos. Si falla la operación, *Elden Ring* seguirá en deseos. Si se completa, el estante mostrará la caja con la carátula de IGDB y los datos de la biblioteca.
 
 ---
 
 ## 8. Pendiente por definir
 
 - [ ] Bases del proyecto: faltan los componentes y las solicitudes, entre otras cosas (ver abajo).
-- [ ] Sesión para las bases del manejo de datos y el backend (ver abajo).
-- [ ] Base de datos y autenticación.
+- [ ] Definir la organización de las carpetas del backend, implementar los módulos de la sección 7 e integrar SQLite.
+- [ ] Integrar Better Auth con TanStack Start y SQLite e implementar el inicio de sesión con Google.
 - [ ] Modelo de datos de la biblioteca (ítems con tipo, estados de juego, reseñas, lista de deseos).
 - [ ] Diseño del estante y del entorno 3D.
 - [ ] Interacción exacta al sacar y girar una caja.
@@ -419,10 +445,44 @@ Hasta ahora todo ha sido un prototipo, hecho sobre todo para probar el modelado 
 
 ### Bases del manejo de datos
 
-**Pendiente:** dedicarle una sesión completa, aparte de las bases del proyecto. Ahí se define:
+- [x] Elegir el motor de base de datos para la primera versión (SQLite).
+- [x] Elegir el proveedor de identidad para la primera versión (Google).
+- [x] Elegir la biblioteca de autenticación y gestión de sesiones (Better Auth).
+- [x] Elegir las herramientas para el esquema, las consultas y las migraciones (Drizzle ORM y Drizzle Kit).
+- [x] Definir la arquitectura del backend como un monolito modular en TanStack Start (sección 7).
+- [ ] Confirmar el entorno de ejecución del backend (Bun o Node) y, con él, el controlador de SQLite.
+- [ ] Integrar Drizzle, definir el esquema y generar y revisar las primeras migraciones SQL.
+- [ ] Verificar la compilación, ejecutar las pruebas con `bun test` y comprobar que Drizzle ORM acceda a SQLite con el controlador elegido.
+- [ ] Integrar Better Auth en TanStack Start y guardar las cuentas y sesiones en SQLite.
+- [ ] Configurar Google como proveedor e implementar el inicio de sesión y la gestión de sesiones.
 
-- [ ] **Base de datos:** cuál se usa.
-- [ ] **Arquitectura del backend:** cómo se organiza Shelfboxd de ese lado.
+#### Decisiones para la primera versión
+
+- **Inicio de sesión.** En la primera versión, Google será el único proveedor de acceso. Cuando el usuario elija «Continuar con Google», Google verificará su identidad. El acceso con Discord queda fuera de esta versión. Shelfboxd no accederá al buzón de Gmail ni solicitará permisos para leer el correo. Tampoco gestionará contraseñas propias ni enviará códigos por correo electrónico.
+- **Autenticación y sesiones.** Better Auth gestionará la autenticación y las sesiones dentro de TanStack Start. Las cuentas y las sesiones se guardarán en SQLite.
+- **Ejecución del backend, por confirmar.** El 2026-12-19 se eligió Bun para ejecutar el backend en desarrollo y en Railway, con su controlador integrado, `bun:sqlite`. La [migración a Bun 1.5](migracion-bun-1-5.md) del 2026-12-21 mantuvo Nitro sobre Node: `start` ejecuta `node .output/server/index.mjs`. Como `bun:sqlite` solo funciona con Bun, hay que elegir antes de integrar SQLite: ejecutar el backend con Bun o usar un controlador compatible con Node.
+- **Base de datos.** Se eligió SQLite para simplificar el desarrollo y las pruebas locales, sin Docker ni un servicio de base de datos aparte. Shelfboxd es un proyecto personal que se desarrolla por afición y para el portafolio. Por ahora no tiene usuarios ni hay un lanzamiento previsto, así que se espera poco tráfico.
+  - **Despliegue en Railway.** Se usará una sola instancia del servicio. Habrá que guardar el archivo de SQLite en un [volumen persistente](https://docs.railway.com/volumes) y planificar las [copias de seguridad](https://docs.railway.com/volumes/backups).
+  - Se reconsiderará PostgreSQL si se observa [contención entre escrituras](https://www.sqlite.org/whentouse.html) o si hacen falta varias instancias del servicio.
+- **Acceso a los datos.** Se usará Drizzle ORM para definir el esquema en TypeScript y hacer consultas tipadas a SQLite. Drizzle Kit generará las migraciones SQL para revisarlas antes de aplicarlas. Se usarán versiones estables de ambas herramientas compatibles con el adaptador de Drizzle de Better Auth.
+- **Biblioteca.** Habrá una sola entrada por usuario y juego, sin historial de partidas.
+- **Fecha de registro.** Shelfboxd guardará automáticamente en la base de datos la fecha exacta en que se agregó el juego. Será un dato interno y por ahora no se mostrará en ninguna parte de la interfaz.
+- **Fecha de juego.** Para registrar un juego en jugados en cualquiera de los tres estados, el usuario siempre deberá elegir o confirmar explícitamente el año en que lo jugó. Si no lo recuerda, podrá estimarlo. El mes será opcional y el día de juego no se pedirá ni se guardará. Para guardar un juego en deseos no se pedirá el año de juego.
+  - **Año sugerido.** Si IGDB indica el año del primer lanzamiento del juego, el selector lo mostrará como sugerencia inicial. La preselección por sí sola no bastará para guardar el registro. Si IGDB no proporciona ese dato, el usuario deberá elegir el año igualmente. Se evitará un selector genérico con una larga lista de años desde 1900.
+  - **Comprobación con IGDB.** En la [ficha del juego](https://api-docs.igdb.com/#game), `first_release_date` indica la fecha del primer lanzamiento. El buscador obtuvo 2022 para *Elden Ring*. Una consulta específica de juegos sin fecha, con los filtros de PlayStation del buscador, devolvió ocho resultados sin ese campo y alcanzó el límite fijado para la consulta. Esto confirma que el dato puede faltar, aunque no permite estimar con qué frecuencia.
+- **Valoración y reseña.** Ambas son opcionales en los tres estados, incluido «Lo jugué». El usuario podrá registrar el juego sin ninguna de las dos y añadirlas después. Cada usuario podrá dar una sola valoración general por juego, compartida entre todas las consolas marcadas. La escala irá de media estrella a cinco estrellas, en incrementos de media estrella.
+- **Estado.** El usuario podrá elegir un solo estado por entrada entre «Lo jugué», «Lo estoy jugando» y «Lo dejé a medias». El estado será el mismo para todas las consolas marcadas. «Lo jugué» no implica haber terminado el juego. No se registrarán porcentajes de avance.
+- **Consolas.** Registrar un juego en la lista de jugados con cualquiera de los tres estados requiere al menos una consola. De las plataformas que IGDB indica para ese juego, solo se tendrán en cuenta las que admita Shelfboxd (por ahora, PlayStation).
+  - Si hay una sola opción, Shelfboxd la asignará sin preguntar. Por ejemplo, si la única opción es PS5, se asignará PS5.
+  - Si hay varias, Shelfboxd preguntará en cuáles jugó el usuario, que deberá marcar una o más.
+- **Lista de deseos.** Como en Letterboxd, el usuario tendrá una lista independiente donde podrá guardar los juegos que quiere jugar para recordarlos más adelante. Guardar un juego ahí no requiere elegir consola, no implica haberlo jugado ni le asigna un cuarto estado.
+  - Al registrar un juego de esa lista con cualquiera de los tres estados, el juego pasará automáticamente de deseos a jugados una vez que el usuario elija o confirme explícitamente el año de juego y haya al menos una consola asignada o elegida. Conservará el estado elegido.
+  - **Ejemplo desde el buscador.** El resultado indicará si el juego ya está en deseos. El usuario podrá elegir «Lo estoy jugando» ahí mismo y deberá seleccionar el año en que lo jugó o confirmar la sugerencia si coincide. Si hay una sola consola válida, Shelfboxd la asignará sin preguntar. Si hay varias, el usuario deberá marcar una o más. El juego pasará a jugados con el estado «Lo estoy jugando» sin que el usuario tenga que abrir la lista de deseos ni quitarlo a mano.
+- **Edición del registro.** El usuario podrá editar su registro, incluidos el estado y las consolas marcadas. Si pasó un juego de deseos a jugados por error, podrá deshacer el traslado.
+- **Privacidad.** Todos los perfiles y estantes serán públicos, al igual que todas las reseñas y calificaciones. En la primera versión no habrá perfiles privados ni ajustes de visibilidad por reseña o calificación. La lista de deseos será privada por defecto.
+  - **Vista personal.** Al iniciar sesión, el titular tendrá acceso a sus ajustes y preferencias de visualización, que serán privados y quedarán fuera del perfil público. Solo el titular podrá gestionar su contenido.
+- **Catálogo.** En [IGDB](https://api-docs.igdb.com/#game), `platforms` es la lista de identificadores de las plataformas para las que salió el juego. Con `platforms.name` se obtienen sus nombres. Hoy el buscador filtra por PlayStation sin pedir esa lista.
+- **Estante 3D.** Si el usuario jugó en varias consolas, podrá elegir entre las cajas de las consolas marcadas cuál será la principal y aparecerá primero en el estante. Podrá seguir alternando entre ellas sin duplicar la entrada.
 
 ### Fuentes para el lomo, la parte trasera y el disco
 
@@ -533,7 +593,7 @@ En vez de diseñar la base de datos alrededor de "juegos", se diseña alrededor 
 
 - La biblioteca del usuario guarda referencias a ítems, sin importar el tipo.
 - Lo común (calificación, reseña, fecha, lista de deseos) vale para todos los tipos.
-- Cada tipo puede tener sus propios campos. Por ejemplo, "qué tanto lo jugó" (historia, online, todavía lo juega) es propio de los juegos.
+- Cada tipo puede tener sus propios campos. Por ejemplo, en los juegos se registran las consolas y el estado del juego.
 - En el backend, cada fuente externa se conecta detrás de una misma interfaz, para que agregar un tipo nuevo sea agregar un conector nuevo.
 
 ### 3D: misma lógica, distintas formas
