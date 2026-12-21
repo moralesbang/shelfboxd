@@ -16,7 +16,6 @@ const CROP_FROM_TOP = 0.2
 
 const FONT = '"Helvetica Neue", Arial, sans-serif'
 
-/** Draws the three sections of the printed sheet from the data of a game. */
 export function paintPaper(game: Game, cover: HTMLImageElement) {
   return {
     back: paintBack(game, cover),
@@ -91,7 +90,6 @@ function createContext(width: number) {
   return context
 }
 
-/** The white strip of PS5 cases, with the thin blue line under it. */
 function paintBand(context: CanvasRenderingContext2D, width: number) {
   context.fillStyle = 'white'
   context.fillRect(0, 0, width, BAND_HEIGHT)

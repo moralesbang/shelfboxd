@@ -8,7 +8,6 @@ import { saveGame } from '../games/games.server'
 import { checkGameLog, gameLogSchema } from './library'
 import { returnEntryToWishlist, saveGameLog } from './library.server'
 
-/** Puts a game on the shelf, and takes it out of the wishlist if it is there. */
 export const logGame = createServerFn({ method: 'POST' })
   .validator(gameLogSchema.extend({ slug: gameSlugSchema }))
   .handler(async ({ data: { slug, ...log } }) => {
@@ -26,7 +25,6 @@ export const logGame = createServerFn({ method: 'POST' })
     }
   })
 
-/** Takes a game off the shelf and puts it back in the wishlist. */
 export const returnToWishlist = createServerFn({ method: 'POST' })
   .validator(z.object({ itemId: z.int(), acceptsLoss: z.boolean() }))
   .handler(async ({ data: { itemId, acceptsLoss } }) => {

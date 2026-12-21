@@ -13,7 +13,6 @@ type SearchResult =
 
 type SearchState = { kind: 'idle' } | { kind: 'loading' } | SearchResult
 
-/** Finds a game by name and opens it in the case. */
 export function GameSearch() {
   const [text, setText] = useState('')
   const state = useGameSearch(text.trim())

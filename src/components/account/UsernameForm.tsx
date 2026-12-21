@@ -14,7 +14,6 @@ import {
 import { usernameSchema } from '#/auth/account'
 import { chooseUsername } from '#/auth/auth.functions'
 
-/** Chooses the public name, or changes it if there is one. */
 export function UsernameForm({ current }: { current: string | null }) {
   const router = useRouter()
   const [username, setUsername] = useState(current ?? '')

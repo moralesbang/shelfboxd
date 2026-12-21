@@ -15,7 +15,6 @@ export function getDatabase() {
   return appDatabase
 }
 
-/** Opens the file, or `:memory:`, and applies the migrations it lacks. */
 export function openDatabase(path: string) {
   // SQLite creates the file, but not its folder.
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true })

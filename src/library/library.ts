@@ -13,7 +13,6 @@ const HOUR_MS = 60 * 60 * 1000
 /** The time zone that is furthest ahead is 14 hours ahead of UTC. */
 const FURTHEST_TIME_ZONE_MS = 14 * HOUR_MS
 
-/** What a person fills in to log a game. */
 export const gameLogSchema = z.object({
   status: z.enum(GAME_STATUSES),
   year: z.int(),
@@ -33,7 +32,6 @@ export type GameLogProblem =
   /** The game is not on one of the chosen consoles. */
   | 'consoleUnavailable'
 
-/** Checks a log against the consoles of the game, and completes its consoles. */
 export function checkGameLog(
   log: GameLog,
   available: Array<GameConsole>,

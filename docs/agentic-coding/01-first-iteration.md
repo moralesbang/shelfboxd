@@ -44,7 +44,7 @@ The code written by hand had one such comment, in `src/components/case/GameCaseS
 
 On 2026-12-21 there were 151 comments in 40 TypeScript files, without counting the generated `src/routeTree.gen.ts`. Each category needs its own decision:
 
-- [ ] **Comments that repeat the code.** The proposal is to delete them, because no information is lost. There are 21 candidates.
+- [x] **Comments that repeat the code.** Deleted, because no information was lost. There were 21, and 128 comments remain.
 - [ ] **Comments that make up for a name or a type.** Improve the name or the type first.
 - [ ] **Comments that explain a hidden reason.** Decide where each reason goes. One example is why the migrations run with the foreign keys off in `src/database/database.server.ts`.
 - [ ] Add the lint rule that the [enforcement](#enforcement) describes.

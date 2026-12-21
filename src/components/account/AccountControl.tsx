@@ -14,7 +14,6 @@ type AccountControlProps = {
   signInFailed?: boolean
 }
 
-/** Signs in and out. It shows nothing if the server has no sign-in. */
 export function AccountControl({
   account,
   signInFailed = false,

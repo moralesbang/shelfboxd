@@ -48,7 +48,6 @@ export const entries = sqliteTable(
   ],
 )
 
-/** The fields that only an entry of a game has. */
 export const gameEntries = sqliteTable('game_entries', {
   entryId: integer('entry_id')
     .primaryKey()
