@@ -68,7 +68,7 @@ test.each([0, 4.5, 11])(
   },
 )
 
-test.each([0, 13])('month %p is rejected', (month) => {
+test.each([0, 4.5, 13])('month %p is rejected', (month) => {
   expect(() =>
     database
       .insert(entries)

@@ -49,3 +49,38 @@ test('finds a game and opens it in the case', async ({ page }) => {
   expect((await cover).ok()).toBe(true)
   await expect(page.getByRole('searchbox')).toHaveValue('')
 })
+
+test('an answer that arrives late does not replace the current one', async ({
+  page,
+}) => {
+  const lateAnswer = Promise.withResolvers<void>()
+  await page.route('**/_serverFn/**', async (route) => {
+    const isLate = isFirstSearch(route.request().url())
+    if (isLate) await lateAnswer.promise
+    await route.fulfill({ json: { result: isLate ? [] : [match] } })
+  })
+  await page.goto('/')
+  await expect(page.locator('canvas')).toBeVisible()
+
+  const firstRequest = page.waitForRequest((request) =>
+    isFirstSearch(request.url()),
+  )
+  await page.getByRole('searchbox').fill('first')
+  await firstRequest
+  await page.getByRole('searchbox').fill('second')
+  const result = page.getByRole('link', { name: 'Ember Hollow 2024' })
+  await expect(result).toBeVisible()
+
+  const firstResponse = page.waitForResponse((response) =>
+    isFirstSearch(response.url()),
+  )
+  lateAnswer.resolve()
+  await (await firstResponse).finished()
+  await page.waitForTimeout(500)
+
+  await expect(result).toBeVisible()
+})
+
+function isFirstSearch(url: string) {
+  return decodeURIComponent(url).includes('"first"')
+}

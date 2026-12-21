@@ -14,7 +14,6 @@ export function saveGame(database: AppDatabase, game: Game): number {
   const identity = { type: 'game', source: 'igdb', externalId } as const
   const copy = {
     ...data,
-    // Drizzle skips undefined values, which would keep an old year.
     releaseYear: game.releaseYear ?? null,
     fetchedAt: new Date(),
   }
@@ -34,8 +33,6 @@ export function saveGame(database: AppDatabase, game: Game): number {
       .get()
     if (!item) throw new Error('The item of the game was not saved.')
 
-    // The provider can give the slug of one game to another. The old copy is
-    // then out of date, and deleting it loses nothing that a person wrote.
     tx.delete(games)
       .where(and(eq(games.slug, game.slug), ne(games.itemId, item.id)))
       .run()
