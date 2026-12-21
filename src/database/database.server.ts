@@ -5,6 +5,8 @@ import { dirname } from 'node:path'
 import { drizzle } from 'drizzle-orm/bun-sqlite'
 import { migrate } from 'drizzle-orm/bun-sqlite/migrator'
 
+const LOCK_WAIT_MS = 5000
+
 export type AppDatabase = ReturnType<typeof openDatabase>
 
 let appDatabase: AppDatabase | undefined
@@ -15,18 +17,15 @@ export function getDatabase() {
   return appDatabase
 }
 
-export function openDatabase(path: string) {
+export function openDatabase(path: string, migrationsFolder = 'drizzle') {
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true })
   const sqlite = new Database(path)
-  // Another process can have the same file open, such as a second server.
-  sqlite.run('PRAGMA busy_timeout = 5000')
+  sqlite.run(`PRAGMA busy_timeout = ${LOCK_WAIT_MS}`)
   sqlite.run('PRAGMA journal_mode = WAL')
   const database = drizzle(sqlite)
 
-  // To change a table, a migration can drop it and create it again. With the
-  // foreign keys on, that would delete the rows of other tables in cascade.
   sqlite.run('PRAGMA foreign_keys = OFF')
-  migrate(database, { migrationsFolder: 'drizzle' })
+  migrate(database, { migrationsFolder })
   sqlite.run('PRAGMA foreign_keys = ON')
 
   return database

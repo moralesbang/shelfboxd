@@ -55,9 +55,9 @@ On 2026-12-21 there were 151 comments in 40 TypeScript files, without counting t
   - **An oddity of a tool** goes to a function whose name says it, with a test if possible. Example: Drizzle skips undefined values.
   - **A visual adjustment** goes to a constant with a name and to the 3D section of `docs/architecture.md`. Example: a high `ior` keeps the streaks of the sleeve.
   - [x] First batch of what can break. Nine comments already had a test that fails without the code they explained, so they were deleted. Six more got a test first: the characters of a slug, the search by slug and by alternative name (two comments), the games without a cover, the folder of the database, and the search answer that arrives late.
-  - [ ] Move the design decisions of `src/database/database.server.ts` and `src/library/library.server.ts` to `docs/`: the foreign keys, the wait for another process and the immediate transactions.
+  - [x] Move three design decisions to `docs/architecture.md`: the foreign keys that are off during the migrations, the wait for another process, and the immediate transactions. The first one also has a test, because breaking it could delete the data of people.
   - [ ] Decide what protects two things that no test covers: the address that Google errors return to, and the even number of segments in the corners of the case.
-  - [ ] Choose the next batch from the 87 comments that remain.
+  - [ ] Choose the next batch from the 82 comments that remain.
 - [ ] Add the lint rule that the [enforcement](#enforcement) describes.
 
 Our own lint rules use the JavaScript plugins of Oxlint, which are in alpha, so an update can break them. The test shows it if that happens.
