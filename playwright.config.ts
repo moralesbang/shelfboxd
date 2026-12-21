@@ -26,7 +26,9 @@ export default defineConfig({
   ],
   webServer: {
     command: 'bun run build && bun run start',
-    env: { PORT: String(PORT) },
+    // Bun reads `.env.local`, but GitHub has no credentials. Without this, the
+    // tests would run with accounts here and without them there.
+    env: { PORT: String(PORT), BETTER_AUTH_SECRET: '' },
     url: `http://localhost:${PORT}`,
     timeout: 120_000,
   },

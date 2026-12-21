@@ -31,7 +31,8 @@ The status labels below are the Spanish ones. The English ones are an [open ques
 ### Account and privacy
 
 - Google is the only way to sign in. See [ADR 06](adr/06-sign-in-with-google-through-better-auth.md).
-- After the first sign-in, each person chooses a unique username. Uppercase and lowercase letters count as the same.
+- After the first sign-in, each person chooses a unique username, which they can change later. The home page sends them to that screen until they have one.
+- A username has 3 to 20 characters: only unaccented letters from A to Z, numbers and underscores. Uppercase and lowercase letters count as the same.
 - The public profile shows the username. It never shows the name, the photo or the email of the Google account.
 - People can upload a profile photo. Without one, the profile shows a small symmetrical creature in pixel art, with its own colors. It is generated from the identifier of the account, so it stays the same if the username changes.
 - Every profile, shelf, review and rating is public. There are no private profiles and no visibility settings.
@@ -95,10 +96,6 @@ Shelfboxd does not record a percentage of progress.
 Before writing the interface text:
 
 - [ ] What are the English labels of the three statuses? The proposal is "Played", "Playing" and "Unfinished".
-
-Before building the sign-in:
-
-- [ ] Which characters and lengths can a username have, and can people change it later?
 
 Before building the public profile:
 

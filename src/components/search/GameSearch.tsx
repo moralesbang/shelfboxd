@@ -19,7 +19,7 @@ export function GameSearch() {
   const state = useGameSearch(text.trim())
 
   return (
-    <search className="absolute top-4 left-4 w-80 max-w-[calc(100%-2rem)]">
+    <search className="w-full sm:w-80">
       <input
         type="search"
         aria-label="Search PlayStation games"

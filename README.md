@@ -27,6 +27,9 @@ credentials. They are free for non-commercial use:
    type.
 3. Generate a client secret. Save it with the client ID in `.env.local`.
 
+Sign-in with Google is optional. [.env.example](.env.example) explains the
+variables it needs. The accounts are stored in `data/shelfboxd.db`.
+
 `bun run check` runs the linter, checks formatting and types, and runs the unit
 tests. Use `bun run fix` to apply lint fixes and format the code.
 
