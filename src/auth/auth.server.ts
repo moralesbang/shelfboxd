@@ -50,7 +50,6 @@ export function createAuth(
     account: { encryptOAuthTokens: true },
     user: {
       additionalFields: {
-        // Only `saveUsername` writes it, because it checks the rules.
         username: { type: 'string', required: false, input: false },
       },
     },

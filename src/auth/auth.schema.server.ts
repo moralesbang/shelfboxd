@@ -27,7 +27,6 @@ export const user = sqliteTable(
     username: text('username'),
   },
   (table) => [
-    // "Ana" and "ana" would be confused, so they count as the same name.
     uniqueIndex('user_username_unique').on(sql`lower(${table.username})`),
   ],
 )

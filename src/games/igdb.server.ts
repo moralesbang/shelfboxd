@@ -55,7 +55,6 @@ type Token = { value: string; expiresAt: number }
 
 let cachedToken: Promise<Token> | undefined
 
-/** Games without a cover are left out: the case has nothing to show for them. */
 export async function findGameBySlug(slug: string): Promise<Game | undefined> {
   const [game] = z.array(gameSchema).parse(
     await query(
@@ -96,8 +95,6 @@ export async function searchGamesByName(
   const matches = z.array(matchSchema).parse(
     await query(
       'games',
-      // Slugs have no accents, so "ragnarok" also finds "Ragnarök".
-      // Alternative names have the short ones, such as "GTA".
       `fields slug, name, first_release_date, cover.image_id;
        where (name ~ *"${name}"* | slug ~ *"${slug}"*
          | alternative_names.name ~ *"${name}"*)
@@ -142,7 +139,6 @@ async function query(endpoint: string, body: string): Promise<unknown> {
     },
     body,
   })
-  // Twitch can revoke a token early, so the next request asks for a new one.
   if (response.status === 401) cachedToken = undefined
   if (!response.ok) {
     throw new Error(`IGDB answered ${response.status} on /${endpoint}`)
@@ -151,7 +147,6 @@ async function query(endpoint: string, body: string): Promise<unknown> {
 }
 
 async function getToken(): Promise<string> {
-  // Caching the promise lets simultaneous requests share one token.
   const pending = (cachedToken ??= requestToken())
   try {
     const token = await pending

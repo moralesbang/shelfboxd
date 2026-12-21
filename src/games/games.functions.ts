@@ -6,7 +6,6 @@ import { findGameBySlug, searchGamesByName } from './igdb.server'
 
 // The app asks for game data only through this file, whatever the provider.
 
-/** Only these characters, so a slug can't change the provider query. */
 export const gameSlugSchema = z.string().regex(/^[a-z0-9-]+$/)
 
 export const getGame = createServerFn({ method: 'GET' })

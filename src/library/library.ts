@@ -9,7 +9,6 @@ export type GameStatus = (typeof GAME_STATUSES)[number]
 export const FIRST_YEAR_PLAYED = 1994
 
 const HOUR_MS = 60 * 60 * 1000
-/** The time zone that is furthest ahead is 14 hours ahead of UTC. */
 const FURTHEST_TIME_ZONE_MS = 14 * HOUR_MS
 
 const chosenConsolesSchema = z.object({
@@ -67,7 +66,6 @@ const valid = (log: GameLog) => ({ kind: 'valid', log }) as const
 const invalid = (problem: GameLogProblem) =>
   ({ kind: 'invalid', problem }) as const
 
-/** The year can have started for the person before it starts for the server. */
 function isPossibleDate({ year, month }: GameLogRequest, now: Date) {
   const latest = new Date(now.getTime() + FURTHEST_TIME_ZONE_MS)
   const latestYear = latest.getUTCFullYear()

@@ -16,7 +16,6 @@ export function getDatabase() {
 }
 
 export function openDatabase(path: string) {
-  // SQLite creates the file, but not its folder.
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true })
   const sqlite = new Database(path)
   // Another process can have the same file open, such as a second server.

@@ -34,7 +34,6 @@ export const entries = sqliteTable(
   },
   (table) => [
     unique().on(table.userId, table.itemId),
-    // Lists instead of ranges, because a range accepts 4.5.
     check(
       'entries_month',
       sql`${table.month} in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)`,

@@ -141,6 +141,25 @@ test('the searched text cannot add its own query to the request', async () => {
   expect(sentQuery()).not.toContain('\\')
 })
 
+test('a search also looks in the slugs, which have no accents, and in the alternative names', async () => {
+  igdbAnswers(Response.json([]))
+
+  await igdb.searchGamesByName('Ragnarök')
+
+  expect(sentQuery()).toContain('slug ~ *"ragnarok"*')
+  expect(sentQuery()).toContain('alternative_names.name ~ *"Ragnarök"*')
+})
+
+test('games without a cover are left out', async () => {
+  igdbAnswers(Response.json([]), Response.json([]))
+
+  await igdb.findGameBySlug('bloodborne')
+  expect(sentQuery()).toContain('cover != null')
+
+  await igdb.searchGamesByName('bloodborne')
+  expect(sentQuery()).toContain('cover != null')
+})
+
 test('simultaneous requests share one token', async () => {
   igdbAnswers(Response.json([]), Response.json([]))
 
