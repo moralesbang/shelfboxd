@@ -50,12 +50,13 @@ export function saveGameLog(
     tx.insert(gameEntries)
       .values({ entryId: entry.id, status: log.status })
       .run()
+    const { mainConsole, otherConsoles } = log.consoles
     tx.insert(gameEntryConsoles)
       .values(
-        log.consoles.map((console, index) => ({
+        [mainConsole, ...otherConsoles].map((console) => ({
           entryId: entry.id,
           console,
-          isMain: index === 0,
+          isMain: console === mainConsole,
         })),
       )
       .run()
@@ -68,7 +69,7 @@ export function returnEntryToWishlist(
   database: AppDatabase,
   owned: Owned,
   acceptsLoss: boolean,
-): 'returned' | 'notLogged' | 'notFromWishlist' | 'needsConfirmation' {
+): 'returned' | 'notLogged' | 'notFromWishlist' | 'wouldLoseRatingOrReview' {
   return database.transaction((tx) => {
     const entry = tx
       .select()

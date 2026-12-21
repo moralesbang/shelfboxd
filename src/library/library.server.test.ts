@@ -21,7 +21,7 @@ const LOG: GameLog = {
   status: 'playing',
   year: 2026,
   month: 3,
-  consoles: ['ps5', 'ps4'],
+  consoles: { mainConsole: 'ps5', otherConsoles: ['ps4'] },
 }
 
 let database: ReturnType<typeof openDatabase>
@@ -94,7 +94,10 @@ test('a game leaves the wishlist and returns with its original date', () => {
 
 test('a log that fails leaves the game in the wishlist', () => {
   wish(ANA)
-  const repeated: GameLog = { ...LOG, consoles: ['ps4', 'ps4'] }
+  const repeated: GameLog = {
+    ...LOG,
+    consoles: { mainConsole: 'ps4', otherConsoles: ['ps4'] },
+  }
 
   expect(() => saveGameLog(database, ANA, repeated)).toThrow()
 
@@ -115,10 +118,12 @@ test('logging a game again keeps the first entry', () => {
 test('a rating is only lost when the person accepts it', () => {
   wish(ANA)
   saveGameLog(database, ANA, LOG)
-  database.update(entries).set({ rating: 9 }).run()
+  database.update(entries).set({ ratingInHalfStars: 9 }).run()
 
-  expect(returnEntryToWishlist(database, ANA, false)).toBe('needsConfirmation')
-  expect(logged()).toMatchObject([{ rating: 9 }])
+  expect(returnEntryToWishlist(database, ANA, false)).toBe(
+    'wouldLoseRatingOrReview',
+  )
+  expect(logged()).toMatchObject([{ ratingInHalfStars: 9 }])
   expect(wishes()).toEqual([])
 
   expect(returnEntryToWishlist(database, ANA, true)).toBe('returned')

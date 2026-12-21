@@ -27,8 +27,7 @@ export const entries = sqliteTable(
       .references(() => items.id),
     year: integer('year').notNull(),
     month: integer('month'),
-    /** In half stars, from 1 to 10. */
-    rating: integer('rating'),
+    ratingInHalfStars: integer('rating'),
     review: text('review'),
     addedAt: integer('added_at', { mode: 'timestamp_ms' }).notNull(),
     /** When it entered the wishlist, to put it back there with its date. */
@@ -43,7 +42,7 @@ export const entries = sqliteTable(
     ),
     check(
       'entries_rating',
-      sql`${table.rating} in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10)`,
+      sql`${table.ratingInHalfStars} in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10)`,
     ),
   ],
 )

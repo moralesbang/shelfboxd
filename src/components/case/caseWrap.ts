@@ -4,18 +4,15 @@ import { BufferGeometry, Float32BufferAttribute } from 'three'
 export type CaseSize = {
   width: number
   depth: number
-  /** Radius of the two vertical edges next to the spine. */
-  cornerRadius: number
+  spineCornerRadius: number
 }
 
 export type WrapSection = 'back' | 'spine' | 'front'
 
 type WrapOptions = {
   height: number
-  /** Distance from the case surface. */
-  offset: number
-  /** Uncovered strip next to the opening side. */
-  openingInset: number
+  distanceFromCase: number
+  uncoveredAtOpening: number
   /** Only build one section, with its own 0-1 texture coordinates. */
   section?: WrapSection
   /** Bends the normals like loose film. The surface itself stays flat. */
@@ -27,8 +24,7 @@ type ProfilePoint = {
   z: number
   normalX: number
   normalZ: number
-  /** Distance along the profile, from the back opening to the front one. */
-  length: number
+  distanceFromBackOpening: number
 }
 
 const FLAT_SEGMENTS = 96
@@ -56,9 +52,9 @@ export function createWrapGeometry(size: CaseSize, options: WrapOptions) {
     ? SECTION_RANGES[section]
     : [0, profile.length - 1]
   const points = profile.slice(first, last + 1)
-  const lengths = points.map((point) => point.length)
-  const start = Math.min(...lengths)
-  const totalLength = Math.max(...lengths) - start
+  const distances = points.map((point) => point.distanceFromBackOpening)
+  const start = Math.min(...distances)
+  const totalLength = Math.max(...distances) - start
 
   const positions: Array<number> = []
   const normals: Array<number> = []
@@ -71,7 +67,10 @@ export function createWrapGeometry(size: CaseSize, options: WrapOptions) {
     for (const point of points) {
       // The film is tight around the spine, where the normal has no z.
       const strength = rippleHeight * Math.abs(point.normalZ)
-      const [slopeAlong, slopeUp] = rippleSlope(point.length, y)
+      const [slopeAlong, slopeUp] = rippleSlope(
+        point.distanceFromBackOpening,
+        y,
+      )
       const along = -slopeAlong * strength
       const up = -slopeUp * strength
       // The direction along the profile is the normal turned 90 degrees.
@@ -81,7 +80,7 @@ export function createWrapGeometry(size: CaseSize, options: WrapOptions) {
 
       positions.push(point.x, y, point.z)
       normals.push(x / magnitude, up / magnitude, z / magnitude)
-      uvs.push((point.length - start) / totalLength, v)
+      uvs.push((point.distanceFromBackOpening - start) / totalLength, v)
     }
   }
 
@@ -106,26 +105,27 @@ export function createWrapGeometry(size: CaseSize, options: WrapOptions) {
 
 /** The outline seen from above: back, corner, spine, corner, front. */
 function createProfile(
-  { width, depth, cornerRadius }: CaseSize,
-  { offset, openingInset }: WrapOptions,
+  { width, depth, spineCornerRadius }: CaseSize,
+  { distanceFromCase, uncoveredAtOpening }: WrapOptions,
 ) {
-  const openingX = width / 2 - openingInset
-  const cornerX = -width / 2 + cornerRadius
-  const cornerZ = depth / 2 - cornerRadius
-  const radius = cornerRadius + offset
+  const openingX = width / 2 - uncoveredAtOpening
+  const cornerX = -width / 2 + spineCornerRadius
+  const cornerZ = depth / 2 - spineCornerRadius
+  const radius = spineCornerRadius + distanceFromCase
   const points: Array<ProfilePoint> = []
 
   const add = (x: number, z: number, normalX: number, normalZ: number) => {
     const previous = points.at(-1)
-    const length = previous
-      ? previous.length + Math.hypot(x - previous.x, z - previous.z)
+    const distanceFromBackOpening = previous
+      ? previous.distanceFromBackOpening +
+        Math.hypot(x - previous.x, z - previous.z)
       : 0
-    points.push({ x, z, normalX, normalZ, length })
+    points.push({ x, z, normalX, normalZ, distanceFromBackOpening })
   }
 
   for (let i = 0; i < FLAT_SEGMENTS; i++) {
     const x = openingX + (cornerX - openingX) * (i / FLAT_SEGMENTS)
-    add(x, -depth / 2 - offset, 0, -1)
+    add(x, -depth / 2 - distanceFromCase, 0, -1)
   }
   for (const side of [-1, 1]) {
     for (let i = 0; i <= CORNER_SEGMENTS; i++) {
@@ -143,7 +143,7 @@ function createProfile(
   }
   for (let i = 1; i <= FLAT_SEGMENTS; i++) {
     const x = cornerX + (openingX - cornerX) * (i / FLAT_SEGMENTS)
-    add(x, depth / 2 + offset, 0, 1)
+    add(x, depth / 2 + distanceFromCase, 0, 1)
   }
 
   return points
