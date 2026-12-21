@@ -25,7 +25,8 @@ credentials.
 tests. Use `bun run fix` to apply lint fixes and format the code.
 
 `bun install` also turns on a Git hook that checks the lint and format of the
-staged files before each commit.
+staged files before each commit. Another hook checks that the message follows
+[Conventional Commits](https://www.conventionalcommits.org).
 
 To run the browser tests, install Chromium once with
 `bunx playwright install --only-shell chromium`, then run `bun run test:e2e`.
