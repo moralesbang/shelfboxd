@@ -4,14 +4,16 @@ The prototype is finished and published at [shelfboxd.up.railway.app](https://sh
 
 ## Next steps
 
-1. Define the folders of the backend and the schema of the library.
-2. Integrate Drizzle ORM with SQLite, and generate and review the first migrations.
-3. Integrate Better Auth with Google sign-in.
+1. Integrate Better Auth with Google sign-in. Its tables already exist, with an extra `username` field that its configuration has to declare.
+2. Return the identifier and the platforms of each game from the IGDB adapter, and save the copy in `games`.
+3. Write the library rules and the server functions that log a game and return it to the wishlist.
 4. Rewrite `README.md`, which is still mostly the template. It matters because this is a portfolio project.
 
 ## Foundations
 
-- [ ] Data: schema, migrations, a persistent volume on Railway and backups.
+- [x] Data: the schema and the first migration.
+- [ ] Data in production: the path of the file, a persistent volume on Railway and backups.
+- [ ] Policies: review the terms for storing IGDB data before the launch. It is not urgent (decided on 2026-12-21). See the [research](research.md#igdb).
 - [ ] Accounts: sign-in and sessions, tested with a real Google account.
 - [ ] Requests: decide whether to use TanStack Query, how to handle errors and what to cache.
 - [ ] Components: build our own library on React Aria along with the real features. Then add the lint rule that requires it. The current search is part of the prototype and does not use it.

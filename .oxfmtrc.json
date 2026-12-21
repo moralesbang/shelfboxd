@@ -3,6 +3,11 @@
   "printWidth": 80,
   "semi": false,
   "singleQuote": true,
-  "ignorePatterns": ["**/*.md", ".cta.json", "src/routeTree.gen.ts"],
+  "ignorePatterns": [
+    "**/*.md",
+    ".cta.json",
+    "src/routeTree.gen.ts",
+    "drizzle/**"
+  ],
   "sortImports": true
 }
