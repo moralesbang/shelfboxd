@@ -5,7 +5,7 @@
 
 ---
 
-## Estado actual (2026-12-19)
+## Estado actual (2026-12-21)
 
 **Fase 1 terminada.** La página de inicio muestra una caja de PS5 en 3D que gira sola y se puede mover con el mouse. La página está en [shelfboxd.up.railway.app](https://shelfboxd.up.railway.app) y el código, en [moralesbang/shelfboxd](https://github.com/moralesbang/shelfboxd).
 
@@ -52,7 +52,8 @@
 
 - El código y los commits van en inglés, con Conventional Commits. La conversación y este documento, en español.
 - Los commits y el repositorio llevan solo la autoría del dueño, sin coautores ni créditos a herramientas.
-- `bun run check` revisa linting, formato, tipos y pruebas. `bun run fix` corrige el formato y los errores de linting sencillos.
+- Usamos Bun 1.5.0. Antes de instalar con `bun install --frozen-lockfile`, comprueba que `bun --version` coincide con `packageManager` en `package.json`.
+- `bun run check` ejecuta el linter, comprueba el formato y los tipos, y corre las pruebas unitarias. `bun run fix` aplica las correcciones automáticas. Para comprobar solo los tipos, usa `bun check --no-script`.
 - Las reglas para los agentes de IA están en `AGENTS.md`.
 - El servidor de desarrollo corre en el puerto 3000 (`bun run dev`). Se usa para probar y no se detiene.
 
@@ -154,7 +155,7 @@ Pasos:
 | Necesidad | Tecnología |
 |---|---|
 | Framework web | **TanStack Start** (sobre Vite) |
-| Gestor de paquetes | Bun |
+| Gestor de paquetes y ejecución de scripts | Bun 1.5.0 |
 | UI | React |
 | 3D | Three.js + React Three Fiber |
 | Ayudas 3D | Drei |
@@ -163,8 +164,9 @@ Pasos:
 | Modelos del entorno | IA (Meshy / Tripo / Higgsfield) → GLB → limpieza en Blender |
 | Componentes de la interfaz | React Aria, de Adobe (`react-aria-components`) |
 | Validación de datos | Zod |
-| Linting y formato | Oxlint y Oxfmt |
-| Pruebas unitarias | Vitest |
+| Linting y formato | `bun lint` y `bun fmt` |
+| Tipos | `bun check` con TypeScript estricto |
+| Pruebas unitarias | `bun test` |
 | Pruebas end-to-end | Playwright, con Chromium |
 | Publicación | Railway |
 | Base de datos | Por definir |
@@ -391,21 +393,22 @@ La página **no habla directamente con IGDB**, sino a través del backend:
 
 Hasta ahora todo ha sido un prototipo, hecho sobre todo para probar el modelado 3D. Antes de que el código crezca, hay que definir las bases.
 
-**Hecho (2026-12-19):**
+**[Migración a Bun 1.5](migracion-bun-1-5.md) (2026-12-21).** GitHub Actions lee la versión de `package.json` y la verifica antes de instalar. Queda confirmar la versión en Railway después de integrar en `main`. Vite sigue compilando la aplicación y Node ejecuta Nitro.
 
-- [x] **Linting y formato:** Oxlint y Oxfmt, sobre el TypeScript estricto que ya había. Oxfmt no toca los archivos Markdown.
-- [x] **Reglas del código:** están en `AGENTS.md`. Oxlint comprueba la dirección entre carpetas, que solo un archivo `*.functions.ts` use un proveedor externo como IGDB, y que no haya dependencias circulares.
+**Hecho:**
+
+- [x] **Linting y formato:** Bun lee `.oxlintrc.json` y `.oxfmtrc.json`. Ordena las importaciones y deja fuera del formato los archivos Markdown, `.cta.json` y el árbol de rutas generado.
+- [x] **Reglas del código:** `bun lint` comprueba la dirección de las importaciones, el acceso de la interfaz a los proveedores a través de `*.functions.ts` y la ausencia de dependencias circulares.
 - [x] **Estructura de carpetas:** la interfaz se agrupa por tema (`src/components/case`, `src/components/search`) y cada tipo de datos tiene su carpeta (`src/games`). Las páginas usan la interfaz y la interfaz usa los datos, nunca al revés. Se eligió porque el nombre de la carpeta le dice a un agente dónde buscar.
 - [x] **Componentes pequeños:** se quedan en el archivo del componente que los usa, para que un agente lea menos archivos.
 - [x] **Comando único:** `bun run check`.
-- [x] **Herramientas de pruebas:** Vitest para piezas sueltas del código y Playwright para recorridos completos en un navegador. Se usan las dos.
-- [x] **Primeras pruebas:** con Vitest, para la conexión con IGDB, sin red ni credenciales, y para la forma que envuelve la caja.
+- [x] **Pruebas unitarias:** `bun test` busca las pruebas en `src/`. Cubren la conexión con IGDB sin red ni credenciales y la forma que envuelve la caja. Playwright se encarga de `e2e/`.
 - [x] **Navegador de Playwright:** Chromium sin ventana. No viene con el paquete: cada computadora lo descarga con `bunx playwright install chromium --only-shell --no-remove`.
 
 - [x] **Pruebas end-to-end:** `bun run test:e2e` compila la página y la prueba en el puerto 3100, sin tocar la del 3000. Las primeras comprueban que la caja carga sin errores y que el buscador avisa cuando falla.
 - [x] **CI (revisión automática en GitHub):** corre `bun run check`, la compilación y las pruebas end-to-end con cada push a `main` y cada pull request.
 - [x] **CD (publicación automática):** Railway publica `main` en [shelfboxd.up.railway.app](https://shelfboxd.up.railway.app), con el plan Hobby ($5 al mes, con $5 de uso incluidos para toda la cuenta). Se eligió porque funciona con Nitro sin cambiar el código y puede esperar la revisión de GitHub ("Wait for CI"). Las credenciales de IGDB están en las variables de Railway.
-- [ ] **Comprobar la espera del CI:** confirmar en el próximo push que Railway publica solo después de la revisión.
+- [x] **Espera del CI comprobada:** con la revisión fallida, Railway no publicó; con la revisión aprobada, publicó solo.
 
 **Por definir:**
 
