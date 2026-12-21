@@ -1,12 +1,5 @@
 {
   "version": "2.0.0",
-  "osx": {
-    "options": {
-      "env": {
-        "PATH": "${workspaceFolder}/.bun.local/bin:${env:PATH}"
-      }
-    }
-  },
   "tasks": [
     {
       "label": "bun run check",

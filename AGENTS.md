@@ -20,7 +20,7 @@ Use Bun 1.5.0 as pinned in `package.json`. Check `bun --version` before installi
 
 A change is done when `bun run check` passes: lint, format, types and unit tests. `bun run fix` corrects the format and the simple lint errors. The 3D scene has no visual tests, so also look at visual changes in a browser.
 
-When a change affects what a visitor can do, also run `bun run test:e2e`. It builds the app and tests it on port 3100, which is safe while port 3000 is running. GitHub runs both commands on every push to `main` and every pull request.
+When a change affects what a visitor can do, also run `bun run test:e2e`. It builds the app and tests it on port 3100, which is safe while port 3000 is running. GitHub runs both commands on every push to `main` and every pull request. `main` only accepts pull requests that pass them.
 
 The owner usually has the app running on port 3000. Use that server and leave it running. A second one would share `node_modules/.vite` and damage its cache.
 

@@ -14,7 +14,8 @@
     "test:e2e": "playwright test",
     "check": "bun lint && bun fmt --check && bun check && bun test",
     "fix": "bun lint --fix && bun fmt",
-    "start": "node .output/server/index.mjs"
+    "start": "node .output/server/index.mjs",
+    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

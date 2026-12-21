@@ -1,9 +1,6 @@
 {
   "npm.packageManager": "bun",
   "npm.scriptRunner": "bun",
-  "terminal.integrated.env.osx": {
-    "PATH": "${workspaceFolder}/.bun.local/bin:${env:PATH}"
-  },
   "bun.test.filePattern": "src/**/*.test.ts",
   "biome.enabled": false,
   "oxc.enable": false,
