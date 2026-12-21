@@ -56,8 +56,9 @@ export function createWrapGeometry(size: CaseSize, options: WrapOptions) {
     ? SECTION_RANGES[section]
     : [0, profile.length - 1]
   const points = profile.slice(first, last + 1)
-  const start = points[0].length
-  const totalLength = points[points.length - 1].length - start
+  const lengths = points.map((point) => point.length)
+  const start = Math.min(...lengths)
+  const totalLength = Math.max(...lengths) - start
 
   const positions: Array<number> = []
   const normals: Array<number> = []
@@ -149,7 +150,10 @@ function createProfile(
 }
 
 /** Slopes of a surface made of a few overlapping waves. */
-function rippleSlope(along: number, y: number) {
+function rippleSlope(
+  along: number,
+  y: number,
+): [slopeAlong: number, slopeUp: number] {
   const step = 0.001
   const height = rippleAt(along, y)
   return [

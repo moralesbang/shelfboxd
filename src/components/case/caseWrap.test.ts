@@ -7,19 +7,24 @@ const CASE = { width: 1.35, depth: 0.14, cornerRadius: 0.02 }
 
 /** Where a section starts and ends, seen from above, and its image there. */
 function endsOf(section: WrapSection) {
-  const { position, uv } = createWrapGeometry(CASE, {
+  const geometry = createWrapGeometry(CASE, {
     height: 1.62,
     offset: 0.001,
     openingInset: 0.02,
     section,
-  }).attributes
+  })
+  const position = geometry.getAttribute('position')
+  const uv = geometry.getAttribute('uv')
 
   const points = Array.from({ length: position.count }, (_, index) => ({
     place: [position.getX(index), position.getZ(index)],
     u: uv.getX(index),
   })).sort((a, b) => a.u - b.u)
 
-  return { start: points[0], end: points[points.length - 1] }
+  const start = points.at(0)
+  const end = points.at(-1)
+  if (!start || !end) throw new Error(`The ${section} has no points`)
+  return { start, end }
 }
 
 test('the back, the spine and the front join without a gap', () => {

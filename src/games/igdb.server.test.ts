@@ -37,7 +37,11 @@ const isTokenRequest = (url: unknown) => String(url).includes('id.twitch.tv')
 const countTokenRequests = () =>
   fetchMock.mock.calls.filter(([url]) => isTokenRequest(url)).length
 
-const sentQuery = () => String(fetchMock.mock.lastCall?.[1]?.body)
+function sentQuery() {
+  const body = fetchMock.mock.lastCall?.[1]?.body
+  if (typeof body !== 'string') throw new Error('IGDB got no query')
+  return body
+}
 
 test('a game has its full-size cover and a link to credit IGDB', async () => {
   igdbAnswers(
