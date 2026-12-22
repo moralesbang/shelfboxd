@@ -11,7 +11,7 @@ const config = defineConfig({
     devtools({
       injectSource: {
         enabled: true,
-        ignore: { files: ['**/GameCase*.tsx'] },
+        ignore: { files: ['**/src/components/3d/**'] },
       },
     }),
     nitro({ preset: 'bun', rollupConfig: { external: [/^@sentry\//] } }),

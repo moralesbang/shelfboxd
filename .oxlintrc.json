@@ -8,6 +8,7 @@
   "rules": {
     "shelfboxd/no-lint-skips": "error",
     "shelfboxd/no-comments": "error",
+    "shelfboxd/no-3d-outside-its-folder": "error",
     "import/no-cycle": "error",
     // 60 and 1000 convert units of time.
     "no-magic-numbers": [
@@ -41,9 +42,17 @@
     ]
   },
   "overrides": [
-    // Their numbers are positions, lights and sizes, or the values of a test.
+    // Its numbers are positions, lights and sizes.
     {
-      "files": ["src/components/case/**", "**/*.test.ts", "e2e/**"],
+      "files": ["src/components/3d/**"],
+      "rules": {
+        "no-magic-numbers": "off",
+        "shelfboxd/no-3d-outside-its-folder": "off"
+      }
+    },
+    // The numbers of a test are the values that it expects.
+    {
+      "files": ["**/*.test.ts", "e2e/**"],
       "rules": { "no-magic-numbers": "off" }
     },
     {

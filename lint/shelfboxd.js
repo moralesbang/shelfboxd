@@ -1,4 +1,5 @@
 const SKIPS_LINT = /^[\s*]*(?:ox|es)lint-disable/
+const DRAWS_IN_3D = /^(?:three|@react-three)(?:\/|$)/
 const START_OF_FILE = { line: 1, column: 0 }
 
 const noLintSkips = {
@@ -33,7 +34,30 @@ const noComments = {
   },
 }
 
+const no3dOutsideItsFolder = {
+  create(context) {
+    const reportIfItDrawsIn3d = ({ source }) => {
+      if (!source || !DRAWS_IN_3D.test(source.value)) return
+      context.report({
+        node: source,
+        message:
+          'Only `src/components/3d` can use Three.js, because in any other folder TanStack devtools breaks the scene when a file changes. Move the 3D code to a folder there, such as `src/components/3d/case`.',
+      })
+    }
+    return {
+      ImportDeclaration: reportIfItDrawsIn3d,
+      ImportExpression: reportIfItDrawsIn3d,
+      ExportNamedDeclaration: reportIfItDrawsIn3d,
+      ExportAllDeclaration: reportIfItDrawsIn3d,
+    }
+  },
+}
+
 export default {
   meta: { name: 'shelfboxd' },
-  rules: { 'no-lint-skips': noLintSkips, 'no-comments': noComments },
+  rules: {
+    'no-lint-skips': noLintSkips,
+    'no-comments': noComments,
+    'no-3d-outside-its-folder': no3dOutsideItsFolder,
+  },
 }

@@ -36,7 +36,7 @@ The owner usually has the app running on port 3000. Use that server and leave it
 Imports go one way: `src/routes` → `src/components/<topic>` → data folders. The linter enforces it.
 
 - `src/routes` puts pages together.
-- `src/components` has one folder per topic of the interface, such as `case` or `search`.
+- `src/components` has one folder per topic of the interface, such as `search`. The 3D models go in `src/components/3d`, with one folder each, such as `case`.
 - Each kind of data has its own folder in `src`, such as `games`. Its types, in a file such as `game.ts`, name no provider.
 
 Create a folder when its first file exists.
@@ -46,10 +46,10 @@ Create a folder when its first file exists.
 - Keep the small parts of a component in its file, so that a change needs few reads. Move one out when another file uses it.
 - Each provider has its own adapter, a `*.server.ts` file. It validates every answer with Zod and turns it into the types of the app.
 - The interface gets data through the server functions of a `*.functions.ts` file, the only place that imports an adapter.
-- Name 3D components `GameCase*.tsx`. TanStack devtools breaks React Three Fiber, and `vite.config.ts` excludes them by that name.
+- Use Three.js and React Three Fiber only in `src/components/3d`. In any other folder, TanStack devtools breaks the scene when a file changes. The linter checks the imports. See the [3D code](docs/architecture.md#the-3d-code) for what it does not see.
 - Build interface controls on `react-aria-components`.
 - Write code that explains itself, without comments. Put what a comment would say in a name, a type, a test or `docs/`.
-- Give each number a name, such as `MAX_SEARCH_LENGTH`. The linter asks for it, except in `src/components/case` and in the tests.
+- Give each number a name, such as `MAX_SEARCH_LENGTH`. The linter asks for it, except in `src/components/3d` and in the tests.
 - When a lint rule complains, change the code. The linter rejects every comment, also those that skip a rule, such as `oxlint-disable`. Our own rules are in `lint/shelfboxd.js`.
 - Use `bun:test` for unit tests. Keep them next to the code, as `*.test.ts`. Test what a caller can observe, and replace `fetch` so that they need no network or credentials.
 - Put end-to-end tests in `e2e/`, as `*.spec.ts`. Stop the requests to `/_serverFn/`, because GitHub has no credentials. The sign-in tests are the exception: they use `URL_WITH_ACCOUNTS`, a second server on port 3101 with made-up credentials.

@@ -142,6 +142,16 @@ React                Receives the result and updates the shelf.
 - **The consoles that a game supports come from IGDB**, never from the browser. `logGame` asks for the game again and checks the choice of the person against it.
 - **A rejected change is an answer, not an error.** `logGame` and `returnToWishlist` say what is wrong, such as a missing console or a rating that would be lost, so that the interface can ask for it.
 
+## The 3D code
+
+Everything that uses Three.js lives in `src/components/3d`, with one folder for each model, such as `case`. A page only imports the scene. The folder decides three things, so a new model needs no configuration:
+
+- **TanStack devtools leaves it alone.** In development, devtools adds a `data-tsd-source` attribute with the file and the line to each JSX element. React Three Fiber accepts it the first time. When an edit changes the line, it fails with `R3F: Cannot set "data-tsd-source"` and the scene disappears. `vite.config.ts` excludes the folder.
+- **Only this folder can use Three.js.** The lint rule `no-3d-outside-its-folder` rejects any import of `three` or `@react-three` in another place.
+- **Its numbers need no names**, because they are positions, lights and sizes.
+
+**Known limit** (accepted on 2026-12-22): the rule looks at the imports. A component outside the folder that only writes elements such as `<mesh>`, without importing anything from Three.js, passes the linter. If that error appears while someone edits the app, look for such a component and move it to `src/components/3d`.
+
 ## The 3D case
 
 One generic model serves every game: only the images on its faces change.
@@ -159,7 +169,7 @@ One generic model serves every game: only the images on its faces change.
 - **The front comes from IGDB.** Code draws the spine and the back on a 2D `<canvas>` that becomes a texture. The PS5 strip is also drawn, because IGDB covers have no platform logos.
 - **The cover is cropped**, mostly at the bottom, because it is taller than the front of the case and most titles are at the top.
 
-| File in `src/components/case` | Contents |
+| File in `src/components/3d/case` | Contents |
 |---|---|
 | `GameCaseScene.tsx` | Scene, lights, camera and rotation |
 | `GameCase.tsx` | The case: plastic, paper and sleeve |
