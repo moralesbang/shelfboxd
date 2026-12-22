@@ -7,21 +7,30 @@ let folder: string
 
 beforeAll(async () => {
   folder = await mkdtemp(join(tmpdir(), 'shelfboxd-lint-'))
-  await Bun.write(
-    join(folder, '.oxlintrc.json'),
-    JSON.stringify({
-      jsPlugins: [join(import.meta.dir, 'shelfboxd.js')],
-      rules: { 'shelfboxd/no-lint-skips': 'error', 'no-debugger': 'error' },
-    }),
-  )
 })
 
 afterAll(() => rm(folder, { recursive: true }))
 
-async function lint(code: string) {
-  const path = join(folder, 'code.ts')
+const REJECT_SKIPS = {
+  'shelfboxd/no-lint-skips': 'error',
+  'no-debugger': 'error',
+}
+const REJECT_COMMENTS = { 'shelfboxd/no-comments': 'error' }
+const PENDING_CLEANUP = {
+  'shelfboxd/no-comments': ['error', { pendingCleanup: true }],
+}
+
+async function lint(code: string, rules: Record<string, unknown>) {
+  const path = join(folder, 'code.tsx')
   await Bun.write(path, code)
   const config = join(folder, '.oxlintrc.json')
+  await Bun.write(
+    config,
+    JSON.stringify({
+      jsPlugins: [join(import.meta.dir, 'shelfboxd.js')],
+      rules,
+    }),
+  )
   const run = await Bun.$`${process.execPath} lint -c ${config} ${path}`
     .nothrow()
     .quiet()
@@ -43,7 +52,7 @@ test.each([
     1,
   ],
 ])('rejects a comment that skips the rules on %s', async (_, code, line) => {
-  const { exitCode, output } = await lint(code)
+  const { exitCode, output } = await lint(code, REJECT_SKIPS)
   expect(output).toContain(`Line ${line} skips a lint rule`)
   expect(exitCode).toBe(1)
 })
@@ -51,6 +60,37 @@ test.each([
 test('accepts code that only mentions a skip', async () => {
   const { exitCode } = await lint(
     "export const text = '// oxlint-disable-next-line'\n",
+    REJECT_SKIPS,
   )
   expect(exitCode).toBe(0)
+})
+
+test.each([
+  ['a line', 'export const a = 1 // one\n'],
+  ['a block', '/* one */\nexport const a = 1\n'],
+  ['documentation', '/** One. */\nexport const a = 1\n'],
+  ['JSX', 'export const a = <p>{/* one */}</p>\n'],
+])('rejects a comment in %s', async (_, code) => {
+  const { exitCode, output } = await lint(code, REJECT_COMMENTS)
+  expect(output).toContain('a name, a type, a test or `docs/`')
+  expect(exitCode).toBe(1)
+})
+
+test('accepts code that only looks like a comment', async () => {
+  const { exitCode } = await lint(
+    "export const url = 'https://example.com/*'\n",
+    REJECT_COMMENTS,
+  )
+  expect(exitCode).toBe(0)
+})
+
+test('accepts the comments of a file with a pending cleanup', async () => {
+  const { exitCode } = await lint('// one\nexport {}\n', PENDING_CLEANUP)
+  expect(exitCode).toBe(0)
+})
+
+test('asks to take a clean file off the pending list', async () => {
+  const { exitCode, output } = await lint('export {}\n', PENDING_CLEANUP)
+  expect(output).toContain('Remove it from the `pendingCleanup` list')
+  expect(exitCode).toBe(1)
 })

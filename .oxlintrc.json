@@ -7,6 +7,7 @@
   "categories": { "correctness": "error", "suspicious": "error" },
   "rules": {
     "shelfboxd/no-lint-skips": "error",
+    "shelfboxd/no-comments": "error",
     "import/no-cycle": "error",
     "typescript/no-explicit-any": "error",
     // The compiler adds the JSX import on its own.
@@ -31,6 +32,40 @@
     ]
   },
   "overrides": [
+    // The files that still have comments. Only remove files from this list.
+    {
+      "files": [
+        "drizzle.config.ts",
+        "e2e/account.spec.ts",
+        "e2e/home.spec.ts",
+        "e2e/search.spec.ts",
+        "playwright.config.ts",
+        "src/auth/account.ts",
+        "src/auth/auth.functions.ts",
+        "src/auth/auth.schema.server.ts",
+        "src/auth/auth.server.ts",
+        "src/components/account/AccountControl.tsx",
+        "src/components/case/casePaper.ts",
+        "src/components/case/caseWrap.test.ts",
+        "src/database/database.server.ts",
+        "src/games/game.ts",
+        "src/games/games.functions.ts",
+        "src/games/games.schema.server.ts",
+        "src/games/games.server.ts",
+        "src/games/igdb.server.test.ts",
+        "src/games/igdb.server.ts",
+        "src/items/items.schema.server.ts",
+        "src/library/library.functions.ts",
+        "src/library/library.schema.server.ts",
+        "src/library/library.server.ts",
+        "src/routes/__root.tsx",
+        "src/routes/index.tsx",
+        "vite.config.ts"
+      ],
+      "rules": {
+        "shelfboxd/no-comments": ["error", { "pendingCleanup": true }]
+      }
+    },
     {
       "files": ["src/**"],
       "excludeFiles": ["src/**/*.server.ts"],
