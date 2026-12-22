@@ -80,12 +80,12 @@ Our own lint rules use the JavaScript plugins of Oxlint, which are in alpha, so 
 
 GitHub has no graphics card, so the processor draws the scene and slows the whole page. In 4 of the 15 runs checked on 2026-12-21, two of them on `main`, the test that searches for a game failed on its first try. In the fourth, on pull request 12, the retry failed too. The trace shows about 0.7 seconds per frame and two pauses of about 8 seconds. The game was already open when the 30 seconds of the test ran out.
 
-**First step:** each test has 90 seconds instead of 30, in `playwright.config.ts`. This gives the test time to finish, but it does not make the page faster. More 3D models can bring the problem back.
+**First step:** each test had 90 seconds instead of 30. It gave the tests time to finish, but the page was as slow as before.
 
-**Lasting solution:** test what a visitor can do apart from how the scene looks.
+**Solution:** test what a visitor can do apart from how the scene looks. [Architecture](../architecture.md#end-to-end-tests) describes the result.
 
-- [ ] Give the end-to-end tests a way to run without drawing the scene. Decide how to turn it on so that visitors never get it.
-- [ ] Make the scene say when it is ready, so that a test waits for that signal and not for the drawing.
-- [ ] Keep one small test that draws the real scene, to know that it still works.
-- [ ] Test the logic of the 3D models with unit tests, as `caseWrap.test.ts` does.
-- [ ] If the appearance needs automatic checks, compare images in a separate GitHub job, so that a slow drawing does not block the rest.
+- [x] Run the end-to-end tests without drawing the scene. The browser of the tests has no WebGL. This showed a bug: without WebGL, the whole page failed for visitors too. Now the app shows the flat cover, so the tests need no special mode.
+- [x] Make the scene say when it is ready. It takes the name of the game once its images load, which also helps screen readers.
+- [x] Keep one test that draws the real scene, with the sample case and the case of a game. Only this one keeps the 90 seconds.
+- [x] Test the logic of the 3D models with unit tests: `casePaper.test.ts` covers how the cover is cropped and how the text fits.
+- [x] Decide whether to compare images. Not now, because the current case is a prototype. The [plan of the app](../plan.md#the-case) keeps the idea.

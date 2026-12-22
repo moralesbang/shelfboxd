@@ -2,23 +2,14 @@ import { expect, test } from '@playwright/test'
 
 import { openHomeOnceReactRuns } from './home-page'
 
-test('shows the sample case in 3D', async ({ page }) => {
-  const errors: Array<string> = []
-  page.on('pageerror', (error) => errors.push(error.message))
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text())
-  })
-  const imagesLoadedOnceWebGLWorks = ['front', 'spine', 'back'].map((side) =>
-    page.waitForResponse((response) => response.url().endsWith(`/${side}.jpg`)),
+test('shows the flat cover when the browser has no WebGL', async ({ page }) => {
+  await openHomeOnceReactRuns(page)
+
+  await expect(page.getByRole('img', { name: 'Sample case' })).toHaveAttribute(
+    'src',
+    /front\.jpg$/,
   )
-
-  await page.goto('/')
-
-  for (const image of await Promise.all(imagesLoadedOnceWebGLWorks))
-    expect(image.ok()).toBe(true)
-  await expect(page.locator('canvas')).toBeVisible()
-  await expect(page.getByRole('searchbox')).toBeVisible()
-  expect(errors).toEqual([])
+  await expect(page.locator('canvas')).toHaveCount(0)
 })
 
 test('says so when the search fails', async ({ page }) => {
