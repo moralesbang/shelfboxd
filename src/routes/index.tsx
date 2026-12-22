@@ -6,8 +6,8 @@ import {
 } from '@tanstack/react-router'
 import { z } from 'zod'
 
+import { GameCaseScene } from '#/components/3d/case/GameCaseScene'
 import { AccountControl } from '#/components/account/AccountControl'
-import { GameCaseScene } from '#/components/case/GameCaseScene'
 import { GameSearch } from '#/components/search/GameSearch'
 import { gameSlugSchema, getGame } from '#/games/games.functions'
 

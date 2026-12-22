@@ -73,8 +73,8 @@ Our own lint rules use the JavaScript plugins of Oxlint, which are in alpha, so 
 
 ## For later
 
-- [ ] Consider a lint rule for the names of 3D components. `AGENTS.md` asks for `GameCase*.tsx`, because TanStack devtools breaks React Three Fiber in any other file, but nothing checks it.
-- [x] Turn on the `no-magic-numbers` rule of Oxlint, so that each number has a name. It leaves out `src/components/case`, where the numbers are positions, lights and sizes, and the tests, where the number is the expected value. It allows -1, 0 and 1, and also 60 and 1000, which convert units of time. With this scope it reported 8 numbers instead of 121, and all of them have a name now. In the 3D case, only the review asks for names.
+- [x] Check where the 3D code lives. The rule was a file name, `GameCase*.tsx`, which would not fit the next models, such as the shelf. Now it is a folder, `src/components/3d`, and the lint rule `no-3d-outside-its-folder` checks it. [Architecture](../architecture.md#the-3d-code) explains the reason and the known limit.
+- [x] Turn on the `no-magic-numbers` rule of Oxlint, so that each number has a name. It leaves out the 3D code, where the numbers are positions, lights and sizes, and the tests, where the number is the expected value. It allows -1, 0 and 1, and also 60 and 1000, which convert units of time. With this scope it reported 8 numbers instead of 121, and all of them have a name now. In the 3D case, only the review asks for names.
 
 ### End-to-end tests that do not depend on the 3D drawing
 

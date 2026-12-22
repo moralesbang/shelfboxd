@@ -16,6 +16,7 @@ const REJECT_SKIPS = {
   'no-debugger': 'error',
 }
 const REJECT_COMMENTS = { 'shelfboxd/no-comments': 'error' }
+const REJECT_3D = { 'shelfboxd/no-3d-outside-its-folder': 'error' }
 
 async function lint(code: string, rules: Record<string, unknown>) {
   const path = join(folder, 'code.tsx')
@@ -78,5 +79,26 @@ test('accepts code that only looks like a comment', async () => {
     "export const url = 'https://example.com/*'\n",
     REJECT_COMMENTS,
   )
+  expect(exitCode).toBe(0)
+})
+
+test.each([
+  ['Three.js', "export { Mesh } from 'three'\n"],
+  ['a part of Three.js', "import 'three/addons/loaders/GLTFLoader.js'\n"],
+  ['React Three Fiber', "import '@react-three/fiber'\n"],
+  [
+    'only the types',
+    "import type { Mesh } from 'three'\nexport type A = Mesh\n",
+  ],
+  ['all of Drei', "export * from '@react-three/drei'\n"],
+  ['Drei on demand', "export const drei = import('@react-three/drei')\n"],
+])('rejects a file outside the 3D folder that uses %s', async (_, code) => {
+  const { exitCode, output } = await lint(code, REJECT_3D)
+  expect(output).toContain('Move the 3D code to a folder there')
+  expect(exitCode).toBe(1)
+})
+
+test('accepts a package whose name only looks like Three.js', async () => {
+  const { exitCode } = await lint("import 'three-letter-words'\n", REJECT_3D)
   expect(exitCode).toBe(0)
 })
