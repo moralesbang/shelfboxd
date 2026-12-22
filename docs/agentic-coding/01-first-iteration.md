@@ -84,6 +84,7 @@ Decided on 2026-12-22. An agent should get the errors of a check while it can st
   - **0:** the check passed, or nothing changed. The agent finishes.
   - **2:** the check failed. The agent reads the errors and tries again. On the third failure in a row, the hook warns the owner and exits with 0, so that it does not loop.
   - **1:** the check could not run, for example because Bun is missing. The owner sees an error and the agent finishes.
+- [x] Make the `commit-msg` hook show the format, the types and an example. The Git hooks keep exit code 1, because `git commit` returns 1 for any failure of a hook.
 
 The hook does not see work that is already committed. The pre-commit hook and GitHub check that.
 
