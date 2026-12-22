@@ -2,15 +2,6 @@
   "npm.packageManager": "bun",
   "npm.scriptRunner": "bun",
   "bun.test.filePattern": "src/**/*.test.ts",
-  "biome.enabled": false,
-  "oxc.enable": false,
-  "editor.formatOnSave": false,
-  "editor.codeActionsOnSave": {
-    "source.fixAll": "never"
-  },
-  "[typescriptreact]": {
-    "editor.defaultFormatter": null
-  },
   "files.watcherExclude": {
     "**/routeTree.gen.ts": true
   },
