@@ -74,11 +74,14 @@ export type CasePaper =
 type GameCaseProps = {
   paper: CasePaper
   skipMotion: boolean
+  onLoad: () => void
 }
 
-export function GameCase({ paper, skipMotion }: GameCaseProps) {
+export function GameCase({ paper, skipMotion, onLoad }: GameCaseProps) {
   const root = useRef<Group>(null)
   const intro = useRef(skipMotion ? 1 : 0)
+
+  useEffect(onLoad, [onLoad])
 
   useFrame((_, delta) => {
     if (!root.current) return

@@ -35,10 +35,45 @@ const SLEEVE_STRIPS = [
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
+const BACKGROUND = 'h-full bg-radial from-slate-500 to-slate-900'
+
 export function GameCaseScene({ game }: { game?: Game }) {
+  const [canDrawIn3d] = useState(hasWebGL)
+  const label = game ? `${game.name} case` : 'Sample case'
+
+  return canDrawIn3d ? (
+    <Scene3d game={game} label={label} />
+  ) : (
+    <FlatCover
+      coverUrl={game?.coverUrl ?? `${COVER_DIR}/front.jpg`}
+      label={label}
+    />
+  )
+}
+
+function hasWebGL() {
+  const context = document.createElement('canvas').getContext('webgl2')
+  context?.getExtension('WEBGL_lose_context')?.loseContext()
+  return context !== null
+}
+
+function FlatCover({ coverUrl, label }: { coverUrl: string; label: string }) {
+  return (
+    <div className={`${BACKGROUND} flex items-center justify-center p-8`}>
+      <img
+        src={coverUrl}
+        alt={label}
+        className="max-h-3/5 max-w-full rounded shadow-2xl"
+      />
+    </div>
+  )
+}
+
+function Scene3d({ game, label }: { game?: Game; label: string }) {
   const paper: CasePaper = game
     ? { kind: 'drawn', game }
     : { kind: 'scanned', coverDir: COVER_DIR }
+  const [loadedLabel, setLoadedLabel] = useState<string>()
   const [skipMotion] = useState(prefersReducedMotion)
   const [isIdle, setIsIdle] = useState(true)
   const idleTimer = useRef<number>(undefined)
@@ -57,7 +92,10 @@ export function GameCaseScene({ game }: { game?: Game }) {
   }
 
   return (
-    <div className="h-full bg-radial from-slate-500 to-slate-900">
+    <div
+      className={BACKGROUND}
+      {...(loadedLabel === label && { role: 'img', 'aria-label': label })}
+    >
       <Canvas flat camera={{ position: [-1.5, 0.6, 3.7], fov: 40 }}>
         <ambientLight intensity={0.8} />
         <directionalLight position={[-2, 3, 5]} intensity={1.2} />
@@ -67,6 +105,7 @@ export function GameCaseScene({ game }: { game?: Game }) {
             key={game?.coverUrl}
             paper={paper}
             skipMotion={skipMotion}
+            onLoad={() => setLoadedLabel(label)}
           />
         </Suspense>
         <ContactShadows

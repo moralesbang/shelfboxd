@@ -32,7 +32,7 @@ Today the case, the search, the IGDB connection and the accounts work. The serve
 | 3D | Three.js, React Three Fiber and Drei |
 | Interface components | React Aria (`react-aria-components`), used by the account controls |
 | Data validation | Zod |
-| End-to-end tests | Playwright with Chromium |
+| End-to-end tests | Playwright with Chromium, [mostly without WebGL](#end-to-end-tests) |
 | Hosting | Railway ([ADR 03](adr/03-deploy-on-railway.md)) |
 | Game catalog | IGDB ([research](research.md#igdb)) |
 | Database | SQLite with Drizzle ORM ([ADR 05](adr/05-store-data-in-sqlite-with-drizzle.md)) |
@@ -164,6 +164,8 @@ One generic model serves every game: only the images on its faces change.
 - **The sleeve only draws reflections.** Its waves are a light effect, because with real relief the sleeve seemed to float. They disappear at the spine, where the film is tight. The brightness is limited so that it does not hide the cover: a high `ior` keeps the streaks of light on the front, and a low `specularIntensity` limits the glare from the side.
 - **The colors of the cover stay as they are.** The canvas is `flat`, which turns off the tone mapping of Three.js.
 - **A new game gets a new case**, through its `key`, so the entrance animation plays again.
+- **Without WebGL, the page shows the flat cover** and everything else works. `GameCaseScene` checks it once, before it draws. Some browsers, computers and privacy settings turn WebGL off.
+- **The case says when it is ready.** Once its images load, the scene becomes an image with the name of the game for screen readers, such as "Ember Hollow case". The flat cover has the same name, so the end-to-end tests wait for it in both.
 - **The scene runs only in the browser**, inside `ClientOnly`, so its code can use `window`.
 - **The case turns by itself slowly**, about 100 seconds per turn. It stops when someone moves it and continues 3 seconds later. It respects the reduced motion setting of the system.
 - **The front comes from IGDB.** Code draws the spine and the back on a 2D `<canvas>` that becomes a texture. The PS5 strip is also drawn, because IGDB covers have no platform logos.
@@ -188,3 +190,10 @@ GLB models will live in `public/models/`, and the page will load them from `/mod
 
 - **Railway Buckets.** [Storage costs $0.015 per GB each month, and data leaving the bucket is free](https://docs.railway.com/storage-buckets). Buckets are private, so the app would need signed URLs or would serve the files itself. Railway charges for data that leaves the app.
 - **Git LFS.** The files stay linked to the repository but are stored apart.
+
+## End-to-end tests
+
+GitHub has no graphics card, so the processor draws the scene there and slows the whole page. For that reason, `playwright.config.ts` has two projects:
+
+- **`without 3D`** turns WebGL off in the browser and tests what a visitor can do. The app shows the flat cover, as it does for any visitor without WebGL, so it needs no special mode for tests.
+- **`3D`** draws the real scene, only in `e2e/scene-3d.spec.ts`. It runs after the others, so that the drawing does not slow them, and it has more time.

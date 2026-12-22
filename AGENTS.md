@@ -52,7 +52,7 @@ Create a folder when its first file exists.
 - Give each number a name, such as `MAX_SEARCH_LENGTH`. The linter asks for it, except in `src/components/3d` and in the tests.
 - When a lint rule complains, change the code. The linter rejects every comment, also those that skip a rule, such as `oxlint-disable`. Our own rules are in `lint/shelfboxd.js`.
 - Use `bun:test` for unit tests. Keep them next to the code, as `*.test.ts`. Test what a caller can observe, and replace `fetch` so that they need no network or credentials.
-- Put end-to-end tests in `e2e/`, as `*.spec.ts`. Stop the requests to `/_serverFn/`, because GitHub has no credentials. The sign-in tests are the exception: they use `URL_WITH_ACCOUNTS`, a second server on port 3101 with made-up credentials.
+- Put end-to-end tests in `e2e/`, as `*.spec.ts`. They run without WebGL, so they see the flat cover. Only `e2e/scene-3d.spec.ts` draws the scene. Stop the requests to `/_serverFn/`, because GitHub has no credentials. The sign-in tests are the exception: they use `URL_WITH_ACCOUNTS`, a second server on port 3101 with made-up credentials.
 
 ## Public repository
 
