@@ -85,8 +85,9 @@ Decided on 2026-12-22. An agent should get the errors of a check while it can st
   - **2:** the check failed. The agent reads the errors and tries again. On the third failure in a row, the hook warns the owner and exits with 0, so that it does not loop.
   - **1:** the check could not run, for example because Bun is missing. The owner sees an error and the agent finishes.
 - [x] Make the `commit-msg` hook show the format, the types and an example. The Git hooks keep exit code 1, because `git commit` returns 1 for any failure of a hook.
+- [x] Add a `PreToolUse` hook, in `.claude/hooks/before-bash.sh`, that stops the end-to-end tests with exit code 2 and tells the agent to continue without them. When the owner asks for them, the agent adds `E2E_REQUESTED_BY_OWNER=1` to the command. The hook reads the text of the command, so it prevents a slow run by mistake, not one on purpose. The [testing review](../plan.md#testing-review) will decide when to run them.
 
-The hook does not see work that is already committed. The pre-commit hook and GitHub check that.
+The `Stop` hook does not see work that is already committed. The pre-commit hook and GitHub check that.
 
 ### End-to-end tests that do not depend on the 3D drawing
 

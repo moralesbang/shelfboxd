@@ -40,6 +40,17 @@ Later: books, with Open Library, and films, with TMDB.
 
 **Left out for now: opening the case to see the disc** (decided on 2026-12-18). It works technically, but no source has good discs for most games. The test is only on the owner's computer, in `docs/GameCase-opening.tsx.local`.
 
+## Testing review
+
+The goal is a fast workflow that runs the end-to-end tests only when they are really needed.
+
+**For now** (decided on 2026-12-22): `bun run check` runs each time the agent finishes with uncommitted changes. The end-to-end tests run on GitHub, on every pull request and every push to `main`. A hook stops the agent from running them locally unless the owner asks.
+
+- [ ] Decide when the end-to-end tests run in our workflow: which changes need them, and at which moment (while building, before the pull request, or only on GitHub).
+- [ ] Decide whether GitHub needs them on every pull request, or can skip them when a change cannot affect the app, such as one that only touches `docs/`. `main` requires the job to pass, so the skip must still report a result.
+- [ ] Review the known limit of the hook: the agent adds `E2E_REQUESTED_BY_OWNER=1` to the command when the owner asks for the tests, but nothing stops it from adding it without being asked. The hook prevents a slow run by mistake, not one on purpose. Decide whether that is enough.
+- [ ] Measure how long they take locally and on GitHub, and whether a small group of them is enough for most changes.
+
 ## Low priority
 
 - [ ] Check again the first solution for browsers without WebGL (added on 2026-12-22). Try it on a real device without WebGL, review the design of the flat cover, and decide what to show when WebGL fails after the page loads. Check too that one test in 3D is still enough.

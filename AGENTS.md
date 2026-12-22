@@ -27,7 +27,7 @@ Use Bun 1.5.0 as pinned in `package.json`. Check `bun --version` before installi
 
 A change is done when `bun run check` passes: lint, format, types and unit tests. `bun run fix` corrects the format and the simple lint errors. In Claude Code, `.claude/hooks/on-stop.sh` runs the check before you finish with uncommitted changes, and sends you back up to two times if it fails. The 3D scene has no visual tests, so also look at visual changes in a browser.
 
-When a change affects what a visitor can do, also run `bun run test:e2e`. It builds the app and tests it on port 3100, which is safe while port 3000 is running. GitHub runs both commands on every push to `main` and every pull request. `main` only accepts pull requests that pass them.
+Leave the end-to-end tests, `bun run test:e2e`, to GitHub, because they are slow. Run them only when the owner asks: a hook of Claude Code, `.claude/hooks/before-bash.sh`, stops them otherwise and says how to run them. When a change affects what a visitor can do, say in your answer that they did not run. They build the app and test it on port 3100, which is safe while port 3000 is running. GitHub runs both commands on every push to `main` and every pull request. `main` only accepts pull requests that pass them.
 
 The owner usually has the app running on port 3000. Use that server and leave it running. A second one would share `node_modules/.vite` and damage its cache.
 
