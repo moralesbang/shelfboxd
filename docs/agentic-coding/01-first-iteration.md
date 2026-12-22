@@ -57,7 +57,9 @@ On 2026-12-21 there were 151 comments in 40 TypeScript files, without counting t
   - [x] First batch of what can break. Nine comments already had a test that fails without the code they explained, so they were deleted. Six more got a test first: the characters of a slug, the search by slug and by alternative name (two comments), the games without a cover, the folder of the database, and the search answer that arrives late.
   - [x] Move three design decisions to `docs/architecture.md`: the foreign keys that are off during the migrations, the wait for another process, and the immediate transactions. The first one also has a test, because breaking it could delete the data of people.
   - [ ] Decide what protects two things that no test covers: the address that Google errors return to, and the even number of segments in the corners of the case.
-  - [ ] Choose the next batch from the 82 comments that remain.
+  - [x] Visual adjustments of `GameCase.tsx` and `GameCaseScene.tsx`: 19 comments became names, components or lines in the 3D section of `docs/architecture.md`. No value changed.
+  - [ ] Decide on the comments about geometry in `caseWrap.ts`, together with the corners.
+  - [ ] Choose the next batch from the 61 comments that remain.
 - [ ] Add the lint rule that the [enforcement](#enforcement) describes.
 
 Our own lint rules use the JavaScript plugins of Oxlint, which are in alpha, so an update can break them. The test shows it if that happens.
