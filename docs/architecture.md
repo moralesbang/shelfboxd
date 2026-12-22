@@ -61,7 +61,11 @@ Google → /api/auth/callback/google → auth.functions.ts → Better Auth
 ```
 
 - **Sign-in is optional for the server.** It needs the four variables of `.env.example`. If any is missing or not valid, the app works without accounts, hides the sign-in and does not open the database.
-- **The root loader reads the account once** and keeps it between pages. After a sign-out or a new username, `router.invalidate` reads it again.
+- **The root loader reads the account once** and keeps it between pages. After a sign-out or a new username, `router.invalidate` reads it again. Nothing else changes the account, so moving between pages does not ask for it.
+- **Every private server function starts with `requireSignedInUserId`**, which takes the person from the session and fails without one.
+- **Someone who comes back from Google without signing in returns to the home page.** Better Auth adds `error` to the address, and the page says that the sign-in failed.
+- **The `tanstackStartCookies` plugin goes last** in the Better Auth configuration. It sets the cookies of the calls that server functions make.
+- **`bunx auth generate` writes the tables of `auth.schema.server.ts`** from the Better Auth configuration. Only `username` is ours.
 - **The interface never receives the Google data.** `getAccount` returns only whether there is a session, and the username.
 - **Only `chooseUsername` writes the username.** It takes the person from the session. The unique index decides whether the name is free.
 - **The Google tokens are encrypted** in the database.
@@ -106,7 +110,7 @@ erDiagram
 
 `saveGame` in `src/games/games.server.ts` saves the copy of a game, or refreshes it, and returns the identifier of its item. `logGame` calls it when someone logs a game. Opening the page of a game saves nothing.
 
-`getDatabase` opens the file of the app on first use: `data/shelfboxd.db`, which Git ignores, or the path in `DATABASE_PATH`. The local file is permanent, so accounts and data stay between restarts. Production will have its own file, with the same schema and separate data. Automated tests never use the local file: unit tests open `:memory:`, and end-to-end tests run without accounts.
+`getDatabase` opens the file of the app on first use: `data/shelfboxd.db`, which Git ignores, or the path in `DATABASE_PATH`. The local file is permanent, so accounts and data stay between restarts. Production will have its own file, with the same schema and separate data. Automated tests never use the local file: unit tests open `:memory:`, and end-to-end tests run without accounts or, for the sign-in, with made-up credentials and `:memory:`.
 
 To look at the data, run `bun run db:studio` and open the address that it shows. Drizzle Studio can also edit and delete the rows of the file. It needs the `@libsql/client` driver, because Drizzle Kit cannot use `bun:sqlite`.
 

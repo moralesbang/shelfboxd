@@ -51,7 +51,7 @@ Create a folder when its first file exists.
 - Write code that explains itself, without comments. Put what a comment would say in a name, a type, a test or `docs/`. When you clean a file on the `pendingCleanup` list of `.oxlintrc.json`, take it off the list.
 - When a lint rule complains, change the code. The linter rejects every comment, also those that skip a rule, such as `oxlint-disable`. Our own rules are in `lint/shelfboxd.js`.
 - Use `bun:test` for unit tests. Keep them next to the code, as `*.test.ts`. Test what a caller can observe, and replace `fetch` so that they need no network or credentials.
-- Put end-to-end tests in `e2e/`, as `*.spec.ts`. Stop the requests to `/_serverFn/`, because GitHub has no credentials.
+- Put end-to-end tests in `e2e/`, as `*.spec.ts`. Stop the requests to `/_serverFn/`, because GitHub has no credentials. The sign-in tests are the exception: they use `URL_WITH_ACCOUNTS`, a second server on port 3101 with made-up credentials.
 
 ## Public repository
 

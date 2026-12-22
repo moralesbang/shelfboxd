@@ -67,6 +67,15 @@ test('someone who cancels at Google returns to the home page', async () => {
   expect(database.select().from(user).all()).toEqual([])
 })
 
+test('an answer from Google that matches no sign-in returns to the home page', async () => {
+  const end = await auth.handler(
+    new Request(`${APP_URL}/api/auth/callback/google?code=code&state=unknown`),
+  )
+
+  expect(end.headers.get('location')).toStartWith('/?error=')
+  expect(database.select().from(user).all()).toEqual([])
+})
+
 test('signing out ends the session', async () => {
   const headers = await signIn('ana')
 

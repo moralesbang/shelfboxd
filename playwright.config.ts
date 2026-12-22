@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const PORT = 3100
+const PORT_WITH_ACCOUNTS = 3101
+export const URL_WITH_ACCOUNTS = `http://localhost:${PORT_WITH_ACCOUNTS}`
 
 // Tests the production build, so it can run next to the app on port 3000.
 export default defineConfig({
@@ -25,12 +27,26 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    command: 'bun run build && bun run start',
-    // Bun reads `.env.local`, but GitHub has no credentials. Without this, the
-    // tests would run with accounts here and without them there.
-    env: { PORT: String(PORT), BETTER_AUTH_SECRET: '' },
-    url: `http://localhost:${PORT}`,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: 'bun run build && bun run start',
+      // Bun reads `.env.local`, but GitHub has no credentials. Without this, the
+      // tests would run with accounts here and without them there.
+      env: { PORT: String(PORT), BETTER_AUTH_SECRET: '' },
+      url: `http://localhost:${PORT}`,
+      timeout: 120_000,
+    },
+    {
+      command: 'bun run start',
+      env: {
+        PORT: String(PORT_WITH_ACCOUNTS),
+        DATABASE_PATH: ':memory:',
+        GOOGLE_CLIENT_ID: 'made-up-client-id',
+        GOOGLE_CLIENT_SECRET: 'made-up-client-secret',
+        BETTER_AUTH_SECRET: 'made-up-secret-only-for-the-tests-1234',
+        BETTER_AUTH_URL: URL_WITH_ACCOUNTS,
+      },
+      url: URL_WITH_ACCOUNTS,
+    },
+  ],
 })

@@ -27,8 +27,6 @@ export const Route = createRootRoute({
       },
     ],
   }),
-  // The account only changes when the person signs in or out or changes the
-  // username, so moving between pages does not ask for it again.
   loader: () => getAccount(),
   staleTime: Infinity,
   preloadStaleTime: Infinity,
