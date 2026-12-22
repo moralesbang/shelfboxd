@@ -40,6 +40,20 @@ Later: books, with Open Library, and films, with TMDB.
 
 **Left out for now: opening the case to see the disc** (decided on 2026-12-18). It works technically, but no source has good discs for most games. The test is only on the owner's computer, in `docs/GameCase-opening.tsx.local`.
 
+## Testing review
+
+The goal is a fast workflow that runs the end-to-end tests only when they are really needed. It is for later (decided on 2026-12-22).
+
+**Today:** in Claude Code, `bun run check` runs each time the agent finishes with uncommitted changes. GitHub runs the end-to-end tests on every pull request and every push to `main`. `AGENTS.md` asks the agent to run them locally only when the owner asks, so that a short task does not take much longer. Nothing enforces it.
+
+- [ ] Decide when the end-to-end tests run in our workflow: which changes need them, and at which moment (while building, before the pull request, or only on GitHub). Then update `AGENTS.md`.
+- [ ] Decide whether something must stop the agent from running them on its own. Options:
+  - Only the instruction in `AGENTS.md`, as today. The agent can miss it.
+  - A deny rule in `.claude/settings.json`. It always blocks, but does not say what to do instead.
+  - A `PreToolUse` hook that exits with 2 and explains what to do. [Pull request 28](https://github.com/moralesbang/shelfboxd/pull/28) has a version that works, closed without merging. Its limit: the agent adds `E2E_REQUESTED_BY_OWNER=1` to the command when the owner asks for the tests, but nothing stops it from adding it without being asked. It prevents a slow run by mistake, not one on purpose.
+- [ ] Decide whether GitHub needs them on every pull request, or can skip them when a change cannot affect the app, such as one that only touches `docs/`. `main` requires the job to pass, so the skip must still report a result.
+- [ ] Measure how long they take locally and on GitHub, and whether a small group of them is enough for most changes.
+
 ## Low priority
 
 - [ ] Check again the first solution for browsers without WebGL (added on 2026-12-22). Try it on a real device without WebGL, review the design of the flat cover, and decide what to show when WebGL fails after the page loads. Check too that one test in 3D is still enough.
