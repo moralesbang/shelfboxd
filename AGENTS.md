@@ -48,7 +48,8 @@ Create a folder when its first file exists.
 - The interface gets data through the server functions of a `*.functions.ts` file, the only place that imports an adapter.
 - Name 3D components `GameCase*.tsx`. TanStack devtools breaks React Three Fiber, and `vite.config.ts` excludes them by that name.
 - Build interface controls on `react-aria-components`.
-- When a lint rule complains, change the code. The linter rejects comments that skip a rule, such as `oxlint-disable`. Our own rules are in `lint/shelfboxd.js`.
+- Write code that explains itself, without comments. Put what a comment would say in a name, a type, a test or `docs/`. When you clean a file on the `pendingCleanup` list of `.oxlintrc.json`, take it off the list.
+- When a lint rule complains, change the code. The linter rejects every comment, also those that skip a rule, such as `oxlint-disable`. Our own rules are in `lint/shelfboxd.js`.
 - Use `bun:test` for unit tests. Keep them next to the code, as `*.test.ts`. Test what a caller can observe, and replace `fetch` so that they need no network or credentials.
 - Put end-to-end tests in `e2e/`, as `*.spec.ts`. Stop the requests to `/_serverFn/`, because GitHub has no credentials.
 
@@ -56,7 +57,7 @@ Create a folder when its first file exists.
 
 - Keep secrets in `.env.local`, out of any output, and read them from `process.env` in a `*.server.ts` file. A name that starts with `VITE_` ends up in the browser.
 - Put covers of real games in `public/covers/local/`, which Git ignores: they belong to their publishers.
-- Write everything in the repository in English: code, comments, commits, pull requests, docs and file names. Talk with the owner in Spanish.
+- Write everything in the repository in English: code, commits, pull requests, docs and file names. Talk with the owner in Spanish.
 - Record each architecture decision in `docs/adr/`, as `NN-short-title.md` with a two-digit number. Give it a date and no status. Product rules go in `docs/product.md`.
 - Use Conventional Commits, also in the title of a pull request, which becomes the commit on `main`. A Git hook and GitHub check them. The owner is the only author: no co-authors or tool credits. Commit or push only when the owner asks.
 - Merge pull requests only with "Squash and merge", so that each one is a single commit on `main`. The repository settings on GitHub allow no other method.
