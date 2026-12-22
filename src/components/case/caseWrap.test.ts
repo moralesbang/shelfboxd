@@ -5,8 +5,7 @@ import type { WrapSection } from './caseWrap'
 
 const CASE = { width: 1.35, depth: 0.14, spineCornerRadius: 0.02 }
 
-/** Where a section starts and ends, seen from above, and its image there. */
-function endsOf(section: WrapSection) {
+function endsSeenFromAbove(section: WrapSection) {
   const geometry = createWrapGeometry(CASE, {
     height: 1.62,
     distanceFromCase: 0.001,
@@ -18,8 +17,8 @@ function endsOf(section: WrapSection) {
 
   const points = Array.from({ length: position.count }, (_, index) => ({
     place: [position.getX(index), position.getZ(index)],
-    u: uv.getX(index),
-  })).sort((a, b) => a.u - b.u)
+    shareOfImage: uv.getX(index),
+  })).sort((a, b) => a.shareOfImage - b.shareOfImage)
 
   const start = points.at(0)
   const end = points.at(-1)
@@ -28,17 +27,17 @@ function endsOf(section: WrapSection) {
 }
 
 test('the back, the spine and the front join without a gap', () => {
-  const spine = endsOf('spine')
+  const spine = endsSeenFromAbove('spine')
 
-  expect(endsOf('back').end.place).toEqual(spine.start.place)
-  expect(endsOf('front').start.place).toEqual(spine.end.place)
+  expect(endsSeenFromAbove('back').end.place).toEqual(spine.start.place)
+  expect(endsSeenFromAbove('front').start.place).toEqual(spine.end.place)
 })
 
 test.each(['back', 'spine', 'front'] as const)(
   'the %s shows its whole image, from one side to the other',
   (section) => {
-    const { start, end } = endsOf(section)
+    const { start, end } = endsSeenFromAbove(section)
 
-    expect([start.u, end.u]).toEqual([0, 1])
+    expect([start.shareOfImage, end.shareOfImage]).toEqual([0, 1])
   },
 )

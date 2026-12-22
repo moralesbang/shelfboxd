@@ -110,7 +110,7 @@ erDiagram
 
 `saveGame` in `src/games/games.server.ts` saves the copy of a game, or refreshes it, and returns the identifier of its item. `logGame` calls it when someone logs a game. Opening the page of a game saves nothing.
 
-`getDatabase` opens the file of the app on first use: `data/shelfboxd.db`, which Git ignores, or the path in `DATABASE_PATH`. The local file is permanent, so accounts and data stay between restarts. Production will have its own file, with the same schema and separate data. Automated tests never use the local file: unit tests open `:memory:`, and end-to-end tests run without accounts or, for the sign-in, with made-up credentials and `:memory:`.
+`getDatabase` opens the file of the app on first use: `data/shelfboxd.db`, which Git ignores, or the path in `DATABASE_PATH`. The local file is permanent, so accounts and data stay between restarts. Production will have its own file, with the same schema and separate data. Automated tests never use the local file: unit tests open `:memory:`, and end-to-end tests run without accounts, even when `.env.local` has the credentials, so that they behave as on GitHub, or, for the sign-in, with made-up credentials and `:memory:`.
 
 To look at the data, run `bun run db:studio` and open the address that it shows. Drizzle Studio can also edit and delete the rows of the file. It needs the `@libsql/client` driver, because Drizzle Kit cannot use `bun:sqlite`.
 

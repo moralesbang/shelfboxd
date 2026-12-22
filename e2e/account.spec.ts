@@ -1,7 +1,5 @@
 import { expect, test } from '@playwright/test'
 
-// The tests run without credentials, so the app has no accounts.
-
 test('hides the sign-in without credentials', async ({ page, request }) => {
   await page.goto('/')
 

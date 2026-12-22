@@ -45,11 +45,10 @@ The code written by hand had one such comment, in `src/components/case/GameCaseS
 On 2026-12-21 there were 151 comments in 40 TypeScript files, without counting the generated `src/routeTree.gen.ts`. Each category needs its own decision:
 
 - [x] **Comments that repeat the code.** Deleted, because no information was lost. There were 21, and 128 comments remain.
-- [ ] **Comments that make up for a name or a type.** When a name needs a comment, change the name. When the comment explains how the data works, change the type.
+- [x] **Comments that make up for a name or a type.** When a name needs a comment, change the name. When the comment explains how the data works, change the type.
   - [x] First batch of 12. Eleven names now say what the comment said, such as `ratingInHalfStars`. The database columns keep their names. The main console is now apart from the others, in `mainConsole` and `otherConsoles`, instead of being the first one of a list.
   - [x] Second batch of 12. Nine became clearer names or structures, such as the table that names each game type of IGDB. The other three repeated `docs/product.md` or `docs/architecture.md`, so they were deleted.
-  - [ ] Choose the next batch from the 103 comments that remain.
-- [ ] **Comments that explain a hidden reason.** The kind of reason decides where it goes. Start with what can break, because a test protects more than a comment. If a comment fits none of these, decide it together.
+- [x] **Comments that explain a hidden reason.** The kind of reason decides where it goes. Start with what can break, because a test protects more than a comment. If a comment fits none of these, decide it together.
   - **Something that can break** goes to a test that fails when someone breaks it. Example: a search answer that arrives late must not be shown.
   - **A design decision** goes to `docs/architecture.md` or an ADR. Example: the migrations run with the foreign keys off.
   - **An oddity of a tool** goes to a function whose name says it, with a test if possible. Example: Drizzle skips undefined values.
@@ -61,9 +60,9 @@ On 2026-12-21 there were 151 comments in 40 TypeScript files, without counting t
   - [x] Geometry of `caseWrap.ts`: nine comments became names, small functions or lines in the 3D section of `docs/architecture.md`. The corners always have an even number of segments, because the code doubles `HALF_CORNER_SEGMENTS`. The shape did not change.
   - [x] Accounts: 17 comments in 7 files. A new end-to-end test, with made-up credentials, checks that someone who goes back from Google can sign in again. The rest became names or lines in `docs/architecture.md`, or were already in `docs/`.
   - [x] Data: 15 comments in 10 files of the games, the library and the database. The docs or the tests already said most of them. One became the name `toIgdbSlug`, and one a line in `docs/architecture.md`.
-  - [ ] Choose the next batch from the 20 comments that remain.
-- [x] Add the lint rule that the [enforcement](#enforcement) describes: `no-comments`, in `lint/shelfboxd.js`. The `pendingCleanup` list in `.oxlintrc.json` started with 26 files. The rule also fails when a file on the list has no comments left, so a clean file has to leave the list. Tests in `lint/shelfboxd.test.ts` prove both.
-- [ ] Empty the `pendingCleanup` list. Then delete it, together with its option in the rule.
+  - [x] Last batch: 20 comments in 9 files of the tests, the configuration and `casePaper.ts`. Sixteen became names or small functions, and four were already in `AGENTS.md` or `docs/`. The paper of the case is drawn exactly as before. No comments remain.
+- [x] Add the lint rule that the [enforcement](#enforcement) describes: `no-comments`, in `lint/shelfboxd.js`. The `pendingCleanup` list in `.oxlintrc.json` started with 26 files. While the list existed, the rule also failed when a clean file stayed on it. A test in `lint/shelfboxd.test.ts` proves that the rule fails when someone adds a comment.
+- [x] Empty the `pendingCleanup` list. Then delete it, together with its option in the rule.
 
 Our own lint rules use the JavaScript plugins of Oxlint, which are in alpha, so an update can break them. The test shows it if that happens.
 

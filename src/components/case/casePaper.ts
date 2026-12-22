@@ -1,10 +1,9 @@
 import type { Game } from '#/games/game'
 
-// Printed size of each section, where 1 unit = 100 mm, like the case.
-const PIXELS_PER_UNIT = 1500
-const HEIGHT = 1.62 * PIXELS_PER_UNIT
-const FLAT_WIDTH = 1.329 * PIXELS_PER_UNIT
-const SPINE_WIDTH = 0.137 * PIXELS_PER_UNIT
+const PIXELS_PER_MM = 15
+const HEIGHT = 162 * PIXELS_PER_MM
+const FLAT_WIDTH = 132.9 * PIXELS_PER_MM
+const SPINE_WIDTH = 13.7 * PIXELS_PER_MM
 
 const BAND_HEIGHT = HEIGHT * 0.095
 const BAND_LINE = HEIGHT * 0.005
@@ -50,15 +49,21 @@ function paintSpine(game: Game, cover: HTMLImageElement) {
   context.font = `700 ${SPINE_WIDTH * 0.38}px ${FONT}`
   context.fillText('PS5', SPINE_WIDTH / 2, BAND_HEIGHT / 2)
 
-  // The title reads from top to bottom.
+  paintTitleFromTopToBottom(context, game.name)
+  return context.canvas
+}
+
+function paintTitleFromTopToBottom(
+  context: CanvasRenderingContext2D,
+  title: string,
+) {
   context.translate(SPINE_WIDTH / 2, ART_TOP + MARGIN / 2)
   context.rotate(Math.PI / 2)
   context.textAlign = 'left'
   context.fillStyle = 'white'
   context.font = `700 ${SPINE_WIDTH * 0.5}px ${FONT}`
-  // `maxWidth` squeezes long titles instead of cutting them.
-  context.fillText(game.name, 0, 0, HEIGHT - ART_TOP - MARGIN)
-  return context.canvas
+  const squeezeToWidth = HEIGHT - ART_TOP - MARGIN
+  context.fillText(title, 0, 0, squeezeToWidth)
 }
 
 function paintBack(game: Game, cover: HTMLImageElement) {

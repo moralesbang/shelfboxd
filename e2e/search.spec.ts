@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 import type { Game, GameMatch } from '../src/games/game'
+import { openHomeOnceReactRuns } from './home-page'
 
 const COVER_URL = 'https://images.igdb.com/igdb/image/upload/cover.jpg'
 
@@ -21,12 +22,9 @@ const game: Game = {
 }
 
 test('finds a game and opens it in the case', async ({ page }) => {
-  // The search sends a text and the game page sends a slug.
   await page.route('**/_serverFn/**', (route) => {
-    const isSearch = decodeURIComponent(route.request().url()).includes(
-      '"text"',
-    )
-    return route.fulfill({ json: { result: isSearch ? [match] : game } })
+    const result = isSearch(route.request().url()) ? [match] : game
+    return route.fulfill({ json: { result } })
   })
   await page.route('https://images.igdb.com/**', (route) =>
     route.fulfill({
@@ -34,9 +32,7 @@ test('finds a game and opens it in the case', async ({ page }) => {
       headers: { 'access-control-allow-origin': '*' },
     }),
   )
-  await page.goto('/')
-  // The box ignores what is typed before React takes over the page.
-  await expect(page.locator('canvas')).toBeVisible()
+  await openHomeOnceReactRuns(page)
 
   await page.getByRole('searchbox').fill('ember')
   const cover = page.waitForResponse(COVER_URL)
@@ -59,8 +55,7 @@ test('an answer that arrives late does not replace the current one', async ({
     if (isLate) await lateAnswer.promise
     await route.fulfill({ json: { result: isLate ? [] : [match] } })
   })
-  await page.goto('/')
-  await expect(page.locator('canvas')).toBeVisible()
+  await openHomeOnceReactRuns(page)
 
   const firstRequest = page.waitForRequest((request) =>
     isFirstSearch(request.url()),
@@ -80,6 +75,10 @@ test('an answer that arrives late does not replace the current one', async ({
 
   await expect(result).toBeVisible()
 })
+
+function isSearch(url: string) {
+  return decodeURIComponent(url).includes('"text"')
+}
 
 function isFirstSearch(url: string) {
   return decodeURIComponent(url).includes('"first"')

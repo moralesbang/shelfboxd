@@ -11,7 +11,6 @@ const config = defineConfig({
     devtools({
       injectSource: {
         enabled: true,
-        // React Three Fiber throws on the injected `data-tsd-source` attribute.
         ignore: { files: ['**/GameCase*.tsx'] },
       },
     }),
