@@ -76,6 +76,18 @@ Our own lint rules use the JavaScript plugins of Oxlint, which are in alpha, so 
 - [x] Check where the 3D code lives. The rule was a file name, `GameCase*.tsx`, which would not fit the next models, such as the shelf. Now it is a folder, `src/components/3d`, and the lint rule `no-3d-outside-its-folder` checks it. [Architecture](../architecture.md#the-3d-code) explains the reason and the known limit.
 - [x] Turn on the `no-magic-numbers` rule of Oxlint, so that each number has a name. It leaves out the 3D code, where the numbers are positions, lights and sizes, and the tests, where the number is the expected value. It allows -1, 0 and 1, and also 60 and 1000, which convert units of time. With this scope it reported 8 numbers instead of 121, and all of them have a name now. In the 3D case, only the review asks for names.
 
+### Hooks that send the agent back
+
+Decided on 2026-12-22. An agent should get the errors of a check while it can still fix them.
+
+- [x] Add a `Stop` hook for Claude Code, in `.claude/hooks/on-stop.sh`. It runs `bun run check` when there are uncommitted changes. Its exit code decides what happens:
+  - **0:** the check passed, or nothing changed. The agent finishes.
+  - **2:** the check failed. The agent reads the errors and tries again. On the third failure in a row, the hook warns the owner and exits with 0, so that it does not loop.
+  - **1:** the check could not run, for example because Bun is missing. The owner sees an error and the agent finishes.
+- [x] Make the `commit-msg` hook show the format, the types and an example. The Git hooks keep exit code 1, because `git commit` returns 1 for any failure of a hook.
+
+The hook does not see work that is already committed. The pre-commit hook and GitHub check that.
+
 ### End-to-end tests that do not depend on the 3D drawing
 
 GitHub has no graphics card, so the processor draws the scene and slows the whole page. In 4 of the 15 runs checked on 2026-12-21, two of them on `main`, the test that searches for a game failed on its first try. In the fourth, on pull request 12, the retry failed too. The trace shows about 0.7 seconds per frame and two pauses of about 8 seconds. The game was already open when the 30 seconds of the test ran out.

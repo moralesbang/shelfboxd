@@ -1,3 +1,11 @@
 #!/bin/sh
 # Conventional Commits, with the rules in the "commitlint" field of package.json.
-bunx --no-install commitlint --edit "$1"
+bunx --no-install commitlint --edit "$1" || {
+  cat >&2 <<'EOF'
+Commit stopped. Fix the problems above in the message and commit again.
+Format:  <type>(<optional scope>): <subject in lower case, no final period>
+Types:   build, chore, ci, docs, feat, fix, perf, refactor, revert, style, test
+Example: fix(search): keep the results when the query is empty
+EOF
+  exit 1
+}
