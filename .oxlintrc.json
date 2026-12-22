@@ -9,6 +9,15 @@
     "shelfboxd/no-lint-skips": "error",
     "shelfboxd/no-comments": "error",
     "import/no-cycle": "error",
+    // 60 and 1000 convert units of time.
+    "no-magic-numbers": [
+      "error",
+      {
+        "ignore": [-1, 0, 1, 60, 1000],
+        "ignoreArrayIndexes": true,
+        "ignoreDefaultValues": true
+      }
+    ],
     "typescript/no-explicit-any": "error",
     // The compiler adds the JSX import on its own.
     "react/react-in-jsx-scope": "off",
@@ -32,6 +41,11 @@
     ]
   },
   "overrides": [
+    // Their numbers are positions, lights and sizes, or the values of a test.
+    {
+      "files": ["src/components/case/**", "**/*.test.ts", "e2e/**"],
+      "rules": { "no-magic-numbers": "off" }
+    },
     {
       "files": ["src/**"],
       "excludeFiles": ["src/**/*.server.ts"],

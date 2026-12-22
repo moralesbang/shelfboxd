@@ -9,10 +9,12 @@ import type { AppDatabase } from '../database/database.server'
 import type { Account } from './account'
 import { account, session, user, verification } from './auth.schema.server'
 
+const MIN_SECRET_LENGTH = 32
+
 const settingsSchema = z.object({
   GOOGLE_CLIENT_ID: z.string().min(1),
   GOOGLE_CLIENT_SECRET: z.string().min(1),
-  BETTER_AUTH_SECRET: z.string().min(32),
+  BETTER_AUTH_SECRET: z.string().min(MIN_SECRET_LENGTH),
   BETTER_AUTH_URL: z.url(),
 })
 

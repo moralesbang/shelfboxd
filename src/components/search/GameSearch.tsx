@@ -1,11 +1,11 @@
 import { Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 
+import { MAX_SEARCH_LENGTH, MIN_SEARCH_LENGTH } from '#/games/game'
 import type { GameMatch } from '#/games/game'
 import { searchGames } from '#/games/games.functions'
 
 const TYPING_PAUSE_MS = 300
-const MIN_LENGTH = 2
 
 type SearchResult =
   | { kind: 'failed' }
@@ -24,7 +24,7 @@ export function GameSearch() {
         aria-label="Search PlayStation games"
         placeholder="Search PlayStation games"
         autoComplete="off"
-        maxLength={100}
+        maxLength={MAX_SEARCH_LENGTH}
         value={text}
         onChange={(event) => setText(event.target.value)}
         className="w-full rounded-lg bg-neutral-900/80 px-4 py-2 text-white placeholder:text-neutral-400"
@@ -77,7 +77,7 @@ function useGameSearch(text: string): SearchState {
   const [answer, setAnswer] = useState<{ text: string; result: SearchResult }>()
 
   useEffect(() => {
-    if (text.length < MIN_LENGTH) return undefined
+    if (text.length < MIN_SEARCH_LENGTH) return undefined
 
     let isCurrent = true
     const answerWith = (result: SearchResult) => {
@@ -98,6 +98,6 @@ function useGameSearch(text: string): SearchState {
     }
   }, [text])
 
-  if (text.length < MIN_LENGTH) return { kind: 'idle' }
+  if (text.length < MIN_SEARCH_LENGTH) return { kind: 'idle' }
   return answer?.text === text ? answer.result : { kind: 'loading' }
 }

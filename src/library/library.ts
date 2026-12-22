@@ -8,8 +8,10 @@ export type GameStatus = (typeof GAME_STATUSES)[number]
 
 export const FIRST_YEAR_PLAYED = 1994
 
+const MONTHS_PER_YEAR = 12
 const HOUR_MS = 60 * 60 * 1000
-const FURTHEST_TIME_ZONE_MS = 14 * HOUR_MS
+const FURTHEST_TIME_ZONE_HOURS = 14
+const FURTHEST_TIME_ZONE_MS = FURTHEST_TIME_ZONE_HOURS * HOUR_MS
 
 const chosenConsolesSchema = z.object({
   mainConsole: z.enum(GAME_CONSOLES),
@@ -19,7 +21,7 @@ const chosenConsolesSchema = z.object({
 export const gameLogSchema = z.object({
   status: z.enum(GAME_STATUSES),
   year: z.int(),
-  month: z.int().min(1).max(12).optional(),
+  month: z.int().min(1).max(MONTHS_PER_YEAR).optional(),
   consoles: chosenConsolesSchema.optional(),
 })
 export type GameLogRequest = z.infer<typeof gameLogSchema>

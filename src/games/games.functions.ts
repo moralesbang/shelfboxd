@@ -2,6 +2,7 @@ import { notFound } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 
+import { MAX_SEARCH_LENGTH } from './game'
 import { findGameBySlug, searchGamesByName } from './igdb.server'
 
 export const gameSlugSchema = z.string().regex(/^[a-z0-9-]+$/)
@@ -15,5 +16,5 @@ export const getGame = createServerFn({ method: 'GET' })
   })
 
 export const searchGames = createServerFn({ method: 'GET' })
-  .validator(z.object({ text: z.string().max(100) }))
+  .validator(z.object({ text: z.string().max(MAX_SEARCH_LENGTH) }))
   .handler(({ data }) => searchGamesByName(data.text))
