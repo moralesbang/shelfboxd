@@ -10,9 +10,7 @@ beforeEach(async () => {
   vi.stubEnv('IGDB_CLIENT_ID', 'test-id')
   vi.stubEnv('IGDB_CLIENT_SECRET', 'test-secret')
   vi.stubGlobal('fetch', fetchMock.mockReset())
-  // The module remembers its token, so each test starts with a fresh copy.
-  vi.resetModules()
-  igdb = await import('./igdb.server')
+  igdb = await importWithoutCachedToken()
 })
 
 afterEach(() => {
@@ -20,8 +18,12 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
-/** Twitch always gives a token; IGDB gives these answers, one per query. */
-function igdbAnswers(...answers: Array<Response>) {
+function importWithoutCachedToken() {
+  vi.resetModules()
+  return import('./igdb.server')
+}
+
+function igdbAnswersOncePerQuery(...answers: Array<Response>) {
   fetchMock.mockImplementation(async (url) => {
     if (isTokenRequest(url)) {
       return Response.json({ access_token: 'token', expires_in: 5_000_000 })
@@ -43,6 +45,8 @@ function sentQuery() {
   return body
 }
 
+const WINDOWS = 6
+
 const BLOODBORNE = {
   id: 7334,
   slug: 'bloodborne',
@@ -55,7 +59,7 @@ const BLOODBORNE = {
 }
 
 test('a game has all the data that the app shows and saves', async () => {
-  igdbAnswers(Response.json([BLOODBORNE]))
+  igdbAnswersOncePerQuery(Response.json([BLOODBORNE]))
 
   expect(await igdb.findGameBySlug('bloodborne')).toEqual({
     externalId: '7334',
@@ -71,15 +75,14 @@ test('a game has all the data that the app shows and saves', async () => {
 })
 
 test.each([
-  // 6 is Windows, which the app does not support.
-  { platforms: [167, 6, 48], supportedConsoles: ['ps4', 'ps5'] },
+  { platforms: [167, WINDOWS, 48], supportedConsoles: ['ps4', 'ps5'] },
   { platforms: [9, 8, 7], supportedConsoles: ['ps1', 'ps2', 'ps3'] },
-  { platforms: [6], supportedConsoles: [] },
+  { platforms: [WINDOWS], supportedConsoles: [] },
   { platforms: undefined, supportedConsoles: [] },
 ])(
   'platforms $platforms are $supportedConsoles',
   async ({ platforms, supportedConsoles }) => {
-    igdbAnswers(Response.json([{ ...BLOODBORNE, platforms }]))
+    igdbAnswersOncePerQuery(Response.json([{ ...BLOODBORNE, platforms }]))
 
     expect(await igdb.findGameBySlug('bloodborne')).toMatchObject({
       supportedConsoles,
@@ -88,13 +91,13 @@ test.each([
 )
 
 test('a game that IGDB does not know is undefined', async () => {
-  igdbAnswers(Response.json([]))
+  igdbAnswersOncePerQuery(Response.json([]))
 
   expect(await igdb.findGameBySlug('unknown')).toBeUndefined()
 })
 
 test('a search gives the year of each game, if it has one', async () => {
-  igdbAnswers(
+  igdbAnswersOncePerQuery(
     Response.json([
       {
         slug: 'bloodborne',
@@ -131,18 +134,17 @@ test.each(['', ' ', 'a', '*', '"'])(
 )
 
 test('the searched text cannot add its own query to the request', async () => {
-  igdbAnswers(Response.json([]))
+  igdbAnswersOncePerQuery(Response.json([]))
 
   await igdb.searchGamesByName('halo"; fields *; \\"')
 
-  // Outside the quoted values, only the fields that the app asks for.
-  const outsideQuotes = sentQuery().replace(/"[^"]*"/g, '')
-  expect(outsideQuotes.match(/fields/g)).toHaveLength(1)
+  const queryOutsideQuotes = sentQuery().replace(/"[^"]*"/g, '')
+  expect(queryOutsideQuotes.match(/fields/g)).toHaveLength(1)
   expect(sentQuery()).not.toContain('\\')
 })
 
 test('a search also looks in the slugs, which have no accents, and in the alternative names', async () => {
-  igdbAnswers(Response.json([]))
+  igdbAnswersOncePerQuery(Response.json([]))
 
   await igdb.searchGamesByName('Ragnarök')
 
@@ -151,7 +153,7 @@ test('a search also looks in the slugs, which have no accents, and in the altern
 })
 
 test('games without a cover are left out', async () => {
-  igdbAnswers(Response.json([]), Response.json([]))
+  igdbAnswersOncePerQuery(Response.json([]), Response.json([]))
 
   await igdb.findGameBySlug('bloodborne')
   expect(sentQuery()).toContain('cover != null')
@@ -161,7 +163,7 @@ test('games without a cover are left out', async () => {
 })
 
 test('simultaneous requests share one token', async () => {
-  igdbAnswers(Response.json([]), Response.json([]))
+  igdbAnswersOncePerQuery(Response.json([]), Response.json([]))
 
   await Promise.all([igdb.findGameBySlug('one'), igdb.findGameBySlug('two')])
 
@@ -169,7 +171,10 @@ test('simultaneous requests share one token', async () => {
 })
 
 test('after IGDB rejects a token, the next request gets a new one', async () => {
-  igdbAnswers(new Response(null, { status: 401 }), Response.json([]))
+  igdbAnswersOncePerQuery(
+    new Response(null, { status: 401 }),
+    Response.json([]),
+  )
 
   await expect(igdb.findGameBySlug('one')).rejects.toThrow('401')
   await igdb.findGameBySlug('one')

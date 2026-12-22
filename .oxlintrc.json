@@ -32,23 +32,6 @@
     ]
   },
   "overrides": [
-    // The files that still have comments. Only remove files from this list.
-    {
-      "files": [
-        "drizzle.config.ts",
-        "e2e/account.spec.ts",
-        "e2e/home.spec.ts",
-        "e2e/search.spec.ts",
-        "playwright.config.ts",
-        "src/components/case/casePaper.ts",
-        "src/components/case/caseWrap.test.ts",
-        "src/games/igdb.server.test.ts",
-        "vite.config.ts"
-      ],
-      "rules": {
-        "shelfboxd/no-comments": ["error", { "pendingCleanup": true }]
-      }
-    },
     {
       "files": ["src/**"],
       "excludeFiles": ["src/**/*.server.ts"],

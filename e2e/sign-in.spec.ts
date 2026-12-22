@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 import { URL_WITH_ACCOUNTS } from '../playwright.config'
+import { openHomeOnceReactRuns } from './home-page'
 
 test.use({ baseURL: URL_WITH_ACCOUNTS })
 
@@ -11,8 +12,7 @@ test('someone who goes back from Google can sign in again', async ({
   await page.route('https://accounts.google.com/**', (route) =>
     route.fulfill(stayOnThePage),
   )
-  await page.goto('/')
-  await expect(page.locator('canvas')).toBeVisible()
+  await openHomeOnceReactRuns(page)
   const signIn = page.getByRole('button', { name: 'Sign in with Google' })
 
   const google = page.waitForRequest('https://accounts.google.com/**')

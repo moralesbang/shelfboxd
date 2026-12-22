@@ -18,33 +18,14 @@ const noLintSkips = {
 }
 
 const noComments = {
-  meta: {
-    schema: [
-      {
-        type: 'object',
-        properties: { pendingCleanup: { type: 'boolean' } },
-        additionalProperties: false,
-      },
-    ],
-  },
   create(context) {
-    const pendingCleanup = context.options[0]?.pendingCleanup ?? false
     return {
       Program() {
-        const comments = context.sourceCode.getAllComments()
-        if (!pendingCleanup) {
-          for (const { loc } of comments) {
-            context.report({
-              loc,
-              message:
-                'The code has no comments. Move what this one knows to a name, a type, a test or `docs/`, and delete it.',
-            })
-          }
-        } else if (comments.length === 0) {
+        for (const { loc } of context.sourceCode.getAllComments()) {
           context.report({
-            loc: { start: START_OF_FILE, end: START_OF_FILE },
+            loc,
             message:
-              'This file has no comments left. Remove it from the `pendingCleanup` list in `.oxlintrc.json`, so that they cannot come back.',
+              'The code has no comments. Move what this one knows to a name, a type, a test or `docs/`, and delete it.',
           })
         }
       },

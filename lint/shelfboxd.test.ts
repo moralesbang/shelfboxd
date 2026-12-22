@@ -16,9 +16,6 @@ const REJECT_SKIPS = {
   'no-debugger': 'error',
 }
 const REJECT_COMMENTS = { 'shelfboxd/no-comments': 'error' }
-const PENDING_CLEANUP = {
-  'shelfboxd/no-comments': ['error', { pendingCleanup: true }],
-}
 
 async function lint(code: string, rules: Record<string, unknown>) {
   const path = join(folder, 'code.tsx')
@@ -82,15 +79,4 @@ test('accepts code that only looks like a comment', async () => {
     REJECT_COMMENTS,
   )
   expect(exitCode).toBe(0)
-})
-
-test('accepts the comments of a file with a pending cleanup', async () => {
-  const { exitCode } = await lint('// one\nexport {}\n', PENDING_CLEANUP)
-  expect(exitCode).toBe(0)
-})
-
-test('asks to take a clean file off the pending list', async () => {
-  const { exitCode, output } = await lint('export {}\n', PENDING_CLEANUP)
-  expect(output).toContain('Remove it from the `pendingCleanup` list')
-  expect(exitCode).toBe(1)
 })
