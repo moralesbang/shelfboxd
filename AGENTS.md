@@ -25,7 +25,7 @@ Shelfboxd is a public portfolio project: a Letterboxd for video games, with phys
 
 Use Bun 1.5.0 as pinned in `package.json`. Check `bun --version` before installing dependencies with `bun install --frozen-lockfile`.
 
-A change is done when `bun run check` passes: lint, format, types and unit tests. `bun run fix` corrects the format and the simple lint errors. The 3D scene has no visual tests, so also look at visual changes in a browser.
+A change is done when `bun run check` passes: lint, format, types and unit tests. `bun run fix` corrects the format and the simple lint errors. In Claude Code, `.claude/hooks/on-stop.sh` runs the check before you finish with uncommitted changes, and sends you back up to two times if it fails. The 3D scene has no visual tests, so also look at visual changes in a browser.
 
 When a change affects what a visitor can do, also run `bun run test:e2e`. It builds the app and tests it on port 3100, which is safe while port 3000 is running. GitHub runs both commands on every push to `main` and every pull request. `main` only accepts pull requests that pass them.
 

@@ -37,6 +37,10 @@ tests. Use `bun run fix` to apply lint fixes and format the code.
 staged files before each commit. Another hook checks that the message follows
 [Conventional Commits](https://www.conventionalcommits.org).
 
+In Claude Code, a `Stop` hook runs `bun run check` when the agent wants to finish
+and there are uncommitted changes. If it fails, the agent gets the errors and
+goes back to fix them.
+
 To run the browser tests, install Chromium once with
 `bunx playwright install --only-shell chromium`, then run `bun run test:e2e`.
 Playwright builds the app and starts it on port 3100.
