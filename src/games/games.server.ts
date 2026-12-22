@@ -5,10 +5,6 @@ import { items } from '../items/items.schema.server'
 import type { Game } from './game'
 import { games } from './games.schema.server'
 
-/**
- * Saves the copy of a game, or refreshes the one that exists. Returns the
- * identifier of its item, which never changes, for the library to refer to.
- */
 export function saveGame(database: AppDatabase, game: Game): number {
   const { externalId, ...data } = game
   const identity = { type: 'game', source: 'igdb', externalId } as const

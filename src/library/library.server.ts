@@ -14,10 +14,6 @@ type LibraryKey = { userId: string; itemId: number }
 
 const IMMEDIATE = { behavior: 'immediate' } as const
 
-/**
- * Saves a log that `checkGameLog` accepted. If the game was in the wishlist,
- * it leaves it, and the entry keeps the date for a possible return.
- */
 export function saveGameLog(
   database: AppDatabase,
   key: LibraryKey,

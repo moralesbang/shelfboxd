@@ -14,7 +14,6 @@ import { GAME_CONSOLES } from '../games/game'
 import { items } from '../items/items.schema.server'
 import { GAME_STATUSES } from './library'
 
-/** What a person logged about an item, with the fields common to all types. */
 export const entries = sqliteTable(
   'entries',
   {
@@ -52,7 +51,6 @@ export const gameEntries = sqliteTable('game_entries', {
   status: text('status', { enum: GAME_STATUSES }).notNull(),
 })
 
-/** The database allows an entry without consoles; the library rules do not. */
 export const gameEntryConsoles = sqliteTable(
   'game_entry_consoles',
   {
@@ -70,7 +68,6 @@ export const gameEntryConsoles = sqliteTable(
   ],
 )
 
-/** Private: nothing public may read this table. */
 export const wishlist = sqliteTable(
   'wishlist',
   {

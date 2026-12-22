@@ -78,10 +78,6 @@ export async function findGameBySlug(slug: string): Promise<Game | undefined> {
   }
 }
 
-/**
- * Finds PlayStation games, the best known first. It doesn't use the `search`
- * of IGDB because that one needs whole words, so it fails while you type.
- */
 export async function searchGamesByName(
   text: string,
 ): Promise<Array<GameMatch>> {
@@ -89,7 +85,7 @@ export async function searchGamesByName(
     .replace(/[’‘]/g, "'")
     .replace(/["\\*]/g, '')
     .trim()
-  const slug = toSlug(name)
+  const slug = toIgdbSlug(name)
   if (slug.length < 2) return []
 
   const matches = z.array(matchSchema).parse(
@@ -119,8 +115,7 @@ function toMatch(match: z.infer<typeof matchSchema>): GameMatch {
   }
 }
 
-/** Writes a name the way IGDB does in its addresses. */
-function toSlug(name: string) {
+function toIgdbSlug(name: string) {
   return name
     .normalize('NFD')
     .replace(/[\p{M}']/gu, '')

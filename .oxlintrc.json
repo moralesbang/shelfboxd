@@ -42,17 +42,7 @@
         "playwright.config.ts",
         "src/components/case/casePaper.ts",
         "src/components/case/caseWrap.test.ts",
-        "src/database/database.server.ts",
-        "src/games/game.ts",
-        "src/games/games.functions.ts",
-        "src/games/games.schema.server.ts",
-        "src/games/games.server.ts",
         "src/games/igdb.server.test.ts",
-        "src/games/igdb.server.ts",
-        "src/items/items.schema.server.ts",
-        "src/library/library.functions.ts",
-        "src/library/library.schema.server.ts",
-        "src/library/library.server.ts",
         "vite.config.ts"
       ],
       "rules": {

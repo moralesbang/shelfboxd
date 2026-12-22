@@ -139,6 +139,7 @@ React                Receives the result and updates the shelf.
 - **The library rules are pure functions**, so tests need no network or database. The server function reads the session and the catalog, and passes the data to them. [Product](product.md#rules-for-the-first-version) defines the rules, and `src/library/library.ts` holds them.
 - **The move is one transaction.** It saves the status, the year and the consoles, and removes the game from the wishlist. If it fails, the game stays in the wishlist.
 - **The transactions of the library are immediate.** They read before they write, so they lock the database from the start. Otherwise, another process could change the rows in between.
+- **The consoles that a game supports come from IGDB**, never from the browser. `logGame` asks for the game again and checks the choice of the person against it.
 - **A rejected change is an answer, not an error.** `logGame` and `returnToWishlist` say what is wrong, such as a missing console or a rating that would be lost, so that the interface can ask for it.
 
 ## The 3D case
