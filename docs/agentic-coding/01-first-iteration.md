@@ -60,7 +60,8 @@ On 2026-12-21 there were 151 comments in 40 TypeScript files, without counting t
   - [x] Visual adjustments of `GameCase.tsx` and `GameCaseScene.tsx`: 19 comments became names, components or lines in the 3D section of `docs/architecture.md`. No value changed.
   - [x] Geometry of `caseWrap.ts`: nine comments became names, small functions or lines in the 3D section of `docs/architecture.md`. The corners always have an even number of segments, because the code doubles `HALF_CORNER_SEGMENTS`. The shape did not change.
   - [x] Accounts: 17 comments in 7 files. A new end-to-end test, with made-up credentials, checks that someone who goes back from Google can sign in again. The rest became names or lines in `docs/architecture.md`, or were already in `docs/`.
-  - [ ] Choose the next batch from the 35 comments that remain.
+  - [x] Data: 15 comments in 10 files of the games, the library and the database. The docs or the tests already said most of them. One became the name `toIgdbSlug`, and one a line in `docs/architecture.md`.
+  - [ ] Choose the next batch from the 20 comments that remain.
 - [x] Add the lint rule that the [enforcement](#enforcement) describes: `no-comments`, in `lint/shelfboxd.js`. The `pendingCleanup` list in `.oxlintrc.json` started with 26 files. The rule also fails when a file on the list has no comments left, so a clean file has to leave the list. Tests in `lint/shelfboxd.test.ts` prove both.
 - [ ] Empty the `pendingCleanup` list. Then delete it, together with its option in the rule.
 

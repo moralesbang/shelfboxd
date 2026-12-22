@@ -12,7 +12,6 @@ export const logGame = createServerFn({ method: 'POST' })
   .validator(gameLogSchema.extend({ slug: gameSlugSchema }))
   .handler(async ({ data: { slug, ...log } }) => {
     const userId = await requireSignedInUserId()
-    // The consoles come from the provider, never from the browser.
     const game = await getGame({ data: { slug } })
     const check = checkGameLog(log, game.supportedConsoles, new Date())
     if (check.kind === 'invalid') return check

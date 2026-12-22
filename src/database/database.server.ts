@@ -11,7 +11,6 @@ export type AppDatabase = ReturnType<typeof openDatabase>
 
 let appDatabase: AppDatabase | undefined
 
-/** The database of the app. It opens on first use and keeps its data. */
 export function getDatabase() {
   appDatabase ??= openDatabase(process.env.DATABASE_PATH || 'data/shelfboxd.db')
   return appDatabase

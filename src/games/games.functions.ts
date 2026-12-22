@@ -4,8 +4,6 @@ import { z } from 'zod'
 
 import { findGameBySlug, searchGamesByName } from './igdb.server'
 
-// The app asks for game data only through this file, whatever the provider.
-
 export const gameSlugSchema = z.string().regex(/^[a-z0-9-]+$/)
 
 export const getGame = createServerFn({ method: 'GET' })

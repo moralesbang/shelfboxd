@@ -7,7 +7,7 @@ This document holds what we found out about external sources, with the date of e
 Checked on 2026-12-19 in the [official documentation](https://api-docs.igdb.com/).
 
 - **Limits:** 4 requests per second, 8 open at once and 500 results per request. The token lasts about 60 days, and then it has to be renewed.
-- **Search:** the search of IGDB only finds whole words. Our search compares parts of the name instead, ignores accents and sorts by popularity.
+- **Search:** the search of IGDB only finds whole words, so it fails while someone types. Our search compares parts of the name instead, ignores accents and sorts by popularity.
 - **Case images:** only the front. `image_types` has no type for the spine, the back or the disc.
 - **Covers:** they are 3:4 and have no platform logos. In a sample of 7, the original size went from 600x800 to 1851x2468.
 - **Platforms:** [`platforms`](https://api-docs.igdb.com/#game) lists the identifiers of the platforms of a game, and `platforms.name` gives their names. Our search filters by PlayStation, and the page of a game asks for its list.
