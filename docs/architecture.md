@@ -142,10 +142,11 @@ React                Receives the result and updates the shelf.
 One generic model serves every game: only the images on its faces change.
 
 - **Code draws the case**, without a GLB model: translucent blue plastic, printed paper and a clear plastic sleeve.
+- **The case is centered at the origin**, with the spine on the left (-x) and the front facing +z.
 - **The plastic uses simple transparency**, not the `transmission` effect of Three.js. That effect does not see the page background, and it dulls the blue. The opacity is low, because each wall that you look through adds its own layer of blue.
 - **The drawing order is fixed**: the shadow on the floor, the plastic and the sleeve. The plastic writes no depth, so in another order the shadow would darken it or the shine would end up behind it.
 - **The paper and the sleeve are continuous** from the front to the spine and the back, as in a real case. The paper is matte, because all the shine comes from the sleeve. Its texture filter (anisotropy) is at the maximum, so that the print stays sharp from the side.
-- **The sleeve only draws reflections.** Its waves are a light effect, because with real relief the sleeve seemed to float. The brightness is limited so that it does not hide the cover: a high `ior` keeps the streaks of light on the front, and a low `specularIntensity` limits the glare from the side.
+- **The sleeve only draws reflections.** Its waves are a light effect, because with real relief the sleeve seemed to float. They disappear at the spine, where the film is tight. The brightness is limited so that it does not hide the cover: a high `ior` keeps the streaks of light on the front, and a low `specularIntensity` limits the glare from the side.
 - **The colors of the cover stay as they are.** The canvas is `flat`, which turns off the tone mapping of Three.js.
 - **A new game gets a new case**, through its `key`, so the entrance animation plays again.
 - **The scene runs only in the browser**, inside `ClientOnly`, so its code can use `window`.

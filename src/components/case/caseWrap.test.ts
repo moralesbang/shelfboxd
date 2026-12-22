@@ -11,7 +11,7 @@ function endsOf(section: WrapSection) {
     height: 1.62,
     distanceFromCase: 0.001,
     uncoveredAtOpening: 0.02,
-    section,
+    onlySection: section,
   })
   const position = geometry.getAttribute('position')
   const uv = geometry.getAttribute('uv')

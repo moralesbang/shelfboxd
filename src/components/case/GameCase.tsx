@@ -50,9 +50,9 @@ const PAPER = {
   uncoveredAtOpening: 0.02,
 }
 const PAPER_GEOMETRIES = {
-  back: createWrapGeometry(CASE_SIZE, { ...PAPER, section: 'back' }),
-  spine: createWrapGeometry(CASE_SIZE, { ...PAPER, section: 'spine' }),
-  front: createWrapGeometry(CASE_SIZE, { ...PAPER, section: 'front' }),
+  back: createWrapGeometry(CASE_SIZE, { ...PAPER, onlySection: 'back' }),
+  spine: createWrapGeometry(CASE_SIZE, { ...PAPER, onlySection: 'spine' }),
+  front: createWrapGeometry(CASE_SIZE, { ...PAPER, onlySection: 'front' }),
 }
 
 const UNPRINTED_PAPER_GEOMETRY = createWrapGeometry(CASE_SIZE, PAPER)
@@ -61,7 +61,7 @@ const SLEEVE_GEOMETRY = createWrapGeometry(CASE_SIZE, {
   height: 1.68,
   distanceFromCase: 0.004,
   uncoveredAtOpening: 0.012,
-  rippleHeight: 0.0035,
+  reflectionRippleHeight: 0.0035,
 })
 
 const INTRO_SCALE = 0.6

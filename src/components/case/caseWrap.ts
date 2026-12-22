@@ -1,6 +1,5 @@
 import { BufferGeometry, Float32BufferAttribute } from 'three'
 
-/** A case centered at the origin: spine on the left (-x), front facing +z. */
 export type CaseSize = {
   width: number
   depth: number
@@ -13,26 +12,24 @@ type WrapOptions = {
   height: number
   distanceFromCase: number
   uncoveredAtOpening: number
-  /** Only build one section, with its own 0-1 texture coordinates. */
-  section?: WrapSection
-  /** Bends the normals like loose film. The surface itself stays flat. */
-  rippleHeight?: number
+  onlySection?: WrapSection
+  reflectionRippleHeight?: number
 }
 
-type ProfilePoint = {
+type Normal = { normalX: number; normalZ: number }
+
+type OutlinePoint = Normal & {
   x: number
   z: number
-  normalX: number
-  normalZ: number
   distanceFromBackOpening: number
 }
 
 const FLAT_SEGMENTS = 96
-// Per quarter turn. It must be even: sections meet in the middle of a corner.
-const CORNER_SEGMENTS = 8
+const HALF_CORNER_SEGMENTS = 4
+const CORNER_SEGMENTS = HALF_CORNER_SEGMENTS * 2
 const ROWS = 120
 
-const FIRST_SEAM = FLAT_SEGMENTS + CORNER_SEGMENTS / 2
+const FIRST_SEAM = FLAT_SEGMENTS + HALF_CORNER_SEGMENTS
 const SECOND_SEAM = FIRST_SEAM + CORNER_SEGMENTS + 1
 
 const SECTION_RANGES: Record<WrapSection, [first: number, last: number]> = {
@@ -41,17 +38,13 @@ const SECTION_RANGES: Record<WrapSection, [first: number, last: number]> = {
   front: [SECOND_SEAM, SECOND_SEAM + FIRST_SEAM],
 }
 
-/**
- * A sheet that wraps the back, the spine and the front without a break, like
- * the printed insert of a real case and the clear film over it.
- */
 export function createWrapGeometry(size: CaseSize, options: WrapOptions) {
-  const { height, section, rippleHeight = 0 } = options
-  const profile = createProfile(size, options)
-  const [first, last] = section
-    ? SECTION_RANGES[section]
-    : [0, profile.length - 1]
-  const points = profile.slice(first, last + 1)
+  const { height, onlySection, reflectionRippleHeight = 0 } = options
+  const outline = createOutlineFromAbove(size, options)
+  const [first, last] = onlySection
+    ? SECTION_RANGES[onlySection]
+    : [0, outline.length - 1]
+  const points = outline.slice(first, last + 1)
   const distances = points.map((point) => point.distanceFromBackOpening)
   const start = Math.min(...distances)
   const totalLength = Math.max(...distances) - start
@@ -65,17 +58,17 @@ export function createWrapGeometry(size: CaseSize, options: WrapOptions) {
     const v = row / ROWS
     const y = (v - 0.5) * height
     for (const point of points) {
-      // The film is tight around the spine, where the normal has no z.
-      const strength = rippleHeight * Math.abs(point.normalZ)
+      const looseness = Math.abs(point.normalZ)
+      const strength = reflectionRippleHeight * looseness
       const [slopeAlong, slopeUp] = rippleSlope(
         point.distanceFromBackOpening,
         y,
       )
       const along = -slopeAlong * strength
       const up = -slopeUp * strength
-      // The direction along the profile is the normal turned 90 degrees.
-      const x = point.normalX + along * point.normalZ
-      const z = point.normalZ - along * point.normalX
+      const direction = quarterTurn(point)
+      const x = point.normalX + along * direction.x
+      const z = point.normalZ + along * direction.z
       const magnitude = Math.hypot(x, up, z)
 
       positions.push(point.x, y, point.z)
@@ -103,8 +96,7 @@ export function createWrapGeometry(size: CaseSize, options: WrapOptions) {
   return geometry
 }
 
-/** The outline seen from above: back, corner, spine, corner, front. */
-function createProfile(
+function createOutlineFromAbove(
   { width, depth, spineCornerRadius }: CaseSize,
   { distanceFromCase, uncoveredAtOpening }: WrapOptions,
 ) {
@@ -112,9 +104,9 @@ function createProfile(
   const cornerX = -width / 2 + spineCornerRadius
   const cornerZ = depth / 2 - spineCornerRadius
   const radius = spineCornerRadius + distanceFromCase
-  const points: Array<ProfilePoint> = []
+  const points: Array<OutlinePoint> = []
 
-  const add = (x: number, z: number, normalX: number, normalZ: number) => {
+  const add = (x: number, z: number, { normalX, normalZ }: Normal) => {
     const previous = points.at(-1)
     const distanceFromBackOpening = previous
       ? previous.distanceFromBackOpening +
@@ -125,28 +117,38 @@ function createProfile(
 
   for (let i = 0; i < FLAT_SEGMENTS; i++) {
     const x = openingX + (cornerX - openingX) * (i / FLAT_SEGMENTS)
-    add(x, -depth / 2 - distanceFromCase, 0, -1)
+    add(x, -depth / 2 - distanceFromCase, { normalX: 0, normalZ: -1 })
   }
-  for (const side of [-1, 1]) {
+  const addCorner = (centerZ: number, normalAt: (turn: number) => Normal) => {
     for (let i = 0; i <= CORNER_SEGMENTS; i++) {
-      // Back corner: from -z to -x. Front corner: from -x to +z.
-      const turn = (i / CORNER_SEGMENTS) * (Math.PI / 2)
-      const normalX = side < 0 ? -Math.sin(turn) : -Math.cos(turn)
-      const normalZ = side < 0 ? -Math.cos(turn) : Math.sin(turn)
+      const normal = normalAt((i / CORNER_SEGMENTS) * (Math.PI / 2))
       add(
-        cornerX + normalX * radius,
-        side * cornerZ + normalZ * radius,
-        normalX,
-        normalZ,
+        cornerX + normal.normalX * radius,
+        centerZ + normal.normalZ * radius,
+        normal,
       )
     }
   }
+  addCorner(-cornerZ, backCornerNormal)
+  addCorner(cornerZ, frontCornerNormal)
   for (let i = 1; i <= FLAT_SEGMENTS; i++) {
     const x = cornerX + (openingX - cornerX) * (i / FLAT_SEGMENTS)
-    add(x, depth / 2 + distanceFromCase, 0, 1)
+    add(x, depth / 2 + distanceFromCase, { normalX: 0, normalZ: 1 })
   }
 
   return points
+}
+
+function backCornerNormal(turn: number): Normal {
+  return { normalX: -Math.sin(turn), normalZ: -Math.cos(turn) }
+}
+
+function frontCornerNormal(turn: number): Normal {
+  return { normalX: -Math.cos(turn), normalZ: Math.sin(turn) }
+}
+
+function quarterTurn({ normalX, normalZ }: Normal) {
+  return { x: normalZ, z: -normalX }
 }
 
 function rippleSlope(
