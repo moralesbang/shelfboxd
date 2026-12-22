@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { GAME_CONSOLES } from './game'
+import { GAME_CONSOLES, MIN_SEARCH_LENGTH } from './game'
 import type { Game, GameConsole, GameMatch } from './game'
 
 const TOKEN_URL = 'https://id.twitch.tv/oauth2/token'
@@ -24,6 +24,7 @@ const SEARCHED_GAME_TYPES = {
   port: 11,
 }
 const MAX_MATCHES = 8
+const UNAUTHORIZED_STATUS = 401
 
 const TOKEN_MARGIN_MS = 60 * 60 * 1000
 
@@ -86,7 +87,7 @@ export async function searchGamesByName(
     .replace(/["\\*]/g, '')
     .trim()
   const slug = toIgdbSlug(name)
-  if (slug.length < 2) return []
+  if (slug.length < MIN_SEARCH_LENGTH) return []
 
   const matches = z.array(matchSchema).parse(
     await query(
@@ -134,7 +135,7 @@ async function query(endpoint: string, body: string): Promise<unknown> {
     },
     body,
   })
-  if (response.status === 401) cachedToken = undefined
+  if (response.status === UNAUTHORIZED_STATUS) cachedToken = undefined
   if (!response.ok) {
     throw new Error(`IGDB answered ${response.status} on /${endpoint}`)
   }
