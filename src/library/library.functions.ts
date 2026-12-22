@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 
-import { requireUserId } from '../auth/auth.functions'
+import { requireSignedInUserId } from '../auth/auth.functions'
 import { getDatabase } from '../database/database.server'
 import { gameSlugSchema, getGame } from '../games/games.functions'
 import { saveGame } from '../games/games.server'
@@ -11,7 +11,7 @@ import { returnEntryToWishlist, saveGameLog } from './library.server'
 export const logGame = createServerFn({ method: 'POST' })
   .validator(gameLogSchema.extend({ slug: gameSlugSchema }))
   .handler(async ({ data: { slug, ...log } }) => {
-    const userId = await requireUserId()
+    const userId = await requireSignedInUserId()
     // The consoles come from the provider, never from the browser.
     const game = await getGame({ data: { slug } })
     const check = checkGameLog(log, game.supportedConsoles, new Date())
@@ -28,6 +28,6 @@ export const logGame = createServerFn({ method: 'POST' })
 export const returnToWishlist = createServerFn({ method: 'POST' })
   .validator(z.object({ itemId: z.int(), acceptsLoss: z.boolean() }))
   .handler(async ({ data: { itemId, acceptsLoss } }) => {
-    const userId = await requireUserId()
+    const userId = await requireSignedInUserId()
     return returnEntryToWishlist(getDatabase(), { userId, itemId }, acceptsLoss)
   })

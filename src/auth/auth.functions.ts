@@ -28,12 +28,11 @@ export const signOut = createServerFn({ method: 'POST' }).handler(async () => {
 export const chooseUsername = createServerFn({ method: 'POST' })
   .validator(z.object({ username: usernameSchema }))
   .handler(async ({ data }) => {
-    const userId = await requireUserId()
+    const userId = await requireSignedInUserId()
     return saveUsername(getDatabase(), userId, data.username)
   })
 
-/** The person who makes the request. Every private function starts with it. */
-export const requireUserId = createServerOnlyFn(async () => {
+export const requireSignedInUserId = createServerOnlyFn(async () => {
   const current = await requireAuth().api.getSession({
     headers: getRequestHeaders(),
   })

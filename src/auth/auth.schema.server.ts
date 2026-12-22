@@ -1,5 +1,3 @@
-// Better Auth defines these tables. `bunx auth generate` writes them from its
-// configuration; only `username` is ours.
 import { sql } from 'drizzle-orm'
 import {
   sqliteTable,
@@ -23,7 +21,6 @@ export const user = sqliteTable(
     updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
       .$onUpdate(() => new Date())
       .notNull(),
-    /** Public name. Null until the person chooses it, after the first sign-in. */
     username: text('username'),
   },
   (table) => [

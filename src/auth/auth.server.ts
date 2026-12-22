@@ -20,7 +20,6 @@ type Auth = ReturnType<typeof createAuth>
 
 let appAuth: Auth | undefined
 
-/** Undefined without credentials: the app then works without accounts. */
 export function getAuth(): Auth | undefined {
   if (appAuth) return appAuth
   const settings = settingsSchema.safeParse(process.env)
@@ -53,9 +52,7 @@ export function createAuth(
         username: { type: 'string', required: false, input: false },
       },
     },
-    // The home page reads the `error` that Better Auth adds to the address.
     onAPIError: { errorURL: '/' },
-    // Sets the cookies of the calls made from server functions. It goes last.
     plugins: [tanstackStartCookies()],
   })
 }
@@ -70,7 +67,6 @@ export async function findAccount(
   return { kind: 'signedIn', username: current.user.username ?? null }
 }
 
-/** The unique index decides if the name is free, so two people can't get it. */
 export function saveUsername(
   database: AppDatabase,
   userId: string,

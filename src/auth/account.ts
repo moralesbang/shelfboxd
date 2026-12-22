@@ -1,10 +1,8 @@
 import { z } from 'zod'
 
-/** What the interface knows about the visitor. It leaves out the Google data. */
 export type Account =
   | { kind: 'signInUnavailable' }
   | { kind: 'signedOut' }
-  /** The username is null until the person chooses it. */
   | { kind: 'signedIn'; username: string | null }
 
 export const usernameSchema = z

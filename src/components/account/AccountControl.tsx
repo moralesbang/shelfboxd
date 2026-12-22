@@ -10,16 +10,16 @@ const CONTROL =
 
 type AccountControlProps = {
   account: Account
-  /** The person came back from Google without signing in. */
-  signInFailed?: boolean
+  returnedWithoutSigningIn?: boolean
 }
 
 export function AccountControl({
   account,
-  signInFailed = false,
+  returnedWithoutSigningIn = false,
 }: AccountControlProps) {
   if (account.kind === 'signInUnavailable') return null
-  if (account.kind === 'signedOut') return <SignIn hasFailed={signInFailed} />
+  if (account.kind === 'signedOut')
+    return <SignIn returnedWithoutSigningIn={returnedWithoutSigningIn} />
   return (
     <div className="flex gap-2">
       {account.username && (
@@ -36,7 +36,11 @@ export function AccountControl({
   )
 }
 
-function SignIn({ hasFailed }: { hasFailed: boolean }) {
+function SignIn({
+  returnedWithoutSigningIn,
+}: {
+  returnedWithoutSigningIn: boolean
+}) {
   const { state, run } = useAction(async () => {
     window.location.assign(await startGoogleSignIn())
   })
@@ -46,7 +50,8 @@ function SignIn({ hasFailed }: { hasFailed: boolean }) {
       <Button className={CONTROL} isDisabled={state === 'busy'} onPress={run}>
         Sign in with Google
       </Button>
-      {(state === 'failed' || (hasFailed && state === 'idle')) && (
+      {(state === 'failed' ||
+        (returnedWithoutSigningIn && state === 'idle')) && (
         <Failure>The sign-in failed. Try again.</Failure>
       )}
     </div>
@@ -84,7 +89,6 @@ function useAction(action: () => Promise<void>) {
     setState('busy')
     try {
       await action()
-      // The browser can bring this page back when the person leaves Google.
       setState('idle')
     } catch {
       setState('failed')
