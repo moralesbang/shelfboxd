@@ -1,15 +1,15 @@
 import type { Game } from '#/games/game'
 
-import { PAPER_HEIGHT } from './caseModels'
-import type { PrintedStrip } from './caseModels'
+import type { CaseModel, PrintedStrip } from './caseModels'
 
 const PIXELS_PER_MM = 15
 const UNIT = 100 * PIXELS_PER_MM
-const HEIGHT = PAPER_HEIGHT * UNIT
 const FLAT_WIDTH = 132.9 * PIXELS_PER_MM
 const SPINE_WIDTH = 13.7 * PIXELS_PER_MM
 
 const MARGIN = FLAT_WIDTH * 0.08
+const SUMMARY_SIZE = 62
+const LINE_SPACING = 1.35
 
 const CROP_SHARE_FROM_TOP = 0.2
 
@@ -18,20 +18,23 @@ const FONT = '"Helvetica Neue", Arial, sans-serif'
 export function paintPaper(
   game: Game,
   cover: HTMLImageElement,
-  strip: PrintedStrip,
+  model: CaseModel,
 ) {
   return {
-    back: paintBack(game, cover),
-    spine: paintSpine(game, cover, strip),
-    front: paintFront(cover, strip),
+    back: paintBack(game, cover, model.paperHeight),
+    spine: paintSpine(game, cover, model),
+    front: paintFront(cover, model),
   }
 }
 
-function paintFront(cover: HTMLImageElement, strip: PrintedStrip) {
-  const context = createContext(FLAT_WIDTH)
+function paintFront(
+  cover: HTMLImageElement,
+  { strip, paperHeight }: CaseModel,
+) {
+  const context = createContext(FLAT_WIDTH, paperHeight)
   const bandHeight = strip.frontHeight * UNIT
   const artTop = bandHeight + strip.lineHeight * UNIT
-  const artHeight = HEIGHT - artTop
+  const artHeight = context.canvas.height - artTop
   const scale = Math.max(FLAT_WIDTH / cover.width, artHeight / cover.height)
   const width = cover.width * scale
   const height = cover.height * scale
@@ -48,8 +51,12 @@ function paintFront(cover: HTMLImageElement, strip: PrintedStrip) {
   return context.canvas
 }
 
-function paintSpine(game: Game, cover: HTMLImageElement, strip: PrintedStrip) {
-  const context = createContext(SPINE_WIDTH)
+function paintSpine(
+  game: Game,
+  cover: HTMLImageElement,
+  { strip, paperHeight }: CaseModel,
+) {
+  const context = createContext(SPINE_WIDTH, paperHeight)
   paintDarkenedAverageColor(context, cover)
   const bandHeight = strip.spineHeight * UNIT
   paintBand(context, SPINE_WIDTH, bandHeight, strip)
@@ -83,12 +90,12 @@ function paintTitleFromTopToBottom(
   context.textAlign = 'left'
   context.fillStyle = 'white'
   context.font = `700 ${SPINE_WIDTH * 0.5}px ${FONT}`
-  const squeezeToWidth = HEIGHT - artTop - MARGIN
+  const squeezeToWidth = context.canvas.height - artTop - MARGIN
   context.fillText(title, 0, 0, squeezeToWidth)
 }
 
-function paintBack(game: Game, cover: HTMLImageElement) {
-  const context = createContext(FLAT_WIDTH)
+function paintBack(game: Game, cover: HTMLImageElement, paperHeight: number) {
+  const context = createContext(FLAT_WIDTH, paperHeight)
   paintDarkenedAverageColor(context, cover)
   context.fillStyle = 'white'
   context.textBaseline = 'top'
@@ -99,19 +106,25 @@ function paintBack(game: Game, cover: HTMLImageElement) {
     weight: 700,
     maxLines: 3,
   })
+  const summaryTop = nextY + MARGIN / 2
   paintParagraph(context, game.summary, {
-    y: nextY + MARGIN / 2,
-    size: 62,
+    y: summaryTop,
+    size: SUMMARY_SIZE,
     weight: 400,
-    maxLines: 20,
+    maxLines: Math.min(
+      20,
+      Math.floor(
+        (context.canvas.height - summaryTop) / (SUMMARY_SIZE * LINE_SPACING),
+      ),
+    ),
   })
   return context.canvas
 }
 
-function createContext(width: number) {
+function createContext(width: number, paperHeight: number) {
   const canvas = document.createElement('canvas')
   canvas.width = Math.round(width)
-  canvas.height = Math.round(HEIGHT)
+  canvas.height = Math.round(paperHeight * UNIT)
   const context = canvas.getContext('2d')
   if (!context) throw new Error('This browser has no 2D canvas')
   context.textBaseline = 'middle'
@@ -165,7 +178,7 @@ function paintParagraph(
   const visible = lines.slice(0, maxLines)
   if (lines.length > maxLines) visible[maxLines - 1] += '…'
 
-  const lineHeight = size * 1.35
+  const lineHeight = size * LINE_SPACING
   visible.forEach((line, index) => {
     context.fillText(line, MARGIN, y + index * lineHeight, maxWidth)
   })

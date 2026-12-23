@@ -1,12 +1,13 @@
 # Plan
 
-The prototype is finished and published at [shelfboxd.up.railway.app](https://shelfboxd.up.railway.app). It shows a PS5 case in 3D that people can turn, with real games from IGDB and a minimal search. The first version has its database schema and its accounts, which are not in production yet. The server can also log a game and return it to the wishlist, but the interface does not use it yet. Next comes the rest of the library.
+The prototype is finished and published at [shelfboxd.up.railway.app](https://shelfboxd.up.railway.app). It shows a PS3, PS4 or PS5 case in 3D that people can turn, with real games from IGDB and a minimal search. The first version has its database schema and its accounts, which are not in production yet. The server can also log a game and return it to the wishlist, but the interface does not use it yet. Next comes the rest of the library.
 
 ## Next steps
 
-1. Write the server functions that add a game to the wishlist, remove it, read the library, and edit an entry with its rating and review.
-2. Build the interface that logs a game. It needs the [English labels of the statuses](product.md#open-questions) and the writing guide.
-3. Rewrite `README.md`, which is still mostly the template. It matters because this is a portfolio project.
+1. Polish the [tests of each console](#the-case).
+2. Write the server functions that add a game to the wishlist, remove it, read the library, and edit an entry with its rating and review.
+3. Build the interface that logs a game. It needs the [English labels of the statuses](product.md#open-questions) and the writing guide.
+4. Rewrite `README.md`, which is still mostly the template. It matters because this is a portfolio project.
 
 ## Foundations
 
@@ -23,7 +24,7 @@ The prototype is finished and published at [shelfboxd.up.railway.app](https://sh
 ## Phases
 
 - [x] **1. Prototype.** One case in 3D with a cover, which turns with the mouse.
-- [ ] **2. Real data from IGDB.** The first version works. PS4 and PS5 have their own cases. Earlier consoles still fall back to PS5.
+- [ ] **2. Real data from IGDB.** The first version works. PS3, PS4 and PS5 have their own cases. Earlier consoles still fall back to PS5.
 - [ ] **3. The shelf.** Its [open questions](product.md#open-questions) come first. Many cases on a shelf, the animation to take one out, a floating card with the game, and a shelf or room made with AI.
 - [ ] **4. Users and library.** The [rules for the first version](product.md#rules-for-the-first-version).
   - [x] The database schema and the accounts.
@@ -37,10 +38,15 @@ Later: books, with Open Library, and films, with TMDB.
 ## The case
 
 - [x] **[PS4 case](ps4-case.md).** It shares the blue single-disc model with PS5, and has its own printed insert. The game page chooses the newest available model from the supported consoles.
-- [ ] **PS3, PS2 and PS1 cases.** Research dimensions, moulds, plastic, front and spine printing and regional variants for each. Until then, the page uses PS5 when none of the supported consoles has a model.
+- [x] **[PS3 case](ps3-case.md).** The clear single-disc model has a shorter sleeve and a black header with a red rule.
+- [ ] **PS2 and PS1 cases.** Research dimensions, moulds, plastic, front and spine printing and regional variants for each. Until then, the page uses PS5 when none of the supported consoles has a model.
 - [x] **A better shell.** The [PS5 case](ps5-case.md) and the PS4 case use a hollow Blender mesh with a continuous spine, tray, hub and disc. Paper and sleeve still follow the shell in code. Physical measurements of the mould would refine the estimated radii.
+- [ ] **Tests of each console.** The next task (decided on 2026-12-22). Every console with a case should get the same checks, and adding one should not mean writing them again.
+  - Today, one loop checks the parts, size and shell of each model. PS3 and PS4 also have tests of their own for the print, and PS3 for its materials, opening and wrap. PS5 has none of its own.
+  - The end-to-end tests only use a PS5 game, so nothing opens a PS3 or PS4 game or goes from one console to another.
+  - Decide which checks belong to every console and which only to one, and whether the end-to-end tests need a game of each. That last part depends on the [testing review](#testing-review).
 - [ ] **Compare images of the case.** Consider a separate GitHub job that compares images, so that a slow drawing does not block the rest.
-- [ ] **Provisional parts.** Drawn PS4 and PS5 headers use plain text. The back only has the name and the summary in English. The page for a game that is not found has no design.
+- [ ] **Provisional parts.** Drawn PS3, PS4 and PS5 headers use plain text. The back only has the name and the summary in English. The page for a game that is not found has no design.
 - [ ] **Spine and back images.** Find a source, or keep drawing them. See the [research](research.md#spine-back-and-disc-images).
 
 **Left out for now: opening the case to see the disc** (decided on 2026-12-18). It works technically, but no source has good discs for most games. The test is only on the owner's computer, in `docs/GameCase-opening.tsx.local`.

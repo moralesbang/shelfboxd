@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test'
 import { Box3, Matrix4, Mesh, Vector3 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 
-import { newestFirst } from './caseModels'
+import { caseFor, newestFirst } from './caseModels'
 
 for (const { platform, url, width, height, depth } of newestFirst) {
   test(`the ${platform} case has four parts and one closed, connected shell`, async () => {
@@ -86,3 +86,30 @@ for (const { platform, url, width, height, depth } of newestFirst) {
     expect(visited.size).toBe(neighbors.size)
   })
 }
+
+test('the clear case has neutral materials and a stepped opening', async () => {
+  const model = caseFor(['ps3'])
+  const data = await Bun.file(`public${model.url}`).arrayBuffer()
+  const { scene } = await new GLTFLoader().parseAsync(data, '')
+  for (const part of scene.children) {
+    if (!(part instanceof Mesh)) throw new Error('Expected mesh')
+    const { r, g, b } = part.material.color
+    expect(r).toBeCloseTo(g)
+    expect(g).toBeCloseTo(b)
+  }
+  const shell = scene.getObjectByName('Shell')
+  if (!(shell instanceof Mesh)) throw new Error('Missing shell')
+  const points = shell.geometry.getAttribute('position')
+  const openingAt = (y: number) => {
+    let edge = -Infinity
+    for (let i = 0; i < points.count; i++) {
+      if (Math.abs(points.getY(i) - y) < 0.00001)
+        edge = Math.max(edge, points.getX(i))
+    }
+    return edge
+  }
+  for (const side of [-1, 1]) {
+    expect(openingAt(side * 0.51)).toBeCloseTo(model.width / 2 - 0.02, 5)
+    expect(openingAt(side * 0.53)).toBeCloseTo(model.width / 2, 5)
+  }
+})
