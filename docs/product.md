@@ -73,7 +73,7 @@ Shelfboxd does not record a percentage of progress.
 
 ### The case
 
-- The game page uses the newest console in `supportedConsoles` with a case model. A PS4 game gets PS4 unless it also supports PS5. PS5 games, including cross-generation releases, get PS5. Until older models exist, a list with only PS1, PS2 or PS3, or an empty list, falls back to PS5. Ember Hollow stays on PS5. There is no console picker on this page yet.
+- The game page uses the newest console in `supportedConsoles` with a case model. A PS3 game gets the clear PS3 case unless it also supports PS4 or PS5. A PS4 game gets PS4 unless it also supports PS5. PS5 games, including cross-generation releases, get PS5. Until older models exist, a list with only PS1 or PS2, or an empty list, falls back to PS5. Ember Hollow stays on PS5. There is no console picker on this page yet.
 
 - For now, the back of the case shows the name and the summary of the game, as it does today.
 

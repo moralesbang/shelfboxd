@@ -154,11 +154,11 @@ Everything that uses Three.js lives in `src/components/3d`, with one folder for 
 
 ## The 3D case
 
-The game page picks one [case](product.md#the-case) from the ordered definitions in `caseModels.ts`. Each definition supplies the model URL, dimensions in scene units, plastic, paper margins and print treatment. One unit is 100 mm.
+The game page picks one [case](product.md#the-case) from the ordered definitions in `caseModels.ts`. Each definition supplies the model URL, dimensions in scene units, plastic, disc color, paper height, paper and sleeve margins and print treatment. One unit is 100 mm.
 
-- **The GLB supplies the shell and interior.** Code wraps the shell with printed paper and a clear sleeve. Match the spine radius to the Blender script (1.5 mm). The wrap uses concentric curves offset by 0.1 mm for paper and 0.4 mm for film. Geometry is cached per definition on first use.
+- **The GLB supplies the shell and interior.** Code wraps the shell with printed paper and a clear sleeve. Match the spine radius to the Blender script (2 mm for PS3 and 1.5 mm for the blue case). The wrap uses concentric curves offset by 0.1 mm for paper and 0.4 mm for film. Geometry is cached per definition on first use.
 - **The case is centered at the origin**, with the spine on the left (-x) and the front facing +z.
-- **The plastic uses simple transparency**, not the `transmission` effect of Three.js. That effect does not see the page background, and it dulls the blue. Each surface has about 0.225 opacity. Two surfaces give one wall about 0.4 opacity.
+- **The plastic uses simple transparency**, not the `transmission` effect of Three.js. That effect does not see the page background, and it dulls the blue. Each blue surface has about 0.225 opacity, giving about 0.4 per wall. The neutral PS3 surfaces use 0.19 each, about 0.34 per wall.
 - **Opaque paper and opaque parts draw first.** The floor shadow and any translucent tray precede the plastic, then the sleeve. The plastic writes no depth, so in another order the shadow would darken it or the shine would end up behind it.
 - **The paper and the sleeve are continuous** from the front to the spine and the back, as in a real case. The paper is matte, because all the shine comes from the sleeve. Its texture filter (anisotropy) is at the maximum, so that the print stays sharp from the side.
 - **The sleeve only draws reflections.** Its waves are a light effect, because with real relief the sleeve seemed to float. They disappear at the spine, where the film is tight. The brightness is limited so that it does not hide the cover: a high `ior` keeps the streaks of light on the front, and a low `specularIntensity` limits the glare from the side.
@@ -187,12 +187,13 @@ To see a real case locally, put `front.jpg`, `spine.jpg` and `back.jpg` in a fol
 
 ### 3D models
 
-PS4 and PS5 share one model, `public/models/blue-case.glb`, because the evidence shows no difference in shape or plastic between their cases. Only the paper margins and the print change. The file has four meshes at the same origin with identity transforms, and the loader caches their geometry. `models/blue-case/build.py` uses `models/case_geometry.py` to build the shell, disc, hub and tray. The shell joins its inner and outer skins through tiny openings in the closure groove. The tray is translucent.
+PS4 and PS5 share one model, `public/models/blue-case.glb`, because the evidence shows no difference in shape or plastic between their cases. Only the paper margins and the print change. The [PS3 case](ps3-case.md) uses `public/models/ps3-case.glb` for its stepped grip, upper guide and rounded shoulders. It leaves a clear band above the shorter sleeve. Each file has four meshes at the same origin with identity transforms, and the loader caches their geometry. The build scripts in `models/blue-case` and `models/ps3-case` use `models/case_geometry.py` to build the shell, disc, hub and tray. The shell joins its inner and outer skins through tiny openings in the closure groove. The tray is translucent.
 
-See the [PS4 evidence](ps4-case.md) and [PS5 evidence](ps5-case.md) before changing the model. From the project root, rebuild with Blender 5.3.1 on macOS and verify the exported file with Bun. Blender is only needed to regenerate the file.
+See the [PS3 evidence](ps3-case.md), [PS4 evidence](ps4-case.md) and [PS5 evidence](ps5-case.md) before changing the model. From the project root, rebuild with Blender 5.3.1 on macOS and verify the exported file with Bun. Blender is only needed to regenerate the file.
 
 ```sh
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P models/blue-case/build.py
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P models/ps3-case/build.py
 bun run check
 ```
 
