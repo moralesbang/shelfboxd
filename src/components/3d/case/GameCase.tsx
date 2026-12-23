@@ -17,48 +17,49 @@ import type { Group, Texture } from 'three'
 
 import type { Game } from '#/games/game'
 
+import { PAPER_HEIGHT } from './caseModels'
+import type { CaseModel, PrintedStrip } from './caseModels'
 import { paintPaper } from './casePaper'
 import { createWrapGeometry } from './caseWrap'
 import type { WrapSection } from './caseWrap'
 
-const MM_PER_UNIT = 100
-const CASE_WIDTH = 135 / MM_PER_UNIT
-export const CASE_HEIGHT = 170 / MM_PER_UNIT
-const CASE_DEPTH = 14 / MM_PER_UNIT
-const SPINE_RADIUS = 1.5 / MM_PER_UNIT
-
-const CASE_SIZE = {
-  width: CASE_WIDTH,
-  depth: CASE_DEPTH,
-  spineCornerRadius: SPINE_RADIUS,
-}
-
-const PLASTIC_COLOR = '#0f5cff'
-const PLASTIC_OPACITY_PER_SURFACE = 1 - Math.sqrt(1 - 0.4)
 const UNLIT_PAPER_COLOR = '#a8a8a8'
 const STREAKS_WITHOUT_GLARE = { ior: 2.333, specularIntensity: 0.15 }
 
 export const RENDER_ORDER = { floorShadow: 0, plastic: 1, sleeve: 2 }
 
-const PAPER = {
-  height: 1.62,
-  distanceFromCase: 0.001,
-  uncoveredAtOpening: 0.02,
-}
-const PAPER_GEOMETRIES = {
-  back: createWrapGeometry(CASE_SIZE, { ...PAPER, onlySection: 'back' }),
-  spine: createWrapGeometry(CASE_SIZE, { ...PAPER, onlySection: 'spine' }),
-  front: createWrapGeometry(CASE_SIZE, { ...PAPER, onlySection: 'front' }),
+function createWrap(model: CaseModel) {
+  const paper = {
+    height: PAPER_HEIGHT,
+    distanceFromCase: 0.001,
+    uncoveredAtOpening: model.paperOpening,
+  }
+  return {
+    print: {
+      back: createWrapGeometry(model, { ...paper, onlySection: 'back' }),
+      spine: createWrapGeometry(model, { ...paper, onlySection: 'spine' }),
+      front: createWrapGeometry(model, { ...paper, onlySection: 'front' }),
+    },
+    inside: createWrapGeometry(model, paper),
+    sleeve: createWrapGeometry(model, {
+      height: model.height - 0.02,
+      distanceFromCase: 0.004,
+      uncoveredAtOpening: 0.012,
+      reflectionRippleHeight: 0.0035,
+    }),
+  }
 }
 
-const UNPRINTED_PAPER_GEOMETRY = createWrapGeometry(CASE_SIZE, PAPER)
+type Wrap = ReturnType<typeof createWrap>
+const wraps = new WeakMap<CaseModel, Wrap>()
 
-const SLEEVE_GEOMETRY = createWrapGeometry(CASE_SIZE, {
-  height: 1.68,
-  distanceFromCase: 0.004,
-  uncoveredAtOpening: 0.012,
-  reflectionRippleHeight: 0.0035,
-})
+function wrapFor(model: CaseModel) {
+  const cached = wraps.get(model)
+  if (cached) return cached
+  const wrap = createWrap(model)
+  wraps.set(model, wrap)
+  return wrap
+}
 
 const INTRO_SCALE = 0.6
 const INTRO_TURN = -Math.PI
@@ -68,12 +69,14 @@ export type CasePaper =
   | { kind: 'drawn'; game: Game }
 
 type GameCaseProps = {
+  model: CaseModel
   paper: CasePaper
   skipMotion: boolean
   onLoad: () => void
 }
 
-export function GameCase({ paper, skipMotion, onLoad }: GameCaseProps) {
+export function GameCase({ model, paper, skipMotion, onLoad }: GameCaseProps) {
+  const wrap = wrapFor(model)
   const root = useRef<Group>(null)
   const intro = useRef(skipMotion ? 1 : 0)
 
@@ -88,20 +91,22 @@ export function GameCase({ paper, skipMotion, onLoad }: GameCaseProps) {
 
   return (
     <group ref={root}>
-      <CaseModel />
-      {paper.kind === 'scanned' ? (
-        <ScannedPaper coverDir={paper.coverDir} />
-      ) : (
-        <DrawnPaper game={paper.game} />
-      )}
-      <UnprintedPaperSide />
-      <PlasticSleeve />
+      <CaseBody model={model} />
+      <group position-y={model.height / 2 - model.paperTop - PAPER_HEIGHT / 2}>
+        {paper.kind === 'scanned' ? (
+          <ScannedPaper wrap={wrap} coverDir={paper.coverDir} />
+        ) : (
+          <DrawnPaper wrap={wrap} strip={model.strip} game={paper.game} />
+        )}
+        <UnprintedPaperSide wrap={wrap} />
+      </group>
+      <PlasticSleeve wrap={wrap} />
     </group>
   )
 }
 
-function CaseModel() {
-  const { nodes } = useGLTF('/models/ps5-case.glb', false, false)
+function CaseBody({ model }: { model: CaseModel }) {
+  const { nodes } = useGLTF(model.url, false, false)
   const { Shell, Disc, Hub, Tray } = nodes
   if (
     !(
@@ -111,7 +116,7 @@ function CaseModel() {
       Tray instanceof Mesh
     )
   ) {
-    throw new Error('Invalid PS5 case model')
+    throw new Error('Invalid case model')
   }
 
   return (
@@ -127,11 +132,9 @@ function CaseModel() {
       <mesh geometry={Tray.geometry} material={Tray.material} />
       <mesh geometry={Shell.geometry} renderOrder={RENDER_ORDER.plastic}>
         <meshPhysicalMaterial
-          color={PLASTIC_COLOR}
-          roughness={0.3}
+          {...model.plastic}
           clearcoat={1}
           transparent
-          opacity={PLASTIC_OPACITY_PER_SURFACE}
           side={DoubleSide}
           depthWrite={false}
         />
@@ -140,39 +143,53 @@ function CaseModel() {
   )
 }
 
-function ScannedPaper({ coverDir }: { coverDir: string }) {
+function ScannedPaper({ wrap, coverDir }: { wrap: Wrap; coverDir: string }) {
   const textures = useTexture({
     back: `${coverDir}/back.jpg`,
     spine: `${coverDir}/spine.jpg`,
     front: `${coverDir}/front.jpg`,
   })
-  return <PaperInsert textures={textures} />
+  return <PaperInsert wrap={wrap} textures={textures} />
 }
 
-function DrawnPaper({ game }: { game: Game }) {
+function DrawnPaper({
+  wrap,
+  strip,
+  game,
+}: {
+  wrap: Wrap
+  strip: PrintedStrip
+  game: Game
+}) {
   const cover = useLoader(ImageLoader, game.coverUrl)
   const textures = useMemo(() => {
-    const { back, spine, front } = paintPaper(game, cover)
+    const { back, spine, front } = paintPaper(game, cover, strip)
     return {
       back: new CanvasTexture(back),
       spine: new CanvasTexture(spine),
       front: new CanvasTexture(front),
     }
-  }, [game, cover])
+  }, [game, cover, strip])
 
   useEffect(
     () => () => Object.values(textures).forEach((texture) => texture.dispose()),
     [textures],
   )
 
-  return <PaperInsert textures={textures} />
+  return <PaperInsert wrap={wrap} textures={textures} />
 }
 
-function PaperInsert({ textures }: { textures: Record<WrapSection, Texture> }) {
+function PaperInsert({
+  wrap,
+  textures,
+}: {
+  wrap: Wrap
+  textures: Record<WrapSection, Texture>
+}) {
   const maxAnisotropy = useThree(({ gl }) => gl.capabilities.getMaxAnisotropy())
 
   return (['back', 'spine', 'front'] as const).map((section) => (
-    <mesh key={section} geometry={PAPER_GEOMETRIES[section]}>
+    <mesh key={section} geometry={wrap.print[section]}>
       <meshStandardMaterial
         map={textures[section]}
         map-colorSpace={SRGBColorSpace}
@@ -184,9 +201,9 @@ function PaperInsert({ textures }: { textures: Record<WrapSection, Texture> }) {
   ))
 }
 
-function UnprintedPaperSide() {
+function UnprintedPaperSide({ wrap }: { wrap: Wrap }) {
   return (
-    <mesh geometry={UNPRINTED_PAPER_GEOMETRY}>
+    <mesh geometry={wrap.inside}>
       <meshStandardMaterial
         color={UNLIT_PAPER_COLOR}
         roughness={1}
@@ -196,9 +213,9 @@ function UnprintedPaperSide() {
   )
 }
 
-function PlasticSleeve() {
+function PlasticSleeve({ wrap }: { wrap: Wrap }) {
   return (
-    <mesh geometry={SLEEVE_GEOMETRY} renderOrder={RENDER_ORDER.sleeve}>
+    <mesh geometry={wrap.sleeve} renderOrder={RENDER_ORDER.sleeve}>
       <meshPhysicalMaterial
         color="black"
         roughness={0.06}

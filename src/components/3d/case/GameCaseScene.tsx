@@ -11,7 +11,8 @@ import { MathUtils } from 'three'
 
 import type { Game } from '#/games/game'
 
-import { CASE_HEIGHT, GameCase, RENDER_ORDER } from './GameCase'
+import { caseFor } from './caseModels'
+import { GameCase, RENDER_ORDER } from './GameCase'
 import type { CasePaper } from './GameCase'
 
 const COVER_DIR = import.meta.env.VITE_COVER_DIR ?? '/covers/ember-hollow'
@@ -70,6 +71,7 @@ function FlatCover({ coverUrl, label }: { coverUrl: string; label: string }) {
 }
 
 function Scene3d({ game, label }: { game?: Game; label: string }) {
+  const model = caseFor(game?.supportedConsoles)
   const paper: CasePaper = game
     ? { kind: 'drawn', game }
     : { kind: 'scanned', coverDir: COVER_DIR }
@@ -102,14 +104,15 @@ function Scene3d({ game, label }: { game?: Game; label: string }) {
         <directionalLight position={[2, 3, -5]} intensity={0.85} />
         <Suspense fallback={null}>
           <GameCase
-            key={game?.coverUrl}
+            key={game?.externalId}
+            model={model}
             paper={paper}
             skipMotion={skipMotion}
             onLoad={() => setLoadedLabel(label)}
           />
         </Suspense>
         <ContactShadows
-          position={[0, -CASE_HEIGHT / 2 - 0.08, 0]}
+          position={[0, -model.height / 2 - 0.08, 0]}
           scale={6}
           far={2}
           blur={2.2}
@@ -120,7 +123,7 @@ function Scene3d({ game, label }: { game?: Game; label: string }) {
           <StudioSoftboxes />
           <SleeveStreakLights />
         </Environment>
-        <StartFromFront key={game?.coverUrl} controls={controls} />
+        <StartFromFront key={game?.externalId} controls={controls} />
         <OrbitControls
           ref={controls}
           enablePan={false}

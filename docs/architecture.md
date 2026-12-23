@@ -154,12 +154,12 @@ Everything that uses Three.js lives in `src/components/3d`, with one folder for 
 
 ## The 3D case
 
-One generic model serves every game: only the images on its faces change.
+The game page picks one [case](product.md#the-case) from the ordered definitions in `caseModels.ts`. Each definition supplies the model URL, dimensions in scene units, plastic, paper margins and print treatment. One unit is 100 mm.
 
-- **The GLB supplies the shell and interior.** Code wraps the shell with printed paper and a clear sleeve. The 1.5 mm spine radius in both files must agree.
+- **The GLB supplies the shell and interior.** Code wraps the shell with printed paper and a clear sleeve. Match the spine radius to the Blender script (1.5 mm). The wrap uses concentric curves offset by 0.1 mm for paper and 0.4 mm for film. Geometry is cached per definition on first use.
 - **The case is centered at the origin**, with the spine on the left (-x) and the front facing +z.
 - **The plastic uses simple transparency**, not the `transmission` effect of Three.js. That effect does not see the page background, and it dulls the blue. Each surface has about 0.225 opacity. Two surfaces give one wall about 0.4 opacity.
-- **Opaque paper and interior draw first.** Transparent objects follow in order: the shadow on the floor, the plastic and the sleeve. The plastic writes no depth, so in another order the shadow would darken it or the shine would end up behind it.
+- **Opaque paper and opaque parts draw first.** The floor shadow and any translucent tray precede the plastic, then the sleeve. The plastic writes no depth, so in another order the shadow would darken it or the shine would end up behind it.
 - **The paper and the sleeve are continuous** from the front to the spine and the back, as in a real case. The paper is matte, because all the shine comes from the sleeve. Its texture filter (anisotropy) is at the maximum, so that the print stays sharp from the side.
 - **The sleeve only draws reflections.** Its waves are a light effect, because with real relief the sleeve seemed to float. They disappear at the spine, where the film is tight. The brightness is limited so that it does not hide the cover: a high `ior` keeps the streaks of light on the front, and a low `specularIntensity` limits the glare from the side.
 - **The colors of the cover stay as they are.** The canvas is `flat`, which turns off the tone mapping of Three.js.
@@ -168,13 +168,14 @@ One generic model serves every game: only the images on its faces change.
 - **The case says when it is ready.** Once its model and images load, the scene becomes an image with the name of the game for screen readers, such as "Ember Hollow case". The flat cover has the same name, so the end-to-end tests wait for it in both.
 - **The scene runs only in the browser**, inside `ClientOnly`, so its code can use `window`.
 - **The case turns by itself slowly**, about 100 seconds per turn. It stops when someone moves it and continues 3 seconds later. It respects the reduced motion setting of the system.
-- **The front comes from IGDB.** Code draws the spine and the back on a 2D `<canvas>` that becomes a texture. The PS5 strip is also drawn, because IGDB covers have no platform logos.
+- **The front comes from IGDB.** Code draws the spine and the back on a 2D `<canvas>` that becomes a texture. The platform strip is also drawn, because IGDB covers have no platform logos.
 - **The cover is cropped**, mostly at the bottom, because it is taller than the front of the case and most titles are at the top.
 
 | File in `src/components/3d/case` | Contents |
 |---|---|
 | `GameCaseScene.tsx` | Scene, lights, camera and rotation |
 | `GameCase.tsx` | The case: plastic, paper and sleeve |
+| `caseModels.ts` | Model selection and console-specific settings |
 | `caseWrap.ts` | The shape that wraps the front, spine and back |
 | `casePaper.ts` | Draws the front, spine and back from the data of a game |
 
@@ -186,12 +187,12 @@ To see a real case locally, put `front.jpg`, `spine.jpg` and `back.jpg` in a fol
 
 ### 3D models
 
-The page loads `public/models/ps5-case.glb` from `/models/ps5-case.glb`. The four meshes share the same origin and have identity transforms. Each instance reuses the cached geometry. The shell connects its inner and outer surfaces through reliefs at the ends of the spine. The disc, hub and tray are opaque.
+PS4 and PS5 share one model, `public/models/blue-case.glb`, because the evidence shows no difference in shape or plastic between their cases. Only the paper margins and the print change. The file has four meshes at the same origin with identity transforms, and the loader caches their geometry. `models/blue-case/build.py` uses `models/case_geometry.py` to build the shell, disc, hub and tray. The shell joins its inner and outer skins through tiny openings in the closure groove. The tray is translucent.
 
-See [PS5 dimensions and evidence](ps5-case.md) before changing the model. From the project root, rebuild with Blender 5.3.1 on macOS and verify the exported asset with Bun. Blender is only needed to regenerate the file.
+See the [PS4 evidence](ps4-case.md) and [PS5 evidence](ps5-case.md) before changing the model. From the project root, rebuild with Blender 5.3.1 on macOS and verify the exported file with Bun. Blender is only needed to regenerate the file.
 
 ```sh
-/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P models/ps5-case/build.py
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P models/blue-case/build.py
 bun run check
 ```
 

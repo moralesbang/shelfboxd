@@ -23,7 +23,7 @@ The prototype is finished and published at [shelfboxd.up.railway.app](https://sh
 ## Phases
 
 - [x] **1. Prototype.** One case in 3D with a cover, which turns with the mouse.
-- [ ] **2. Real data from IGDB.** The first version works. The case still says "PS5" for every game, even if the game is not on that console.
+- [ ] **2. Real data from IGDB.** The first version works. PS4 and PS5 have their own cases. Earlier consoles still fall back to PS5.
 - [ ] **3. The shelf.** Its [open questions](product.md#open-questions) come first. Many cases on a shelf, the animation to take one out, a floating card with the game, and a shelf or room made with AI.
 - [ ] **4. Users and library.** The [rules for the first version](product.md#rules-for-the-first-version).
   - [x] The database schema and the accounts.
@@ -36,10 +36,11 @@ Later: books, with Open Library, and films, with TMDB.
 
 ## The case
 
-- [ ] **Cases of PS4, PS3, PS2 and PS1.** For each one, check the size and shape, the color of the plastic, the design of the front and spine, and the differences between regions. The app already knows the consoles of each game. The case still has to use them, so that it does not show one that does not exist. *Ghost of Tsushima*, for example, came out first on PS4, and the PS5 version is the Director's Cut.
-- [x] **A better shell.** The [PS5 case](ps5-case.md) uses a hollow Blender mesh with a continuous spine, tray, hub and disc. Paper and sleeve still follow the shell in code. Physical measurements of the mould would refine the estimated radii.
+- [x] **[PS4 case](ps4-case.md).** It shares the blue single-disc model with PS5, and has its own printed insert. The game page chooses the newest available model from the supported consoles.
+- [ ] **PS3, PS2 and PS1 cases.** Research dimensions, moulds, plastic, front and spine printing and regional variants for each. Until then, the page uses PS5 when none of the supported consoles has a model.
+- [x] **A better shell.** The [PS5 case](ps5-case.md) and the PS4 case use a hollow Blender mesh with a continuous spine, tray, hub and disc. Paper and sleeve still follow the shell in code. Physical measurements of the mould would refine the estimated radii.
 - [ ] **Compare images of the case.** Consider a separate GitHub job that compares images, so that a slow drawing does not block the rest.
-- [ ] **Provisional parts.** "PS5" is plain text and not the logo. The back only has the name and the summary in English. The page for a game that is not found has no design.
+- [ ] **Provisional parts.** Drawn PS4 and PS5 headers use plain text. The back only has the name and the summary in English. The page for a game that is not found has no design.
 - [ ] **Spine and back images.** Find a source, or keep drawing them. See the [research](research.md#spine-back-and-disc-images).
 
 **Left out for now: opening the case to see the disc** (decided on 2026-12-18). It works technically, but no source has good discs for most games. The test is only on the owner's computer, in `docs/GameCase-opening.tsx.local`.

@@ -1,68 +1,89 @@
 import type { Game } from '#/games/game'
 
+import { PAPER_HEIGHT } from './caseModels'
+import type { PrintedStrip } from './caseModels'
+
 const PIXELS_PER_MM = 15
-const HEIGHT = 162 * PIXELS_PER_MM
+const UNIT = 100 * PIXELS_PER_MM
+const HEIGHT = PAPER_HEIGHT * UNIT
 const FLAT_WIDTH = 132.9 * PIXELS_PER_MM
 const SPINE_WIDTH = 13.7 * PIXELS_PER_MM
 
-const BAND_HEIGHT = HEIGHT * 0.095
-const BAND_LINE = HEIGHT * 0.005
-const ART_TOP = BAND_HEIGHT + BAND_LINE
 const MARGIN = FLAT_WIDTH * 0.08
 
 const CROP_SHARE_FROM_TOP = 0.2
 
 const FONT = '"Helvetica Neue", Arial, sans-serif'
 
-export function paintPaper(game: Game, cover: HTMLImageElement) {
+export function paintPaper(
+  game: Game,
+  cover: HTMLImageElement,
+  strip: PrintedStrip,
+) {
   return {
     back: paintBack(game, cover),
-    spine: paintSpine(game, cover),
-    front: paintFront(cover),
+    spine: paintSpine(game, cover, strip),
+    front: paintFront(cover, strip),
   }
 }
 
-function paintFront(cover: HTMLImageElement) {
+function paintFront(cover: HTMLImageElement, strip: PrintedStrip) {
   const context = createContext(FLAT_WIDTH)
-  const artHeight = HEIGHT - ART_TOP
+  const bandHeight = strip.frontHeight * UNIT
+  const artTop = bandHeight + strip.lineHeight * UNIT
+  const artHeight = HEIGHT - artTop
   const scale = Math.max(FLAT_WIDTH / cover.width, artHeight / cover.height)
   const width = cover.width * scale
   const height = cover.height * scale
   context.drawImage(
     cover,
     (FLAT_WIDTH - width) / 2,
-    ART_TOP + (artHeight - height) * CROP_SHARE_FROM_TOP,
+    artTop + (artHeight - height) * CROP_SHARE_FROM_TOP,
     width,
     height,
   )
-  paintBand(context, FLAT_WIDTH)
-  context.font = `700 ${BAND_HEIGHT * 0.6}px ${FONT}`
-  context.fillText('PS5', MARGIN / 2, BAND_HEIGHT / 2)
+  paintBand(context, FLAT_WIDTH, bandHeight, strip)
+  context.font = `700 ${bandHeight * 0.6}px ${FONT}`
+  context.fillText(strip.text, MARGIN / 2, bandHeight / 2)
   return context.canvas
 }
 
-function paintSpine(game: Game, cover: HTMLImageElement) {
+function paintSpine(game: Game, cover: HTMLImageElement, strip: PrintedStrip) {
   const context = createContext(SPINE_WIDTH)
   paintDarkenedAverageColor(context, cover)
-  paintBand(context, SPINE_WIDTH)
+  const bandHeight = strip.spineHeight * UNIT
+  paintBand(context, SPINE_WIDTH, bandHeight, strip)
   context.textAlign = 'center'
-  context.font = `700 ${SPINE_WIDTH * 0.38}px ${FONT}`
-  context.fillText('PS5', SPINE_WIDTH / 2, BAND_HEIGHT / 2)
-
-  paintTitleFromTopToBottom(context, game.name)
+  if (strip.vertical) {
+    context.save()
+    context.translate(SPINE_WIDTH / 2, bandHeight / 2)
+    context.rotate(Math.PI / 2)
+    context.font = `700 ${SPINE_WIDTH * 0.68}px ${FONT}`
+    context.fillText(strip.text, 0, 0)
+    context.restore()
+  } else {
+    context.font = `700 ${SPINE_WIDTH * 0.38}px ${FONT}`
+    context.fillText(strip.text, SPINE_WIDTH / 2, bandHeight / 2)
+  }
+  paintTitleFromTopToBottom(
+    context,
+    game.name,
+    bandHeight + strip.lineHeight * UNIT,
+  )
   return context.canvas
 }
 
 function paintTitleFromTopToBottom(
   context: CanvasRenderingContext2D,
   title: string,
+  artTop: number,
 ) {
-  context.translate(SPINE_WIDTH / 2, ART_TOP + MARGIN / 2)
+  context.translate(SPINE_WIDTH / 2, artTop + MARGIN / 2)
   context.rotate(Math.PI / 2)
   context.textAlign = 'left'
   context.fillStyle = 'white'
   context.font = `700 ${SPINE_WIDTH * 0.5}px ${FONT}`
-  const squeezeToWidth = HEIGHT - ART_TOP - MARGIN
+  const squeezeToWidth = HEIGHT - artTop - MARGIN
   context.fillText(title, 0, 0, squeezeToWidth)
 }
 
@@ -98,12 +119,23 @@ function createContext(width: number) {
   return context
 }
 
-function paintBand(context: CanvasRenderingContext2D, width: number) {
-  context.fillStyle = 'white'
-  context.fillRect(0, 0, width, BAND_HEIGHT)
-  context.fillStyle = '#0a3f94'
-  context.fillRect(0, BAND_HEIGHT, width, BAND_LINE)
-  context.fillStyle = 'black'
+function paintBand(
+  context: CanvasRenderingContext2D,
+  width: number,
+  bandHeight: number,
+  strip: PrintedStrip,
+) {
+  context.fillStyle = strip.background
+  if (strip.gradientEnd && width === FLAT_WIDTH) {
+    const gradient = context.createLinearGradient(0, 0, width, 0)
+    gradient.addColorStop(0, strip.background)
+    gradient.addColorStop(1, strip.gradientEnd)
+    context.fillStyle = gradient
+  }
+  context.fillRect(0, 0, width, bandHeight)
+  context.fillStyle = strip.line
+  context.fillRect(0, bandHeight, width, strip.lineHeight * UNIT)
+  context.fillStyle = strip.ink
 }
 
 function paintDarkenedAverageColor(
