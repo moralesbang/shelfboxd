@@ -1,6 +1,6 @@
 # Closed PS5 single-disc case
 
-All lengths are in mm. Sources checked **2026-12-23 UTC** throughout. Today means the three-box prototype. Model values are design targets. Unknown margins mean there is no defensible tolerance. A photo supports appearance only unless the method below says otherwise.
+PS5 and PS4 [share one model](ps4-case.md#visible-differences-from-ps5). All lengths are in mm. Sources checked **2026-12-23 UTC** throughout. Today means the three-box prototype. Model values are design targets. Unknown margins mean there is no defensible tolerance. A photo supports appearance only unless the method below says otherwise.
 
 ## Evidence
 
@@ -54,20 +54,20 @@ For the front outline only, scale each photo to 360 × 480 and map the projected
 |---|---|---|---|---|---|---|---|
 | wall | thin moulding, gauge unknown | unknown [W] | unknown | solid | 1 uniform nominal for stiffness and clearance | Shell | Shell edge incidence and bounds |
 | spine-joint | two flexible folds beside narrow web | estimated [A] [H] | unknown | 3 wide separate box | continuous closed curve, omit flex lines under print | Shell | Connectivity test and spine views |
-| spine-ends | web stops short of rims | estimated [H] [A] | unknown | solid | small relief slots near fold at both ends to join skins | Shell | Corner renders |
+| spine-ends | web stops short of rims | estimated [H] [A] | unknown | solid | 0.06 square joins hidden in the closure groove at x=45 | Shell | High spine view |
 | closure | line between halves, depth unknown | estimated [E] [F] [T] | unknown | two rounded lips | 0.15 shallow recess at z=0 fading before spine | Shell | Top and opening, faint |
 | thumb | central recess on opening | estimated [A] [B] [P] | unknown | none | smooth 0.6 inset over 70 height, preserve wrap clearance | Shell | Opening and script profile |
-| latches | paired catches near ends | estimated [A] [B] | unknown | none | short blocks at y ±60, omit snap mechanism | Tray | Opening crop |
+| latches | paired catches near ends | estimated [A] [B] | unknown | none | thin hooked catches at y ±60, omit snap mechanism | Tray | High opening view |
 | ribs | reinforced rims and straight leaflet guides | estimated [A] [H] | unknown | none | two slim rails behind lid, omit small gussets | Tray | Bare front render |
 
 ## Interior
 
 | ID | Real case | Evidence | Margin | Today | Model | Where | Checked |
 |---|---|---|---|---|---|---|---|
-| well | right circular ridge with access dips, four arcs on alternate mould | estimated [A] [B] [C] | unknown | empty | near-continuous ring radii 61–63 with lowered grips | Tray | Bare front and opening |
-| hub | radial slits and raised central release | estimated [A] [B] [H] | unknown | none | segmented 7.3 radius core with support below hole, omit moving tabs | Hub | Opening crop |
+| well | right circular ridge with access dips, four arcs on alternate mould | estimated [A] [B] [C] | unknown | empty | ring radii 61–63 with four diagonal dips | Tray | Bare front and opening |
+| hub | radial slits and raised central release | estimated [A] [B] [H] | unknown | none | three-sector 7.3 radius core with support below hole, omit moving tabs | Hub | Opening crop |
 | disc-position | near center of right panel | estimated [H] [L] | unknown | none | (1.5,0,−2), parallel to cover, leave room for hub | Disc | GLB bounds and front render |
-| leaflet | two clips inside left panel | published [G], estimated [H] [P] | unknown | none | two simplified tabs on lid, no booklet | Tray | Bare front render |
+| leaflet | two clips inside left panel | published [G], estimated [H] [P] | unknown | none | two thin open loops on lid, no booklet | Tray | Bare front render |
 | closed-view | paper blocks broad faces, depth visibility unknown | unknown [D] [E] | unknown | empty | rim and hub glimpsed near grazing angles, clips mostly hidden | Tray, Hub | Opening crop and top view |
 
 ## Disc
@@ -83,24 +83,24 @@ For the front outline only, scale each photo to 360 × 480 and map the projected
 
 | ID | Real case | Evidence | Margin | Today | Model | Where | Checked |
 |---|---|---|---|---|---|---|---|
-| resin | blue PP on replacement, original resin unknown | published [S], estimated [A] | unknown | #0f5cff | retain tint | PLASTIC_COLOR | Front and back comparison |
-| clarity | translucent, transmission unknown | estimated [A] [C] | unknown | 0.4 per face | start at 0.225 per surface to give 0.4 across two | PLASTIC_OPACITY_PER_SURFACE | Opening and top comparison |
+| resin | blue PP on replacement, original resin unknown | published [S], estimated [A] | unknown | #0f5cff | retain tint | blueCase.plastic.color | Front and back comparison |
+| clarity | translucent, transmission unknown | estimated [A] [C] | unknown | 0.4 per face | start at 0.225 per surface to give 0.4 across two | blueCase.plastic.opacity | Opening and top comparison |
 | finish | bright rim highlights, grain unknown | estimated [A] [W] | unknown | roughness 0.3 | keep clearcoat, omit unconfirmed texture and mould marks | Shell | Spine reflections |
 
 ## Paper and sleeve
 
 | ID | Real case | Evidence | Margin | Today | Model | Where | Checked |
 |---|---|---|---|---|---|---|---|
-| paper-trim | top ≈3–4, other margins unknown | estimated [D] [V] | ±1.5 top | 162 high | keep 4 above and below, 2 at opening both faces | PAPER | Front, back and Astro Bot |
+| paper-trim | top ≈3–4, other margins unknown | estimated [D] [V] | ±1.5 top | 162 high | keep 4 above and below, 2 at opening both faces | createWrap | Front, back and Astro Bot |
 | paper-fold | continuous around spine, gap unknown | estimated [F] [H] | unknown | 0.1 offset | 0.1 offset, 1.6 radius for clearance | createWrapGeometry | Spine views and offset formula |
-| sleeve-trim | clear pocket, margins unknown | published [G], unknown [W] | unknown | 168 high | keep 1 above and below, 1.2 at opening | SLEEVE_GEOMETRY | Front and opening views |
+| sleeve-trim | clear pocket, margins unknown | published [G], unknown [W] | unknown | 168 high | keep 1 above and below, 1.2 at opening | createWrap | Front and opening views |
 | sleeve-fold | glossy tight wrap, gap unknown | estimated [F] [D] | unknown | 0.4 offset | 0.4 offset, 1.9 radius, keep optical ripples | createWrapGeometry | High spine and offset formula |
 
 ## Reproduction and limits
 
-Follow the [Blender rebuild steps](architecture.md#3d-models). The uncompressed export has 19,820 triangles and 413,976 bytes. Two rebuilds produced identical files. Reviewed seven paired browser views and separate bare-model renders including four corner details. The opening view shows the hub and disc most clearly. The blue varies with the opaque objects behind it. These are visual checks, with no calibrated colour match or independent physical verification of the radii.
+Follow the [Blender rebuild steps](architecture.md#3d-models). The [PS4 document](ps4-case.md#reproduction-and-limits) has the size of the shared file. Reviewed seven paired browser views and separate bare-model renders including four corner details. The opening view shows the hub and disc most clearly. The blue varies with the opaque objects behind it. These are visual checks, with no calibrated colour match or independent physical verification of the radii.
 
-The two 2 × 8 reliefs approximate the ends of the fold. The seam is 0.7 wide. The ring drops 2.4 at four grip points. Eight rigid sectors approximate the release. Block catches and open rectangular tabs replace spring hardware. The simplified lid guides, tray and clips share a single opaque material, which makes the tabs stand out at the opening. The sleeve has no weld geometry. The offsets describe the nominal faces and spine, with extra air over recessed details. No opening motion, branding, booklet, disc artwork or fine surface grain.
+The seam is 0.7 wide. The ring drops 2.4 at four grip points. Three rigid sectors approximate the release. Thin catches and open loops replace spring hardware. The lid guides, tray and clips share a single translucent material, so they stay subtle at the opening. The sleeve has no weld geometry. The offsets describe the nominal faces and spine, with extra air over recessed details. No opening motion, branding, booklet, disc artwork or fine surface grain.
 
 ## Open questions
 

@@ -3,6 +3,7 @@ import type { Mock } from 'bun:test'
 
 import type { Game } from '#/games/game'
 
+import { caseFor } from './caseModels'
 import { paintPaper } from './casePaper'
 
 const WIDTH_OF_A_LETTER = 50
@@ -100,6 +101,9 @@ function createFakeCanvas() {
     drawImage: vi.fn(),
     fillRect: vi.fn(),
     fillText: vi.fn(),
+    save: vi.fn(),
+    restore: vi.fn(),
+    createLinearGradient: () => ({ addColorStop: vi.fn() }),
     translate: vi.fn(),
     rotate: vi.fn(),
     measureText: (text: string) => ({ width: text.length * WIDTH_OF_A_LETTER }),
@@ -110,7 +114,11 @@ function createFakeCanvas() {
 
 function paint(game: Game, size = { width: 600, height: 900 }) {
   const cover: HTMLImageElement = Object.assign(Object.create(null), size)
-  const { front, spine, back } = paintPaper(game, cover)
+  const { front, spine, back } = paintPaper(
+    game,
+    cover,
+    caseFor(game.supportedConsoles).strip,
+  )
   return {
     front: contextOf(front),
     spine: contextOf(spine),
@@ -136,3 +144,13 @@ function callOf<Call>(
 function textOf({ fillText }: FakeContext) {
   return fillText.mock.calls.map(([line]) => line).join(' ')
 }
+
+test('Bloodborne says PS4 on the front and spine', () => {
+  const { front, spine } = paint({
+    ...GAME,
+    name: 'Bloodborne',
+    supportedConsoles: ['ps4'],
+  })
+  expect(textOf(front)).toBe('PS4')
+  expect(textOf(spine)).toBe('PS4 Bloodborne')
+})

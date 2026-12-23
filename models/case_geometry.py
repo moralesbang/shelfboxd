@@ -1,5 +1,4 @@
 from math import cos, sin, pi, sqrt
-from pathlib import Path
 
 import bpy
 import bmesh
@@ -10,8 +9,6 @@ WALL = 1
 SPINE, OPENING, LIP = 1.5, 0.8, 0.6
 INNER_SPINE, INNER_LIP = 0.5, 0.25
 LEFT, RIGHT = 2.5, 3.5
-RELIEF = (-63, -61)
-RELIEF_HALF_DEPTH = 4
 SEAM, SEAM_HALF_WIDTH = 0.15, 0.35
 GRIP, GRIP_HEIGHT = 0.6, 70
 CENTER, DISC_Z = 1.5, -2
@@ -21,17 +18,8 @@ BASE = -DEPTH / 2 + WALL
 RING_TOP, DIP = -0.8, 2.4
 HUB_RADIUS, SUPPORT, HUB_TOP = 7.3, 12, 1
 HUB_BORE, TAB_INNER, TAB_BEVEL = 3, 4, 0.5
-TAB_COUNT, TAB_GAP = 8, 0.08
-TAB_ANGLE = 2*pi / TAB_COUNT
-SEAM_START = -56
-LATCH_CENTER, LATCH_SIZE = (65, 60, -3), (2, 6, 6)
-GUIDE_CENTER, GUIDE_SIZE = (0, 78, 4.5), (114, 1, 3)
-CLIP_Y, CLIP_OFFSET = 58, 5
-CLIP_ROOT, ROOT_SIZE = (62, CLIP_Y, 4), (2, 14, 4)
-CLIP_TIP, TIP_SIZE = (46, CLIP_Y, 2.5), (2, 14, 1)
-CLIP_ARM_X, CLIP_ARM_Z, ARM_SIZE = 54, 2.5, (14, 4, 1)
-STEPS, SIDES = 10, 160
-OUTPUT = Path(__file__).resolve().parents[2] / "public/models/ps5-case.glb"
+SEAM_START, SEAM_END = -56, -61
+STEPS, SIDES, GRIP_STEPS = 10, 160, 16
 
 
 class Part:
@@ -93,14 +81,16 @@ class Part:
         shader.inputs["Base Color"].default_value = color
         shader.inputs["Alpha"].default_value = color[3]
         shader.inputs["Roughness"].default_value = 0.3
+        if name == "Tray" and color[3] < 1:
+            material.surface_render_method = "BLENDED"
         mesh.materials.append(material)
 
 
-def skin(part, inner):
+def skin(part, inner, relief, half_depth):
     wall = WALL if inner else 0
     depth = DEPTH / 2 - wall
     radii = (INNER_SPINE, INNER_LIP, INNER_LIP) if inner else (SPINE, OPENING, LIP)
-    levels = {0, SEAM_HALF_WIDTH, RELIEF_HALF_DEPTH, depth}
+    levels = {0, SEAM_HALF_WIDTH, half_depth, depth}
     for radius in radii:
         levels.update(round(depth - radius * (1 - sin(i*pi/(2*STEPS))), 6)
                       for i in range(STEPS))
@@ -125,20 +115,20 @@ def skin(part, inner):
                 theta = (quadrant + i/STEPS)*pi/2
                 points.append((x + rx*cos(theta), y + ry*sin(theta), z))
             if quadrant in (0, 2):
-                points.append((SEAM_START, sy*(HEIGHT/2-wall-lip-seam), z))
-                slots.append(len(points))
-                points.extend((xx, sy*(HEIGHT/2-wall-lip), z) for xx in reversed(RELIEF))
-                if quadrant == 2:
-                    points[-3:] = points[-3:][::-1]
-                    slots[-1] -= 1
+                rim = HEIGHT/2 - wall - lip
+                landmarks = sorted({SEAM_START, SEAM_END, *relief}, reverse=sy > 0)
+                slots.append(len(points) + landmarks.index(max(relief) if sy > 0 else min(relief)))
+                for xx in landmarks:
+                    height = rim - seam if xx >= SEAM_START else rim
+                    points.append((xx, sy*height, z))
             if quadrant == 3:
-                for i in range(17):
-                    yy = GRIP_HEIGHT * (i/16 - 0.5)
+                for i in range(GRIP_STEPS + 1):
+                    yy = GRIP_HEIGHT * (i/GRIP_STEPS - 0.5)
                     points.append((x + rx - GRIP*cos(pi*yy/GRIP_HEIGHT)**2, yy, z))
         current = part.loop(points)
         if previous is None:
             part.faces.append(current[::-1])
-        elif -RELIEF_HALF_DEPTH < z <= RELIEF_HALF_DEPTH:
+        elif -half_depth < z <= half_depth:
             part.join(previous, current, slots)
             for hole, k in zip(holes, slots):
                 if not hole:
@@ -152,41 +142,38 @@ def skin(part, inner):
     return holes
 
 
-def ridge(angle):
-    return RING_TOP - DIP * max(0, cos(4*angle))**4
+def build(output, relief, half_depth, tab_count, tab_gap, grip_phase, add_details, tray_alpha):
+    def ridge(angle):
+        return RING_TOP - DIP * max(0, cos(4*angle + grip_phase))**4
 
+    tab_angle = 2*pi / tab_count
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    blue = (0.005, 0.107, 1, 1)
+    shell = Part()
+    for outside, inside in zip(skin(shell, False, relief, half_depth),
+                               skin(shell, True, relief, half_depth)):
+        shell.join(outside, inside)
+    shell.finish("Shell", (*blue[:3], 0.225), True)
 
-bpy.ops.wm.read_factory_settings(use_empty=True)
-blue = (0.005, 0.107, 1, 1)
-shell = Part()
-for outside, inside in zip(skin(shell, False), skin(shell, True)):
-    shell.join(outside, inside)
-shell.finish("Shell", (*blue[:3], 0.225), True)
+    disc = Part()
+    low = DISC_Z - THICKNESS/2
+    high = DISC_Z + THICKNESS/2
+    disc.lathe([(BORE, low), (DISC_RADIUS-BEVEL, low), (DISC_RADIUS, low+BEVEL),
+                (DISC_RADIUS, high-BEVEL), (DISC_RADIUS-BEVEL, high), (BORE, high)])
+    disc.finish("Disc", (0.52, 0.56, 0.62, 1), True)
 
-disc = Part()
-low = DISC_Z - THICKNESS/2
-high = DISC_Z + THICKNESS/2
-disc.lathe([(BORE, low), (DISC_RADIUS-BEVEL, low), (DISC_RADIUS, low+BEVEL),
-            (DISC_RADIUS, high-BEVEL), (DISC_RADIUS-BEVEL, high), (BORE, high)])
-disc.finish("Disc", (0.52, 0.56, 0.62, 1), True)
+    hub = Part()
+    hub.lathe([(HUB_BORE, BASE), (SUPPORT, BASE), (SUPPORT, low), (HUB_BORE, low)], 64)
+    for i in range(tab_count):
+        hub.lathe([(TAB_INNER, low), (HUB_RADIUS, low), (HUB_RADIUS, HUB_TOP-TAB_BEVEL),
+                   (HUB_RADIUS-TAB_BEVEL, HUB_TOP), (TAB_INNER, HUB_TOP)],
+                  8, i*tab_angle, tab_angle-tab_gap)
+    hub.finish("Hub", blue, True)
 
-hub = Part()
-hub.lathe([(HUB_BORE, BASE), (SUPPORT, BASE), (SUPPORT, low), (HUB_BORE, low)], 64)
-for i in range(TAB_COUNT):
-    hub.lathe([(TAB_INNER, low), (HUB_RADIUS, low), (HUB_RADIUS, HUB_TOP-TAB_BEVEL),
-               (HUB_RADIUS-TAB_BEVEL, HUB_TOP), (TAB_INNER, HUB_TOP)],
-              8, i*TAB_ANGLE, TAB_ANGLE-TAB_GAP)
-hub.finish("Hub", blue, True)
+    tray = Part()
+    tray.lathe([(RING_IN, BASE), (RING_OUT, BASE), (RING_OUT, ridge), (RING_IN, ridge)])
+    add_details(tray)
+    tray.finish("Tray", (0.012, 0.09, 0.52, tray_alpha), True)
 
-tray = Part()
-tray.lathe([(RING_IN, BASE), (RING_OUT, BASE), (RING_OUT, ridge), (RING_IN, ridge)])
-for side in (-1, 1):
-    for (x, y, z), size in ((LATCH_CENTER, LATCH_SIZE), (GUIDE_CENTER, GUIDE_SIZE),
-                            (CLIP_ROOT, ROOT_SIZE), (CLIP_TIP, TIP_SIZE)):
-        tray.box(x, side*y, z, *size)
-    for offset in (-CLIP_OFFSET, CLIP_OFFSET):
-        tray.box(CLIP_ARM_X, side*CLIP_Y + offset, CLIP_ARM_Z, *ARM_SIZE)
-tray.finish("Tray", (0.012, 0.09, 0.52, 1), True)
-
-bpy.ops.export_scene.gltf(filepath=str(OUTPUT), export_format="GLB", export_yup=True,
-                          export_texcoords=False, export_cameras=False, export_lights=False)
+    bpy.ops.export_scene.gltf(filepath=str(output), export_format="GLB", export_yup=True,
+                              export_texcoords=False, export_cameras=False, export_lights=False)
