@@ -1,6 +1,6 @@
 # Plan
 
-The prototype is finished and published at [shelfboxd.up.railway.app](https://shelfboxd.up.railway.app). It shows a PS5 case in 3D that people can turn, with real games from IGDB and a minimal search. Next come the foundations of the first version.
+The prototype is finished and published at [shelfboxd.up.railway.app](https://shelfboxd.up.railway.app). It shows a PS5 case in 3D that people can turn, with real games from IGDB and a minimal search. The first version has its database schema and its accounts, which are not in production yet. The server can also log a game and return it to the wishlist, but the interface does not use it yet. Next comes the rest of the library.
 
 ## Next steps
 
@@ -25,16 +25,20 @@ The prototype is finished and published at [shelfboxd.up.railway.app](https://sh
 - [x] **1. Prototype.** One case in 3D with a cover, which turns with the mouse.
 - [ ] **2. Real data from IGDB.** The first version works. The case still says "PS5" for every game, even if the game is not on that console.
 - [ ] **3. The shelf.** Its [open questions](product.md#open-questions) come first. Many cases on a shelf, the animation to take one out, a floating card with the game, and a shelf or room made with AI.
-- [ ] **4. Users and library.** Accounts, the database, and the [rules for the first version](product.md#rules-for-the-first-version).
+- [ ] **4. Users and library.** The [rules for the first version](product.md#rules-for-the-first-version).
+  - [x] The database schema and the accounts.
+  - [x] The server functions that log a game and return it to the wishlist.
+  - [ ] The other server functions of the library and its interface. See the [next steps](#next-steps).
+  - [ ] The accounts and the database in production. See the [foundations](#foundations).
 - [ ] **5. Social.** The public profile with its shelf, reviews and comments.
 
 Later: books, with Open Library, and films, with TMDB.
 
 ## The case
 
-- [ ] **Cases of PS4, PS3, PS2 and PS1.** For each one, check the size and shape, the color of the plastic, the design of the front and spine, and the differences between regions. The app also has to know the consoles of each game, so that it does not show a case that does not exist. *Ghost of Tsushima*, for example, came out first on PS4, and the PS5 version is the Director's Cut.
-- [ ] **A better shell.** The current one stays for now, because it is a prototype (decided on 2026-12-19). Its 3D model will be made with AI, with a tool still to be chosen. It should keep what works today: the size, the continuous paper and sleeve, the translucent plastic and the reflections.
-- [ ] **Compare images of the case.** When the new shell exists, consider a separate GitHub job that compares images, so that a slow drawing does not block the rest.
+- [ ] **Cases of PS4, PS3, PS2 and PS1.** For each one, check the size and shape, the color of the plastic, the design of the front and spine, and the differences between regions. The app already knows the consoles of each game. The case still has to use them, so that it does not show one that does not exist. *Ghost of Tsushima*, for example, came out first on PS4, and the PS5 version is the Director's Cut.
+- [x] **A better shell.** The [PS5 case](ps5-case.md) uses a hollow Blender mesh with a continuous spine, tray, hub and disc. Paper and sleeve still follow the shell in code. Physical measurements of the mould would refine the estimated radii.
+- [ ] **Compare images of the case.** Consider a separate GitHub job that compares images, so that a slow drawing does not block the rest.
 - [ ] **Provisional parts.** "PS5" is plain text and not the logo. The back only has the name and the summary in English. The page for a game that is not found has no design.
 - [ ] **Spine and back images.** Find a source, or keep drawing them. See the [research](research.md#spine-back-and-disc-images).
 
@@ -52,7 +56,7 @@ The goal is a fast workflow that runs the end-to-end tests only when they are re
   - A deny rule in `.claude/settings.json`. It always blocks, but does not say what to do instead.
   - A `PreToolUse` hook that exits with 2 and explains what to do. [Pull request 28](https://github.com/moralesbang/shelfboxd/pull/28) has a version that works, closed without merging. Its limit: the agent adds `E2E_REQUESTED_BY_OWNER=1` to the command when the owner asks for the tests, but nothing stops it from adding it without being asked. It prevents a slow run by mistake, not one on purpose.
 - [ ] Decide whether GitHub needs them on every pull request, or can skip them when a change cannot affect the app, such as one that only touches `docs/`. `main` requires the job to pass, so the skip must still report a result.
-- [ ] Measure how long they take locally and on GitHub, and whether a small group of them is enough for most changes.
+- [ ] Measure how long they take locally and on GitHub, and whether a small group of them is enough for most changes. As a reference, two successful runs on `main` on 2026-12-22 took 1m14s and 1m36s for the whole workflow, not only these tests.
 
 ## Low priority
 
