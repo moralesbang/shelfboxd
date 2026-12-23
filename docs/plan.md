@@ -37,8 +37,8 @@ Later: books, with Open Library, and films, with TMDB.
 ## The case
 
 - [ ] **Cases of PS4, PS3, PS2 and PS1.** For each one, check the size and shape, the color of the plastic, the design of the front and spine, and the differences between regions. The app already knows the consoles of each game. The case still has to use them, so that it does not show one that does not exist. *Ghost of Tsushima*, for example, came out first on PS4, and the PS5 version is the Director's Cut.
-- [ ] **A better shell.** The current one stays for now, because it is a prototype (decided on 2026-12-19). Its 3D model will be made with AI, with a tool still to be chosen. It should keep what works today: the size, the continuous paper and sleeve, the translucent plastic and the reflections.
-- [ ] **Compare images of the case.** When the new shell exists, consider a separate GitHub job that compares images, so that a slow drawing does not block the rest.
+- [x] **A better shell.** The [PS5 case](ps5-case.md) uses a hollow Blender mesh with a continuous spine, tray, hub and disc. Paper and sleeve still follow the shell in code. Physical measurements of the mould would refine the estimated radii.
+- [ ] **Compare images of the case.** Consider a separate GitHub job that compares images, so that a slow drawing does not block the rest.
 - [ ] **Provisional parts.** "PS5" is plain text and not the logo. The back only has the name and the summary in English. The page for a game that is not found has no design.
 - [ ] **Spine and back images.** Find a source, or keep drawing them. See the [research](research.md#spine-back-and-disc-images).
 

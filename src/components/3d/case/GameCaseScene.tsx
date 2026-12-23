@@ -97,9 +97,9 @@ function Scene3d({ game, label }: { game?: Game; label: string }) {
       {...(loadedLabel === label && { role: 'img', 'aria-label': label })}
     >
       <Canvas flat camera={{ position: [-1.5, 0.6, 3.7], fov: 40 }}>
-        <ambientLight intensity={0.8} />
-        <directionalLight position={[-2, 3, 5]} intensity={1.2} />
-        <directionalLight position={[2, 3, -5]} intensity={1.2} />
+        <ambientLight intensity={0.55} />
+        <directionalLight position={[-2, 3, 5]} intensity={0.85} />
+        <directionalLight position={[2, 3, -5]} intensity={0.85} />
         <Suspense fallback={null}>
           <GameCase
             key={game?.coverUrl}
@@ -149,10 +149,10 @@ function StartFromFront({ controls }: StartFromFrontProps) {
 function StudioSoftboxes() {
   return (
     <>
-      <Lightformer position={[0, 5, 2]} scale={[6, 2, 1]} intensity={2} />
-      <Lightformer position={[-5, 1, 2]} scale={[1.5, 5, 1]} intensity={3} />
-      <Lightformer position={[5, 1, 1]} scale={[1, 5, 1]} intensity={2} />
-      <Lightformer position={[0, 1, -5]} scale={[5, 3, 1]} intensity={1.5} />
+      <Lightformer position={[0, 5, 2]} scale={[6, 2, 1]} intensity={1.4} />
+      <Lightformer position={[-5, 1, 2]} scale={[1.5, 5, 1]} intensity={2.1} />
+      <Lightformer position={[5, 1, 1]} scale={[1, 5, 1]} intensity={1.4} />
+      <Lightformer position={[0, 1, -5]} scale={[5, 3, 1]} intensity={1.05} />
     </>
   )
 }
@@ -167,7 +167,7 @@ function SleeveStreakLights() {
         STRIP_DISTANCE * Math.cos(MathUtils.degToRad(degreesFromFront)),
       ]}
       scale={[width, 9, 1]}
-      intensity={5.5}
+      intensity={3.5}
     />
   ))
 }

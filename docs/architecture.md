@@ -156,16 +156,16 @@ Everything that uses Three.js lives in `src/components/3d`, with one folder for 
 
 One generic model serves every game: only the images on its faces change.
 
-- **Code draws the case**, without a GLB model: translucent blue plastic, printed paper and a clear plastic sleeve.
+- **The GLB supplies the shell and interior.** Code wraps the shell with printed paper and a clear sleeve. The 1.5 mm spine radius in both files must agree.
 - **The case is centered at the origin**, with the spine on the left (-x) and the front facing +z.
-- **The plastic uses simple transparency**, not the `transmission` effect of Three.js. That effect does not see the page background, and it dulls the blue. The opacity is low, because each wall that you look through adds its own layer of blue.
-- **The drawing order is fixed**: the shadow on the floor, the plastic and the sleeve. The plastic writes no depth, so in another order the shadow would darken it or the shine would end up behind it.
+- **The plastic uses simple transparency**, not the `transmission` effect of Three.js. That effect does not see the page background, and it dulls the blue. Each surface has about 0.225 opacity. Two surfaces give one wall about 0.4 opacity.
+- **Opaque paper and interior draw first.** Transparent objects follow in order: the shadow on the floor, the plastic and the sleeve. The plastic writes no depth, so in another order the shadow would darken it or the shine would end up behind it.
 - **The paper and the sleeve are continuous** from the front to the spine and the back, as in a real case. The paper is matte, because all the shine comes from the sleeve. Its texture filter (anisotropy) is at the maximum, so that the print stays sharp from the side.
 - **The sleeve only draws reflections.** Its waves are a light effect, because with real relief the sleeve seemed to float. They disappear at the spine, where the film is tight. The brightness is limited so that it does not hide the cover: a high `ior` keeps the streaks of light on the front, and a low `specularIntensity` limits the glare from the side.
 - **The colors of the cover stay as they are.** The canvas is `flat`, which turns off the tone mapping of Three.js.
 - **A new game gets a new case**, through its `key`, so the entrance animation plays again.
 - **Without WebGL, the page shows the flat cover** and everything else works. `GameCaseScene` checks it once, before it draws. Some browsers, computers and privacy settings turn WebGL off.
-- **The case says when it is ready.** Once its images load, the scene becomes an image with the name of the game for screen readers, such as "Ember Hollow case". The flat cover has the same name, so the end-to-end tests wait for it in both.
+- **The case says when it is ready.** Once its model and images load, the scene becomes an image with the name of the game for screen readers, such as "Ember Hollow case". The flat cover has the same name, so the end-to-end tests wait for it in both.
 - **The scene runs only in the browser**, inside `ClientOnly`, so its code can use `window`.
 - **The case turns by itself slowly**, about 100 seconds per turn. It stops when someone moves it and continues 3 seconds later. It respects the reduced motion setting of the system.
 - **The front comes from IGDB.** Code draws the spine and the back on a 2D `<canvas>` that becomes a texture. The PS5 strip is also drawn, because IGDB covers have no platform logos.
@@ -186,7 +186,18 @@ To see a real case locally, put `front.jpg`, `spine.jpg` and `back.jpg` in a fol
 
 ### 3D models
 
-GLB models will live in `public/models/`, and the page will load them from `/models/<file>.glb` (decided on 2026-12-18). If they become too heavy for Git, evaluate two options:
+The page loads `public/models/ps5-case.glb` from `/models/ps5-case.glb`. The four meshes share the same origin and have identity transforms. Each instance reuses the cached geometry. The shell connects its inner and outer surfaces through reliefs at the ends of the spine. The disc, hub and tray are opaque.
+
+See [PS5 dimensions and evidence](ps5-case.md) before changing the model. From the project root, rebuild with Blender 5.3.1 on macOS and verify the exported asset with Bun. Blender is only needed to regenerate the file.
+
+```sh
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P models/ps5-case/build.py
+bun run check
+```
+
+The unit test welds vertices by position for the connectivity check and counts the triangles incident on each edge. Review the spine, opening and top from both sides in the browser after changing the geometry or transparency.
+
+GLB models live in `public/models/` (decided on 2026-12-18). If they become too heavy for Git, evaluate two options:
 
 - **Railway Buckets.** [Storage costs $0.015 per GB each month, and data leaving the bucket is free](https://docs.railway.com/storage-buckets). Buckets are private, so the app would need signed URLs or would serve the files itself. Railway charges for data that leaves the app.
 - **Git LFS.** The files stay linked to the repository but are stored apart.

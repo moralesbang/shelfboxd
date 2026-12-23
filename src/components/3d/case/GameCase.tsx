@@ -1,4 +1,4 @@
-import { RoundedBox, useTexture } from '@react-three/drei'
+import { useGLTF, useTexture } from '@react-three/drei'
 import { useFrame, useLoader, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import {
@@ -8,6 +8,7 @@ import {
   DoubleSide,
   ImageLoader,
   MathUtils,
+  Mesh,
   OneFactor,
   SRGBColorSpace,
   ZeroFactor,
@@ -24,25 +25,20 @@ const MM_PER_UNIT = 100
 const CASE_WIDTH = 135 / MM_PER_UNIT
 export const CASE_HEIGHT = 170 / MM_PER_UNIT
 const CASE_DEPTH = 14 / MM_PER_UNIT
-const CORNER_RADIUS = 0.01
-const SPINE_WIDTH = 0.03
-const SHELL_WIDTH = CASE_WIDTH - SPINE_WIDTH
+const SPINE_RADIUS = 1.5 / MM_PER_UNIT
 
 const CASE_SIZE = {
   width: CASE_WIDTH,
   depth: CASE_DEPTH,
-  spineCornerRadius: CORNER_RADIUS,
+  spineCornerRadius: SPINE_RADIUS,
 }
 
 const PLASTIC_COLOR = '#0f5cff'
-const PLASTIC_OPACITY_PER_WALL = 0.4
+const PLASTIC_OPACITY_PER_SURFACE = 1 - Math.sqrt(1 - 0.4)
 const UNLIT_PAPER_COLOR = '#a8a8a8'
 const STREAKS_WITHOUT_GLARE = { ior: 2.333, specularIntensity: 0.15 }
 
 export const RENDER_ORDER = { floorShadow: 0, plastic: 1, sleeve: 2 }
-
-const LID_SIDE = 1
-const TRAY_SIDE = -1
 
 const PAPER = {
   height: 1.62,
@@ -92,17 +88,7 @@ export function GameCase({ paper, skipMotion, onLoad }: GameCaseProps) {
 
   return (
     <group ref={root}>
-      <Plastic
-        size={[SPINE_WIDTH, CASE_HEIGHT, CASE_DEPTH]}
-        position={[(SPINE_WIDTH - CASE_WIDTH) / 2, 0, 0]}
-      />
-      {[LID_SIDE, TRAY_SIDE].map((side) => (
-        <Plastic
-          key={side}
-          size={[SHELL_WIDTH, CASE_HEIGHT, CASE_DEPTH / 2]}
-          position={[SPINE_WIDTH / 2, 0, (side * CASE_DEPTH) / 4]}
-        />
-      ))}
+      <CaseModel />
       {paper.kind === 'scanned' ? (
         <ScannedPaper coverDir={paper.coverDir} />
       ) : (
@@ -114,33 +100,43 @@ export function GameCase({ paper, skipMotion, onLoad }: GameCaseProps) {
   )
 }
 
-type Vector3Tuple = [x: number, y: number, z: number]
+function CaseModel() {
+  const { nodes } = useGLTF('/models/ps5-case.glb', false, false)
+  const { Shell, Disc, Hub, Tray } = nodes
+  if (
+    !(
+      Shell instanceof Mesh &&
+      Disc instanceof Mesh &&
+      Hub instanceof Mesh &&
+      Tray instanceof Mesh
+    )
+  ) {
+    throw new Error('Invalid PS5 case model')
+  }
 
-function Plastic({
-  size,
-  position,
-}: {
-  size: Vector3Tuple
-  position: Vector3Tuple
-}) {
   return (
-    <RoundedBox
-      args={size}
-      position={position}
-      radius={CORNER_RADIUS}
-      smoothness={4}
-      renderOrder={RENDER_ORDER.plastic}
-    >
-      <meshPhysicalMaterial
-        color={PLASTIC_COLOR}
-        roughness={0.3}
-        clearcoat={1}
-        transparent
-        opacity={PLASTIC_OPACITY_PER_WALL}
-        side={DoubleSide}
-        depthWrite={false}
-      />
-    </RoundedBox>
+    <>
+      <mesh geometry={Disc.geometry}>
+        <meshStandardMaterial
+          color="#bcc3cd"
+          metalness={0.55}
+          roughness={0.35}
+        />
+      </mesh>
+      <mesh geometry={Hub.geometry} material={Hub.material} />
+      <mesh geometry={Tray.geometry} material={Tray.material} />
+      <mesh geometry={Shell.geometry} renderOrder={RENDER_ORDER.plastic}>
+        <meshPhysicalMaterial
+          color={PLASTIC_COLOR}
+          roughness={0.3}
+          clearcoat={1}
+          transparent
+          opacity={PLASTIC_OPACITY_PER_SURFACE}
+          side={DoubleSide}
+          depthWrite={false}
+        />
+      </mesh>
+    </>
   )
 }
 
