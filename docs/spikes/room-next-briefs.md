@@ -34,3 +34,17 @@ The owner still sees the case blue for a moment at the start of a take out, even
 - Mount the detailed `GameCase` for the selected case while it peeks, hidden behind its shelf instance, so that its paper is painted and uploaded before Enter.
 - At take out, hide the shelf instance only once `GameCase` has drawn its first frame with paper. Until then, the shelf instance moves along the take out path.
 - Done when, with CPU throttling at 4x in DevTools, no frame of a take out shows the case without its paper.
+
+## The stereo comes alive
+
+Works on `feat/room-music`, after the live radio of the stereo is committed. Read [the stereo](../architecture.md#the-stereo) first. Today the music plays and the Music panel shows it in the DOM, but the 3D stereo in `Stereo` of `src/components/3d/room/Apartment.tsx` is a grey block with a dark rectangle for a display. Make the stereo look like the one playing the music, a CD stereo from around 2004 with a blue display.
+
+- **The display shows the radio.** Draw it on a canvas texture in a blue display style: station number and name, the song when the station names it or the genre when it does not, and the clock. It shows the same text as `StereoPanel` in `src/components/room/Stereo.tsx`. Pass that text from `Room` to `RoomScene` as plain props, never the audio element, so Three.js stays in `src/components/3d`. Read it at the `music-open` shot.
+- **Each status looks different.** Playing: a lit display, a moving level meter and speaker cones that pulse softly. Tuning: the display blinks "TUNING". Off: the display dims and the clock stays frozen. Failed: "NO SIGNAL".
+- **The movement is invented, not measured.** Do not read the stream with the Web Audio API: that needs `crossOrigin` and CORS from every station, and adds a way for the music to fail. A pulse driven by time while the status is playing is enough.
+- **The scene keeps resting.** The canvas only draws when something changes, and the clock changes once a second, so wake it only for that and for the pulse while playing. With `prefers-reduced-motion`, no pulse and no blinking.
+- **The whole stereo is a target.** Hover highlights it, as focus on Music does, and a click opens Music. Nobody needs to hit a small button.
+- **Keep the DOM panel.** It is what keyboards, screen readers and the view without WebGL use. Restyle it only if it fights the 3D display.
+- Keep the block-out style of the rest of the room: simple shapes, no textures from outside, no logos.
+
+Done when `bun run check` passes, and in a browser the `music` and `music-open` shots show each of the four statuses, the clock ticks while playing and freezes on pause, a change of station updates the display at once, and the frame rate does not drop while the music plays.

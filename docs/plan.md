@@ -4,10 +4,11 @@ The prototype is finished and published at [shelfboxd.up.railway.app](https://sh
 
 ## Next steps
 
-1. Polish the [tests of each console](#the-case).
-2. Write the server functions that add a game to the wishlist, remove it, read the library, and edit an entry with its rating and review.
-3. Build the interface that logs a game. It needs the [English labels of the statuses](product.md#open-questions) and the writing guide.
-4. Rewrite `README.md`, which is still mostly the template. It matters because this is a portfolio project.
+1. Design how a game is seen in detail in the room: from the shelf to the table, with the case, facts, media and ratings. See [the shelf](#phases).
+2. Polish the [tests of each console](#the-case).
+3. Write the server functions that add a game to the wishlist, remove it, read the library, and edit an entry with its rating and review.
+4. Build the interface that logs a game. It needs the [English labels of the statuses](product.md#open-questions) and the writing guide.
+5. Rewrite `README.md`, which is still mostly the template. It matters because this is a portfolio project.
 
 ## Foundations
 
@@ -36,8 +37,12 @@ The prototype is finished and published at [shelfboxd.up.railway.app](https://sh
     - [ ] Make the console band and its logo faithful to the original, with the logos in `public/logos/local/`. See the [brief](spikes/room-next-briefs.md#the-console-band-faithful-to-the-original).
     - [x] Preload the cover of the selected case and its neighbors, and fade it in if it is late. See the [brief](spikes/room-next-briefs.md#no-pop-when-a-cover-loads). Checked without network throttling. IGDB sends `t_1080p` instead of `t_original`. The [architecture](architecture.md#the-3d-case) explains why.
     - [ ] Avoid the blue flash at the start of a take out. See the [brief](spikes/room-next-briefs.md#no-blue-flash-at-take-out).
-    - [ ] The music of the stereo: CD-era pop punk and rock with a free license, a track the visitor can change, and a gate to enter with music or quietly because browsers block autoplay.
+    - [ ] The music of the stereo.
+      - [x] Live radio with two stations, play, pause, change of station, volume, the song in play when the station gives it, and a gate to enter with music or quietly because browsers block autoplay. See the [architecture](architecture.md#the-stereo).
+      - [ ] Make the stereo feel alive in 3D. See the [brief](spikes/room-next-briefs.md#the-stereo-comes-alive).
+      - [ ] Before production, read the terms of each station or replace Static. See the [research](research.md#radio-stations-for-the-stereo).
     - [ ] Art pass: the first case of each row shows half the screen of wall, the narrow wide shot has empty space, and the devtools icon covers Music in development.
+  - [ ] The game in detail. Design it before building it (noted on 2026-12-29). The shelf works, and the game page already shows a case that people can turn and look at closely. Bring that experience into the room in two steps: taking a case out of the shelf, and then taking it to the table to look at it. At the table the visitor sees the physical case up close, facts about the game, media and ratings. This is where the room meets the main idea of the project, a Letterboxd for video games, so it should lead to logging, rating and reviewing.
   - [x] A custom pointer that fits the room: the skate sticker triangle in `public/cursors/`, with normal, hover and pressed states. The [comparison](spikes/cursors/preview.html) keeps the chrome option that was not chosen.
 - [ ] **4. Users and library.** The [rules for the first version](product.md#rules-for-the-first-version).
   - [x] The database schema and the accounts.

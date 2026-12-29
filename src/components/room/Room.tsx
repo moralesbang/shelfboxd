@@ -18,6 +18,8 @@ import {
 import type { RoomOption, RoomShot } from './roomMenu'
 import { START_SHELF, moveSelection, putBack, takeOut } from './shelf'
 import type { Shelf, ShelfGame, ShelfMove, ShelfView } from './shelf'
+import { EntryGate, MusicToggle, StereoPanel, useStereo } from './Stereo'
+import type { Stereo } from './Stereo'
 import { playUiSound } from './uiSounds'
 import type { UiSound } from './uiSounds'
 
@@ -36,6 +38,8 @@ export function Room({ collection }: RoomProps) {
   const [menu, setMenu] = useState(START_MENU)
   const [shelf, setShelf] = useState(START_SHELF)
   const [soundsOn, setSoundsOn] = useState(true)
+  const [entered, setEntered] = useState(false)
+  const stereo = useStereo()
   const buttons = useRef(new Map<RoomOption, HTMLButtonElement>())
   const wheel = useRef(0)
   const shot = shotOf(menu)
@@ -59,9 +63,15 @@ export function Room({ collection }: RoomProps) {
     buttons.current.get(menu.focused)?.focus()
   }
 
+  const enter = (withMusic: boolean) => {
+    setEntered(true)
+    setSoundsOn(withMusic)
+    if (withMusic) stereo.play()
+  }
+
   useEffect(() => {
-    buttons.current.get(START_MENU.focused)?.focus()
-  }, [])
+    if (entered) buttons.current.get(START_MENU.focused)?.focus()
+  }, [entered])
 
   useEffect(() => {
     if (!isOpen) return undefined
@@ -106,14 +116,19 @@ export function Room({ collection }: RoomProps) {
       <ClientOnly fallback={<FlatRoom shot={shot} />}>
         <RoomView shot={shot} shelf={shelfView} />
       </ClientOnly>
-      {isOpen && <Destination option={menu.focused} shelf={shelfView} />}
-      <ToggleButton
-        isSelected={soundsOn}
-        onChange={setSoundsOn}
-        className="absolute top-4 right-4 rounded bg-black/70 px-3 py-1 text-sm"
-      >
-        {soundsOn ? 'Sounds on' : 'Sounds off'}
-      </ToggleButton>
+      {isOpen && (
+        <Destination option={menu.focused} shelf={shelfView} stereo={stereo} />
+      )}
+      <div className="absolute top-4 right-4 flex gap-2">
+        <MusicToggle stereo={stereo} />
+        <ToggleButton
+          isSelected={soundsOn}
+          onChange={setSoundsOn}
+          className="rounded bg-black/70 px-3 py-1 text-sm"
+        >
+          {soundsOn ? 'Sounds on' : 'Sounds off'}
+        </ToggleButton>
+      </div>
       <Toolbar
         aria-label="Room"
         className="absolute inset-x-0 bottom-0 flex justify-center gap-2 bg-black/70 p-4"
@@ -146,6 +161,7 @@ export function Room({ collection }: RoomProps) {
           </Button>
         ))}
       </Toolbar>
+      {!entered && <EntryGate onEnter={enter} />}
     </main>
   )
 }
@@ -173,26 +189,27 @@ function FlatRoom({ shot }: { shot: RoomShot }) {
 function Destination({
   option,
   shelf,
+  stereo,
 }: {
   option: RoomOption
   shelf: ShelfView
+  stereo: Stereo
 }) {
   const panel = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    panel.current?.querySelector('input')?.focus()
-  }, [])
+    panel.current
+      ?.querySelector<HTMLElement>(
+        option === 'search' ? 'input' : '[data-autofocus]',
+      )
+      ?.focus()
+  }, [option])
 
   return (
     <div ref={panel} className="absolute inset-x-4 top-4 flex justify-center">
       {option === 'search' && <GameSearch />}
       {option === 'collection' && <ShelfCaption shelf={shelf} />}
-      {option === 'music' && (
-        <p className="rounded-lg bg-neutral-900/90 px-4 py-2">
-          Music arrives in the next iteration. Press Escape to return to the
-          room.
-        </p>
-      )}
+      {option === 'music' && <StereoPanel stereo={stereo} />}
     </div>
   )
 }

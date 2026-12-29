@@ -54,9 +54,9 @@ Keep labels in the strip. Hover and keyboard focus should highlight the correspo
 
 Offer **Enter with music** and **Enter quietly** on the first visit, over the room itself. Start playback on the sound choice. If playback fails, leave the room usable and offer Play on the stereo.
 
-Use a small set of freely licensed retro game tracks. Record the title, artist, source, license and required credits before including each track. No tracks are included in this sketch.
+The first version plays live internet radio instead of tracks of its own. See the [stations](../research.md#radio-stations-for-the-stereo).
 
-Let listeners choose a track, skip forward or back, pause, resume and adjust volume. Show the track number and elapsed time on the blue display. Freeze the timer on pause. Keep a small music control available while browsing cases so changing tracks never costs someone their place.
+Let listeners change the station forward or back, pause, resume and adjust volume. Show the station number, the song when the station names it, and the elapsed time on the blue display. Freeze the timer on pause. Keep a small music control available while browsing cases so changing tracks never costs someone their place.
 
 ## Room for books and films
 
