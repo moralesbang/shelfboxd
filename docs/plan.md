@@ -33,6 +33,7 @@ The prototype is finished and published at [shelfboxd.up.railway.app](https://sh
     - [ ] Show the full IGDB cover on the front, without cropping the title. See the [brief](spikes/room-next-briefs.md#the-full-cover-on-the-front).
     - [ ] Make the console band and its logo faithful to the original, with the logos in `public/logos/local/`. See the [brief](spikes/room-next-briefs.md#the-console-band-faithful-to-the-original).
     - [ ] Preload covers so that taking out a case shows no pop. See the [brief](spikes/room-next-briefs.md#no-pop-when-a-cover-loads). IGDB already sends `t_1080p` instead of `t_original`. The [architecture](architecture.md#the-3d-case) explains why.
+    - [ ] Avoid the blue flash at the start of a take out. See the [brief](spikes/room-next-briefs.md#no-blue-flash-at-take-out).
     - [ ] The music of the stereo: CD-era pop punk and rock with a free license, a track the visitor can change, and a gate to enter with music or quietly because browsers block autoplay.
     - [ ] Art pass: the first case of each row shows half the screen of wall, the narrow wide shot has empty space, and the devtools icon covers Music in development.
   - [x] A custom pointer that fits the room: the skate sticker triangle in `public/cursors/`, with normal, hover and pressed states. The [comparison](spikes/cursors/preview.html) keeps the chrome option that was not chosen.

@@ -26,3 +26,11 @@ When a case is taken out, its cover only starts loading then, so the case first 
 - When the selection rests on a case for about 150 ms, preload the cover of that game and of its neighbors through the loader cache that `GameCase` uses.
 - While the cover still loads, the case that comes out looks like the one on the shelf, never a plain block. When the cover arrives, fade the paper in over about 200 ms, or swap it without the fade with reduced motion.
 - Done when, with Fast 3G throttling, a case you just moved to shows no pop, and a case you rested on shows its cover from the first frame.
+
+## No blue flash at take out
+
+The owner still sees the case blue for a moment at the start of a take out, even with the cover already in the cache. A headless browser on the same machine did not show it, so it depends on how fast the device builds the case. `GameCase` paints its paper on a canvas and uploads it as a texture when it mounts, and until then the PS5 plastic shows without paper.
+
+- Mount the detailed `GameCase` for the selected case while it peeks, hidden behind its shelf instance, so that its paper is painted and uploaded before Enter.
+- At take out, hide the shelf instance only once `GameCase` has drawn its first frame with paper. Until then, the shelf instance moves along the take out path.
+- Done when, with CPU throttling at 4x in DevTools, no frame of a take out shows the case without its paper.
