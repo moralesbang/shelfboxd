@@ -24,7 +24,20 @@ The prototype is finished and published at [shelfboxd.up.railway.app](https://sh
 
 - [x] **1. Prototype.** One case in 3D with a cover, which turns with the mouse.
 - [ ] **2. Real data from IGDB.** The first version works. PS4 and PS5 have their own cases. Earlier consoles still fall back to PS5.
-- [ ] **3. The shelf.** Its [open questions](product.md#open-questions) come first. Many cases on a shelf, the animation to take one out, a floating card with the game, and a shelf or room made with AI.
+- [ ] **3. The shelf.** Its [open questions](product.md#open-questions) come first. Many cases on a shelf, the animation to take one out, a floating card with the game, and a [studio apartment as the home menu](spikes/entry-room.md). Test keyboard navigation, camera movement on selection, sound effects and how the room feels while idle.
+  - [x] The menu of the room at `/room`: Collection, Search and Music, with the keys of the spike. Without WebGL it shows a flat placeholder. Search opens the current search.
+  - [x] The room blocked out in 3D, with its camera shots. See the [brief](spikes/room-blockout-brief.md).
+  - [ ] The shelf, its sounds and the music.
+    - [x] First iteration, closed with the pull request of `feat/room-menu`: the 3D shelf with the real case shells, the case taken out with its real cover, and the sounds to move, take out and put back. `/room?shelf=igdb` fills it with the 100 most rated PlayStation games.
+    - Each item below goes in its own branch and pull request.
+    - [ ] Merge [pull request 32](https://github.com/moralesbang/shelfboxd/pull/32), the PS3 case, and start the next branch from `main`. Until then, PS3 games come out in a PS5 case with a PS5 band.
+    - [ ] Show the full IGDB cover on the front, without cropping the title. See the [brief](spikes/room-next-briefs.md#the-full-cover-on-the-front).
+    - [ ] Make the console band and its logo faithful to the original, with the logos in `public/logos/local/`. See the [brief](spikes/room-next-briefs.md#the-console-band-faithful-to-the-original).
+    - [x] Preload the cover of the selected case and its neighbors, and fade it in if it is late. See the [brief](spikes/room-next-briefs.md#no-pop-when-a-cover-loads). Checked without network throttling. IGDB sends `t_1080p` instead of `t_original`. The [architecture](architecture.md#the-3d-case) explains why.
+    - [ ] Avoid the blue flash at the start of a take out. See the [brief](spikes/room-next-briefs.md#no-blue-flash-at-take-out).
+    - [ ] The music of the stereo: CD-era pop punk and rock with a free license, a track the visitor can change, and a gate to enter with music or quietly because browsers block autoplay.
+    - [ ] Art pass: the first case of each row shows half the screen of wall, the narrow wide shot has empty space, and the devtools icon covers Music in development.
+  - [x] A custom pointer that fits the room: the skate sticker triangle in `public/cursors/`, with normal, hover and pressed states. The [comparison](spikes/cursors/preview.html) keeps the chrome option that was not chosen.
 - [ ] **4. Users and library.** The [rules for the first version](product.md#rules-for-the-first-version).
   - [x] The database schema and the accounts.
   - [x] The server functions that log a game and return it to the wishlist.

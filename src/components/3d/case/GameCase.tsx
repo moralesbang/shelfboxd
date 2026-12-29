@@ -1,5 +1,6 @@
 import { useGLTF, useTexture } from '@react-three/drei'
 import { useFrame, useLoader, useThree } from '@react-three/fiber'
+import type { ReactNode } from 'react'
 import { useEffect, useMemo, useRef } from 'react'
 import {
   BackSide,
@@ -73,10 +74,23 @@ type GameCaseProps = {
   paper: CasePaper
   skipMotion: boolean
   onLoad: () => void
+  renderPaper?: (paper: ReactNode, geometry: Wrap['print']) => ReactNode
 }
 
-export function GameCase({ model, paper, skipMotion, onLoad }: GameCaseProps) {
+export function GameCase({
+  model,
+  paper,
+  skipMotion,
+  onLoad,
+  renderPaper,
+}: GameCaseProps) {
   const wrap = wrapFor(model)
+  const print =
+    paper.kind === 'scanned' ? (
+      <ScannedPaper wrap={wrap} coverDir={paper.coverDir} />
+    ) : (
+      <DrawnPaper wrap={wrap} strip={model.strip} game={paper.game} />
+    )
   const root = useRef<Group>(null)
   const intro = useRef(skipMotion ? 1 : 0)
 
@@ -93,11 +107,7 @@ export function GameCase({ model, paper, skipMotion, onLoad }: GameCaseProps) {
     <group ref={root}>
       <CaseBody model={model} />
       <group position-y={model.height / 2 - model.paperTop - PAPER_HEIGHT / 2}>
-        {paper.kind === 'scanned' ? (
-          <ScannedPaper wrap={wrap} coverDir={paper.coverDir} />
-        ) : (
-          <DrawnPaper wrap={wrap} strip={model.strip} game={paper.game} />
-        )}
+        {renderPaper ? renderPaper(print, wrap.print) : print}
         <UnprintedPaperSide wrap={wrap} />
       </group>
       <PlasticSleeve wrap={wrap} />

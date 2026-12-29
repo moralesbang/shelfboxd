@@ -13,3 +13,42 @@ body,
 body {
   margin: 0;
 }
+
+.skate-cursor {
+  cursor:
+    url('/cursors/skate-sticker-normal-32.svg') 2 2,
+    auto;
+  cursor:
+    image-set(
+        url('/cursors/skate-sticker-normal-32.svg') 1x,
+        url('/cursors/skate-sticker-normal-64.svg') 2x
+      )
+      2 2,
+    auto;
+}
+
+.skate-cursor :is(button, a):hover {
+  cursor:
+    url('/cursors/skate-sticker-hover-32.svg') 2 2,
+    auto;
+  cursor:
+    image-set(
+        url('/cursors/skate-sticker-hover-32.svg') 1x,
+        url('/cursors/skate-sticker-hover-64.svg') 2x
+      )
+      2 2,
+    auto;
+}
+
+.skate-cursor :is(button, a):active {
+  cursor:
+    url('/cursors/skate-sticker-pressed-32.svg') 2 2,
+    auto;
+  cursor:
+    image-set(
+        url('/cursors/skate-sticker-pressed-32.svg') 1x,
+        url('/cursors/skate-sticker-pressed-64.svg') 2x
+      )
+      2 2,
+    auto;
+}

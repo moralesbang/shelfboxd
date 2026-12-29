@@ -24,6 +24,7 @@ const SEARCHED_GAME_TYPES = {
   port: 11,
 }
 const MAX_MATCHES = 8
+export const MAX_POPULAR_GAMES = 100
 const UNAUTHORIZED_STATUS = 401
 
 const TOKEN_MARGIN_MS = 60 * 60 * 1000
@@ -65,18 +66,7 @@ export async function findGameBySlug(slug: string): Promise<Game | undefined> {
        where slug = "${slug}" & cover != null; limit 1;`,
     ),
   )
-  if (!game) return undefined
-
-  return {
-    ...toMatch(game),
-    externalId: String(game.id),
-    summary: game.summary,
-    coverUrl: `${IMAGE_URL}/t_original/${game.cover.image_id}.jpg`,
-    creditUrl: game.url,
-    supportedConsoles: GAME_CONSOLES.filter((console) =>
-      game.platforms.includes(PLATFORM_IDS[console]),
-    ),
-  }
+  return game && toGame(game)
 }
 
 export async function searchGamesByName(
@@ -102,6 +92,37 @@ export async function searchGamesByName(
   )
 
   return matches.map(toMatch)
+}
+
+export async function findPopularGames(): Promise<Array<Game>> {
+  const games = z.array(gameSchema).parse(
+    await query(
+      'games',
+      `fields id, slug, name, summary, url, first_release_date, platforms,
+         cover.image_id;
+       where platforms = (${Object.values(PLATFORM_IDS).join(', ')}) & game_type = ${SEARCHED_GAME_TYPES.mainGame}
+         & version_parent = null & cover != null;
+       sort total_rating_count desc; limit ${MAX_POPULAR_GAMES};`,
+    ),
+  )
+  return games.map(toGame)
+}
+
+function toGame(game: z.infer<typeof gameSchema>): Game {
+  return {
+    ...toMatch(game),
+    externalId: String(game.id),
+    summary: game.summary,
+    coverUrl: `${IMAGE_URL}/t_1080p/${game.cover.image_id}.jpg`,
+    creditUrl: game.url,
+    supportedConsoles: supportedConsoles(game.platforms),
+  }
+}
+
+function supportedConsoles(platforms: ReadonlyArray<number>) {
+  return GAME_CONSOLES.filter((console) =>
+    platforms.includes(PLATFORM_IDS[console]),
+  )
 }
 
 function toMatch(match: z.infer<typeof matchSchema>): GameMatch {
