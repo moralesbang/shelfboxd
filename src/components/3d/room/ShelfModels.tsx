@@ -20,7 +20,7 @@ import type {
 
 import type { ShelfGame } from '#/components/room/shelf'
 
-import { caseFor, PAPER_HEIGHT } from '../case/caseModels'
+import { caseFor } from '../case/caseModels'
 import type { CaseModel } from '../case/caseModels'
 import type { WrapSection } from '../case/caseWrap'
 import { createWrapGeometry } from '../case/caseWrap'
@@ -35,7 +35,7 @@ function drawLabel(
   model: CaseModel,
 ) {
   const { strip } = model
-  const band = (cellHeight * strip.spineHeight) / PAPER_HEIGHT
+  const band = (cellHeight * strip.spineHeight) / model.paperHeight
   const center = cellWidth / 2
   ctx.fillStyle = game.spineColor
   ctx.fillRect(0, 0, cellWidth, cellHeight)
@@ -49,7 +49,7 @@ function drawLabel(
     0,
     band,
     cellWidth,
-    (strip.lineHeight * cellHeight) / PAPER_HEIGHT,
+    (strip.lineHeight * cellHeight) / model.paperHeight,
   )
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
@@ -92,7 +92,7 @@ function shelfTexture(entry: ShelfGame, spine: boolean) {
     drawLabel(ctx, entry, model)
   } else {
     const { strip } = model
-    const band = (cellHeight * strip.frontHeight) / PAPER_HEIGHT
+    const band = (cellHeight * strip.frontHeight) / model.paperHeight
     ctx.fillStyle = entry.spineColor
     ctx.fillRect(0, 0, canvas.width, cellHeight)
     ctx.fillStyle = strip.background
@@ -263,12 +263,16 @@ function ModelBatch({ batch, atlas }: { batch: Batch; atlas: CanvasTexture }) {
   const { nodes } = useGLTF(model.url, false, false)
   const spine = useMemo(() => {
     const geometry = createWrapGeometry(model, {
-      height: PAPER_HEIGHT,
+      height: model.paperHeight,
       distanceFromCase: 0.002,
       uncoveredAtOpening: model.paperOpening,
       onlySection: 'spine',
     })
-    geometry.translate(0, (model.height - PAPER_HEIGHT) / 2 - model.paperTop, 0)
+    geometry.translate(
+      0,
+      (model.height - model.paperHeight) / 2 - model.paperTop,
+      0,
+    )
     const columns = atlas.image.width / cellWidth
     const offsets = indices.flatMap((index) => [
       (index % columns) / columns,

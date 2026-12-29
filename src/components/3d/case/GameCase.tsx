@@ -18,8 +18,7 @@ import type { Group, Texture } from 'three'
 
 import type { Game } from '#/games/game'
 
-import { PAPER_HEIGHT } from './caseModels'
-import type { CaseModel, PrintedStrip } from './caseModels'
+import type { CaseModel } from './caseModels'
 import { paintPaper } from './casePaper'
 import { createWrapGeometry } from './caseWrap'
 import type { WrapSection } from './caseWrap'
@@ -31,7 +30,7 @@ export const RENDER_ORDER = { floorShadow: 0, plastic: 1, sleeve: 2 }
 
 function createWrap(model: CaseModel) {
   const paper = {
-    height: PAPER_HEIGHT,
+    height: model.paperHeight,
     distanceFromCase: 0.001,
     uncoveredAtOpening: model.paperOpening,
   }
@@ -43,7 +42,7 @@ function createWrap(model: CaseModel) {
     },
     inside: createWrapGeometry(model, paper),
     sleeve: createWrapGeometry(model, {
-      height: model.height - 0.02,
+      height: model.height - (model.sleeveTop + model.sleeveBottom),
       distanceFromCase: 0.004,
       uncoveredAtOpening: 0.012,
       reflectionRippleHeight: 0.0035,
@@ -89,7 +88,7 @@ export function GameCase({
     paper.kind === 'scanned' ? (
       <ScannedPaper wrap={wrap} coverDir={paper.coverDir} />
     ) : (
-      <DrawnPaper wrap={wrap} strip={model.strip} game={paper.game} />
+      <DrawnPaper wrap={wrap} model={model} game={paper.game} />
     )
   const root = useRef<Group>(null)
   const intro = useRef(skipMotion ? 1 : 0)
@@ -106,11 +105,15 @@ export function GameCase({
   return (
     <group ref={root}>
       <CaseBody model={model} />
-      <group position-y={model.height / 2 - model.paperTop - PAPER_HEIGHT / 2}>
+      <group
+        position-y={model.height / 2 - model.paperTop - model.paperHeight / 2}
+      >
         {renderPaper ? renderPaper(print, wrap.print) : print}
         <UnprintedPaperSide wrap={wrap} />
       </group>
-      <PlasticSleeve wrap={wrap} />
+      <group position-y={(model.sleeveBottom - model.sleeveTop) / 2}>
+        <PlasticSleeve wrap={wrap} />
+      </group>
     </group>
   )
 }
@@ -133,7 +136,7 @@ function CaseBody({ model }: { model: CaseModel }) {
     <>
       <mesh geometry={Disc.geometry}>
         <meshStandardMaterial
-          color="#bcc3cd"
+          color={model.discColor}
           metalness={0.55}
           roughness={0.35}
         />
@@ -164,22 +167,22 @@ function ScannedPaper({ wrap, coverDir }: { wrap: Wrap; coverDir: string }) {
 
 function DrawnPaper({
   wrap,
-  strip,
+  model,
   game,
 }: {
   wrap: Wrap
-  strip: PrintedStrip
+  model: CaseModel
   game: Game
 }) {
   const cover = useLoader(ImageLoader, game.coverUrl)
   const textures = useMemo(() => {
-    const { back, spine, front } = paintPaper(game, cover, strip)
+    const { back, spine, front } = paintPaper(game, cover, model)
     return {
       back: new CanvasTexture(back),
       spine: new CanvasTexture(spine),
       front: new CanvasTexture(front),
     }
-  }, [game, cover, strip])
+  }, [game, cover, model])
 
   useEffect(
     () => () => Object.values(textures).forEach((texture) => texture.dispose()),

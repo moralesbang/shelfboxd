@@ -20,6 +20,7 @@ const GAME: Game = {
 }
 
 type FakeContext = {
+  rotate: Mock<(angle: number) => void>
   canvas: { width: number; height: number }
   drawImage: Mock<
     (
@@ -117,7 +118,7 @@ function paint(game: Game, size = { width: 600, height: 900 }) {
   const { front, spine, back } = paintPaper(
     game,
     cover,
-    caseFor(game.supportedConsoles).strip,
+    caseFor(game.supportedConsoles),
   )
   return {
     front: contextOf(front),
@@ -153,4 +154,34 @@ test('Bloodborne says PS4 on the front and spine', () => {
   })
   expect(textOf(front)).toBe('PS4')
   expect(textOf(spine)).toBe('PS4 Bloodborne')
+})
+
+test('The Last of Us has a short insert and a clockwise PS3 spine', () => {
+  const { front, spine, back } = paint({
+    ...GAME,
+    name: 'The Last of Us',
+    supportedConsoles: ['ps3'],
+  })
+  expect(textOf(front)).toBe('PS3')
+  expect(textOf(spine)).toBe('PS3 The Last of Us')
+  for (const { canvas } of [front, spine, back])
+    expect(canvas.height).toBe(149 * 15)
+  expect(callOf(front.fillRect, -1).slice(1)).toEqual([
+    12.5 * 15,
+    132.9 * 15,
+    0.7 * 15,
+  ])
+  expect(callOf(spine.fillRect, -1).slice(1)).toEqual([
+    23 * 15,
+    13.7 * 15,
+    0.7 * 15,
+  ])
+  expect(spine.rotate).toHaveBeenNthCalledWith(1, Math.PI / 2)
+  expect(spine.rotate).toHaveBeenCalledTimes(2)
+  expect(front.rotate).not.toHaveBeenCalled()
+  expect(caseFor(['ps3']).strip).toMatchObject({
+    background: '#171619',
+    line: '#b62130',
+    ink: 'white',
+  })
 })

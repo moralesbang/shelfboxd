@@ -1,3 +1,5 @@
+from collections.abc import Callable
+from dataclasses import dataclass
 from math import cos, sin, pi, sqrt
 
 import bpy
@@ -86,10 +88,29 @@ class Part:
         mesh.materials.append(material)
 
 
-def skin(part, inner, relief, half_depth):
+def rounded_grip():
+    for i in range(GRIP_STEPS + 1):
+        y = GRIP_HEIGHT * (i/GRIP_STEPS - 0.5)
+        yield y, GRIP*cos(pi*y/GRIP_HEIGHT)**2
+
+
+@dataclass(frozen=True)
+class Mould:
+    spine: float = SPINE
+    inner_spine: float = INNER_SPINE
+    corners: tuple = (RIGHT, LEFT, LEFT, RIGHT)
+    grip: tuple = tuple(rounded_grip())
+    shell: tuple = (0.005, 0.107, 1, 0.225)
+    disc: tuple = (0.52, 0.56, 0.62, 1)
+    hub: tuple = (0.005, 0.107, 1, 1)
+    tray: tuple = (0.012, 0.09, 0.52)
+    hub_details: Callable[[Part], None] | None = None
+
+
+def skin(part, mould, inner, relief, half_depth):
     wall = WALL if inner else 0
     depth = DEPTH / 2 - wall
-    radii = (INNER_SPINE, INNER_LIP, INNER_LIP) if inner else (SPINE, OPENING, LIP)
+    radii = (mould.inner_spine, INNER_LIP, INNER_LIP) if inner else (mould.spine, OPENING, LIP)
     levels = {0, SEAM_HALF_WIDTH, half_depth, depth}
     for radius in radii:
         levels.update(round(depth - radius * (1 - sin(i*pi/(2*STEPS))), 6)
@@ -106,7 +127,7 @@ def skin(part, inner, relief, half_depth):
         points = []
         slots = []
         for quadrant, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
-            corner = RIGHT if sx > 0 else LEFT
+            corner = mould.corners[quadrant]
             x = sx * (WIDTH/2 - corner)
             y = sy * (HEIGHT/2 - corner)
             rx = corner - wall - (right + seam if sx > 0 else left)
@@ -122,9 +143,8 @@ def skin(part, inner, relief, half_depth):
                     height = rim - seam if xx >= SEAM_START else rim
                     points.append((xx, sy*height, z))
             if quadrant == 3:
-                for i in range(GRIP_STEPS + 1):
-                    yy = GRIP_HEIGHT * (i/GRIP_STEPS - 0.5)
-                    points.append((x + rx - GRIP*cos(pi*yy/GRIP_HEIGHT)**2, yy, z))
+                for yy, recess in mould.grip:
+                    points.append((x + rx - recess, yy, z))
         current = part.loop(points)
         if previous is None:
             part.faces.append(current[::-1])
@@ -142,25 +162,24 @@ def skin(part, inner, relief, half_depth):
     return holes
 
 
-def build(output, relief, half_depth, tab_count, tab_gap, grip_phase, add_details, tray_alpha):
+def build(output, relief, half_depth, tab_count, tab_gap, grip_phase, add_details, tray_alpha, mould=Mould()):
     def ridge(angle):
         return RING_TOP - DIP * max(0, cos(4*angle + grip_phase))**4
 
     tab_angle = 2*pi / tab_count
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    blue = (0.005, 0.107, 1, 1)
     shell = Part()
-    for outside, inside in zip(skin(shell, False, relief, half_depth),
-                               skin(shell, True, relief, half_depth)):
+    for outside, inside in zip(skin(shell, mould, False, relief, half_depth),
+                               skin(shell, mould, True, relief, half_depth)):
         shell.join(outside, inside)
-    shell.finish("Shell", (*blue[:3], 0.225), True)
+    shell.finish("Shell", mould.shell, True)
 
     disc = Part()
     low = DISC_Z - THICKNESS/2
     high = DISC_Z + THICKNESS/2
     disc.lathe([(BORE, low), (DISC_RADIUS-BEVEL, low), (DISC_RADIUS, low+BEVEL),
                 (DISC_RADIUS, high-BEVEL), (DISC_RADIUS-BEVEL, high), (BORE, high)])
-    disc.finish("Disc", (0.52, 0.56, 0.62, 1), True)
+    disc.finish("Disc", mould.disc, True)
 
     hub = Part()
     hub.lathe([(HUB_BORE, BASE), (SUPPORT, BASE), (SUPPORT, low), (HUB_BORE, low)], 64)
@@ -168,12 +187,14 @@ def build(output, relief, half_depth, tab_count, tab_gap, grip_phase, add_detail
         hub.lathe([(TAB_INNER, low), (HUB_RADIUS, low), (HUB_RADIUS, HUB_TOP-TAB_BEVEL),
                    (HUB_RADIUS-TAB_BEVEL, HUB_TOP), (TAB_INNER, HUB_TOP)],
                   8, i*tab_angle, tab_angle-tab_gap)
-    hub.finish("Hub", blue, True)
+    if mould.hub_details:
+        mould.hub_details(hub)
+    hub.finish("Hub", mould.hub, True)
 
     tray = Part()
     tray.lathe([(RING_IN, BASE), (RING_OUT, BASE), (RING_OUT, ridge), (RING_IN, ridge)])
     add_details(tray)
-    tray.finish("Tray", (0.012, 0.09, 0.52, tray_alpha), True)
+    tray.finish("Tray", (*mould.tray, tray_alpha), True)
 
     bpy.ops.export_scene.gltf(filepath=str(output), export_format="GLB", export_yup=True,
                               export_texcoords=False, export_cameras=False, export_lights=False)
