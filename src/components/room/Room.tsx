@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Button, ToggleButton, Toolbar } from 'react-aria-components'
 
 import { hasWebGL } from '#/components/3d/hasWebGL'
+import type { RoomSceneProps } from '#/components/3d/room/RoomScene'
 import { RoomScene } from '#/components/3d/room/RoomScene'
 import { GameSearch } from '#/components/search/GameSearch'
 
@@ -55,6 +56,11 @@ export function Room({ collection }: RoomProps) {
     if (next === shelf) return
     setShelf(next)
     play(sound)
+  }
+
+  const open = (option: RoomOption) => {
+    setMenu(openOption(option))
+    play('menuConfirm')
   }
 
   const close = () => {
@@ -114,7 +120,12 @@ export function Room({ collection }: RoomProps) {
   return (
     <main className="skate-cursor relative h-dvh overflow-hidden bg-neutral-950 text-neutral-200">
       <ClientOnly fallback={<FlatRoom shot={shot} />}>
-        <RoomView shot={shot} shelf={shelfView} />
+        <RoomView
+          shot={shot}
+          shelf={shelfView}
+          display={stereo.display}
+          onMusic={() => open('music')}
+        />
       </ClientOnly>
       {isOpen && (
         <Destination option={menu.focused} shelf={shelfView} stereo={stereo} />
@@ -145,10 +156,7 @@ export function Room({ collection }: RoomProps) {
               setMenu(next)
               play('menuMove')
             }}
-            onPress={() => {
-              setMenu(openOption(option))
-              play('menuConfirm')
-            }}
+            onPress={() => open(option)}
             className={({ isFocusVisible }) =>
               `rounded px-2 py-2 text-sm font-bold uppercase outline-none sm:px-6 sm:text-lg ${
                 option === menu.focused
@@ -166,13 +174,9 @@ export function Room({ collection }: RoomProps) {
   )
 }
 
-function RoomView({ shot, shelf }: { shot: RoomShot; shelf: ShelfView }) {
+function RoomView(props: RoomSceneProps) {
   const [canDrawIn3d] = useState(hasWebGL)
-  return canDrawIn3d ? (
-    <RoomScene shot={shot} shelf={shelf} />
-  ) : (
-    <FlatRoom shot={shot} />
-  )
+  return canDrawIn3d ? <RoomScene {...props} /> : <FlatRoom shot={props.shot} />
 }
 
 function FlatRoom({ shot }: { shot: RoomShot }) {

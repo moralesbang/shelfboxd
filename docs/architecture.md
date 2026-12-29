@@ -162,7 +162,7 @@ Cases fill the shelf from the top left, with a quarter turn around Y to face spi
 
 The selected case slides forward a quarter of its width and gets a yellow outline. Enter moves it clear of the shelf before it turns. Escape reverses the movement. Only taking out a game with catalog data loads its cover. Once ready, `GameCase` replaces the moving instance until it slides back to the selected position. Its own entrance animation is disabled. Invented games keep the instanced case throughout.
 
-Each case keeps its own progress so a new selection can slide forward while the previous one returns. Drawing stops when the camera and cases settle. Reduced motion skips both animations.
+Each case keeps its own progress so a new selection can slide forward while the previous one returns. With the stereo off, drawing stops when the camera and cases settle. Reduced motion skips both animations.
 
 | File in `src/components` | Contents |
 |---|---|
@@ -191,6 +191,7 @@ Stereo.tsx → getNowPlaying in music.functions.ts → azuracast.server.ts → A
 
 - **The browser blocks sound until someone acts**, so the room opens with a gate: Enter with music, or Enter quietly, which also mutes the effects.
 - **Pausing drops the stream**, because a paused live stream keeps downloading and would resume from an old point. Play tunes in again.
+- **The blue display** shares the channel, track or genre, status and clock with the DOM panel. Only the text and status reach the model. The meter and cones follow an invented beat during playback, so the browser needs no access to stream samples. Reduced motion leaves the meter still and the tuning message steady.
 - **The song in play is optional.** Only stations with an AzuraCast API have it. The server keeps each answer for 15 seconds, as the API asks, and returns nothing when the station fails, so the music never depends on it.
 
 ## The 3D case

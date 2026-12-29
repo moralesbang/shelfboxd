@@ -1,6 +1,11 @@
+import { useFrame, useThree } from '@react-three/fiber'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import { Matrix4, SRGBColorSpace } from 'three'
+import type { CanvasTexture, Group, InstancedMesh } from 'three'
 
 import { SHELF_ROWS } from '#/components/room/shelf'
+import type { Stereo } from '#/components/room/Stereo'
 
 import { ROW_HEIGHT, SHELF_ANGLE, SHELF_ORIGIN } from './ShelfCases'
 
@@ -205,29 +210,237 @@ function Television() {
   )
 }
 
-function Stereo() {
+type Display = Stereo['display']
+
+const SEGMENTS = 12
+
+function RadioDisplay({
+  display,
+  reduced,
+}: {
+  display: Display
+  reduced: boolean
+}) {
+  const texture = useRef<CanvasTexture>(null)
+  const [canvas] = useState(() => {
+    const surface = document.createElement('canvas')
+    surface.width = 768
+    surface.height = 288
+    return surface
+  })
+  const invalidate = useThree((state) => state.invalidate)
+  const { channel, track, clock, status } = display
+
+  useLayoutEffect(() => {
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return undefined
+    const off = status === 'off'
+    const ink = off ? '#60849c' : '#c4f6ff'
+    const accent = off ? '#46617a' : '#56d7ff'
+    ctx.fillStyle = off ? '#0d1823' : '#032e72'
+    ctx.fillRect(0, 0, 768, 288)
+    ctx.fillStyle = ink
+    ctx.font = 'bold 55px monospace'
+    ctx.fillText(channel, 26, 68, 510)
+    ctx.textAlign = 'right'
+    ctx.fillText(clock, 742, 68, 186)
+    ctx.textAlign = 'left'
+    ctx.fillStyle = accent
+    ctx.fillRect(26, 91, 716, 3)
+    ctx.font = 'bold 52px sans-serif'
+    if (ctx.measureText(track).width > 960) {
+      const middle = Math.floor(track.length / 2)
+      const space = track.lastIndexOf(' ', middle)
+      const split = space > middle / 2 ? space : middle
+      ctx.font = 'bold 42px sans-serif'
+      ctx.fillText(track.slice(0, split), 26, 136, 716)
+      ctx.fillText(track.slice(split).trimStart(), 26, 182, 716)
+    } else {
+      ctx.fillText(track, 26, 162, 716)
+    }
+    ctx.font = 'bold 48px monospace'
+    let visible = true
+    const paintStatus = () => {
+      ctx.fillStyle = off ? '#0d1823' : '#032e72'
+      ctx.fillRect(0, 190, 340, 98)
+      ctx.fillStyle = visible ? ink : '#4385b9'
+      ctx.fillText(
+        {
+          playing: 'ON AIR',
+          tuning: 'TUNING',
+          failed: 'NO SIGNAL',
+          off: 'PAUSE',
+        }[status],
+        26,
+        252,
+      )
+      if (texture.current) texture.current.needsUpdate = true
+      invalidate()
+      visible = !visible
+    }
+    paintStatus()
+    if (status !== 'tuning' || reduced) return undefined
+    const timer = setInterval(paintStatus, 550)
+    return () => clearInterval(timer)
+  }, [channel, track, clock, status, canvas, invalidate, reduced])
+  return (
+    <mesh position={[0, 6.42, 1.33]}>
+      <planeGeometry args={[2.48, 0.93]} />
+      <meshBasicMaterial>
+        <canvasTexture
+          attach="map"
+          ref={texture}
+          args={[canvas]}
+          colorSpace={SRGBColorSpace}
+        />
+      </meshBasicMaterial>
+    </mesh>
+  )
+}
+
+export function StereoSystem({
+  display,
+  reduced,
+  focused,
+  onMusic,
+}: {
+  display: Display
+  reduced: boolean
+  focused: boolean
+  onMusic: () => void
+}) {
+  const [hovered, setHovered] = useState(false)
+  const cones = useRef<Group>(null)
+  const meter = useRef<InstancedMesh>(null)
+  useLayoutEffect(() => {
+    const bars = meter.current
+    if (!bars) return
+    const transform = new Matrix4()
+    for (let index = 0; index < SEGMENTS; index++) {
+      bars.setMatrixAt(index, transform.makeTranslation(index * 0.1, 0, 0))
+    }
+    bars.instanceMatrix.needsUpdate = true
+  }, [])
+  const playing = display.status === 'playing'
+  useFrame(({ clock, invalidate }) => {
+    if (!cones.current || !meter.current) return
+    const animate = playing && !reduced
+    const t = clock.elapsedTime
+    const beat = animate ? Math.pow((1 + Math.sin(t * 11)) / 2, 3) : 0
+    cones.current.position.z = beat * 0.055
+    const level = animate ? 6 + beat * 4 + Math.sin(t * 17) * 2 : 8
+    meter.current.count = Math.ceil(level)
+    if (animate) invalidate()
+  })
+  const trim = hovered || focused ? '#ffe055' : '#b6bbc1'
   return (
     <group position={[12, 0, -12]} rotation-y={-0.4}>
       <Table width={8} depth={4} height={4.5} />
-      <Block at={[0, 6, 0]} size={[2.7, 3, 2.5]} color="#bcbcbc" />
-      <Block at={[0, 6.1, 1.25]} size={[2.25, 0.85, 0.12]} color="#242424" />
+      <mesh
+        position={[0, 6, 0.17]}
+        visible={false}
+        onPointerOver={() => setHovered(true)}
+        onPointerOut={() => setHovered(false)}
+        onClick={onMusic}
+      >
+        <boxGeometry args={[6.5, 3, 2.9]} />
+      </mesh>
+      <Block at={[0, 6, 0]} size={[2.7, 3, 2.5]} color={trim} />
+      <Block at={[0, 6.42, 1.25]} size={[2.64, 1.13, 0.14]} color="#151b22" />
+      <RadioDisplay display={display} reduced={reduced} />
+      <instancedMesh
+        ref={meter}
+        args={[undefined, undefined, SEGMENTS]}
+        position={[-0.05, 6.14, 1.335]}
+        visible={playing}
+      >
+        <planeGeometry args={[0.075, 0.105]} />
+        <meshBasicMaterial color="#73eeff" />
+      </instancedMesh>
+      <Block at={[0, 7.23, 1.26]} size={[2.32, 0.22, 0.04]} color="#676c74" />
+      <Block at={[0, 7.25, 1.29]} size={[2.15, 0.075, 0.04]} color="#16191e" />
+      <Disc
+        at={[0, 5.2, 1.27]}
+        radius={0.51}
+        tilt={Math.PI / 2}
+        color="#353941"
+      />
+      <Disc
+        at={[0, 5.2, 1.38]}
+        radius={0.42}
+        tilt={Math.PI / 2}
+        color="#dadde0"
+      />
+      <Block
+        at={[-0.14, 5.47, 1.46]}
+        size={[0.045, 0.14, 0.02]}
+        color="#33383e"
+      />
       {sides.map((side) => (
-        <group key={side} position-x={side * 2.35}>
-          <Block at={[0, 6, 0]} size={[1.8, 3, 2.5]} color="#666666" />
-          <Disc
-            at={[0, 5.45, 1.25]}
-            radius={0.74}
-            tilt={Math.PI / 2}
-            color="#252525"
+        <group key={side}>
+          <Block
+            at={[side * 0.94, 5.35, 1.28]}
+            size={[0.49, 0.21, 0.11]}
+            color="#383d45"
           />
-          <Disc
-            at={[0, 6.85, 1.25]}
-            radius={0.39}
-            tilt={Math.PI / 2}
-            color="#333333"
+          <Block
+            at={[side * 0.94, 5.02, 1.28]}
+            size={[0.49, 0.21, 0.11]}
+            color="#646971"
           />
+          <group position-x={side * 2.35}>
+            <Block at={[0, 6, 0]} size={[1.8, 3, 2.5]} color="#454950" />
+            <Disc
+              at={[0, 6.85, 1.25]}
+              radius={0.41}
+              tilt={Math.PI / 2}
+              color={trim}
+            />
+            <Disc
+              at={[0, 6.85, 1.29]}
+              radius={0.32}
+              tilt={Math.PI / 2}
+              color="#15191f"
+            />
+            <Disc
+              at={[0, 6.85, 1.35]}
+              radius={0.14}
+              tilt={Math.PI / 2}
+              color="#969ca4"
+            />
+            <Disc
+              at={[0, 5.48, 1.25]}
+              radius={0.78}
+              tilt={Math.PI / 2}
+              color={trim}
+            />
+            <Disc
+              at={[0, 5.48, 1.29]}
+              radius={0.71}
+              tilt={Math.PI / 2}
+              color="#11151a"
+            />
+          </group>
         </group>
       ))}
+      <group ref={cones}>
+        {sides.map((side) => (
+          <group key={side} position={[side * 2.35, 5.48, 1.34]}>
+            <Disc
+              at={[0, 0, 0]}
+              radius={0.59}
+              tilt={Math.PI / 2}
+              color="#383b42"
+            />
+            <Disc
+              at={[0, 0, 0.06]}
+              radius={0.26}
+              tilt={Math.PI / 2}
+              color="#161a21"
+            />
+          </group>
+        ))}
+      </group>
     </group>
   )
 }
@@ -266,7 +479,6 @@ export function Apartment({ children }: { children: ReactNode }) {
       <Loft />
       <Shelf>{children}</Shelf>
       <Television />
-      <Stereo />
       <CoffeeTable />
       <Sofa />
       <Player />

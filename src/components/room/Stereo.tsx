@@ -118,12 +118,16 @@ export function useStereo() {
 
   return {
     station,
-    stationNumber: stationIndex + 1,
-    status,
+    display: {
+      channel: `CH ${stationIndex + 1} · ${station.name}`,
+      track: nowPlaying
+        ? `${nowPlaying.artist} – ${nowPlaying.title}`
+        : station.genre,
+      clock: clockOf(nowPlaying, listeningSince, now),
+      status,
+    },
     isOn,
     volume,
-    nowPlaying,
-    clock: clockOf(nowPlaying, listeningSince, now),
     play,
     pause,
     changeStation,
@@ -146,29 +150,28 @@ const STATUS_TEXT: Record<StereoStatus, string> = {
 }
 
 export function StereoPanel({ stereo }: { stereo: Stereo }) {
-  const { station, nowPlaying, status } = stereo
+  const { station, display } = stereo
   return (
     <section
       aria-label="Stereo"
-      className="w-full max-w-md rounded-lg bg-neutral-900/90 p-4"
+      className="mt-11 grid w-full max-w-md gap-2 rounded-lg bg-neutral-900/90 p-3 text-sm md:mt-11 lg:mt-0 md:mr-auto md:max-w-2xl md:grid-cols-2 md:gap-x-4 min-[1200px]:mx-auto"
     >
       <div className="rounded bg-sky-950 px-3 py-2 font-mono text-sky-300">
         <p className="flex justify-between text-sm">
-          <span>
-            CH {stereo.stationNumber} · {station.name}
-          </span>
-          <span>{stereo.clock}</span>
+          <span>{display.channel}</span>
+          <span>{display.clock}</span>
         </p>
         <p aria-live="polite" className="truncate">
-          {nowPlaying
-            ? `${nowPlaying.artist} – ${nowPlaying.title}`
-            : station.genre}
+          {display.track}
         </p>
       </div>
-      <p aria-live="polite" className="mt-2 text-xs text-neutral-400">
-        {STATUS_TEXT[status]}
+      <p
+        aria-live="polite"
+        className="text-xs text-neutral-400 md:col-start-1 md:row-start-2"
+      >
+        {STATUS_TEXT[display.status]}
       </p>
-      <div className="mt-3 flex justify-center gap-2">
+      <div className="flex items-center justify-center gap-2 text-xs md:col-start-2 md:row-start-1">
         <Button
           onPress={() => stereo.changeStation(-1)}
           className="rounded bg-neutral-800 px-3 py-1 outline-none focus-visible:ring-2 focus-visible:ring-white"
@@ -196,7 +199,7 @@ export function StereoPanel({ stereo }: { stereo: Stereo }) {
         maxValue={1}
         step={0.05}
         formatOptions={{ style: 'percent' }}
-        className="mt-3 flex flex-col gap-1"
+        className="flex flex-col gap-1 md:col-start-2 md:row-start-2"
       >
         <div className="flex justify-between text-xs text-neutral-400">
           <Label>Volume</Label>
@@ -214,7 +217,7 @@ export function StereoPanel({ stereo }: { stereo: Stereo }) {
           )}
         </SliderTrack>
       </Slider>
-      <p className="mt-3 text-xs text-neutral-400">
+      <p className="sr-only">
         Live from {station.name}. Escape returns to the room and keeps the music
         on.
       </p>
