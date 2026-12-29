@@ -67,7 +67,7 @@ test('a game has all the data that the app shows and saves', async () => {
     name: 'Bloodborne',
     summary: 'A hunt in Yharnam.',
     releaseYear: 2015,
-    coverUrl: `${IMAGES}/t_original/abc.jpg`,
+    coverUrl: `${IMAGES}/t_1080p/abc.jpg`,
     thumbnailUrl: `${IMAGES}/t_cover_small/abc.jpg`,
     creditUrl: 'https://www.igdb.com/games/bloodborne',
     supportedConsoles: ['ps4'],
@@ -181,3 +181,18 @@ test('after IGDB rejects a token, the next request gets a new one', async () => 
 
   expect(countTokenRequests()).toBe(2)
 })
+
+test('popular games are the most rated PlayStation games, with all their data', async () => {
+  igdbAnswersOncePerQuery(Response.json([BLOODBORNE]))
+
+  const [game] = await igdb.findPopularGames()
+  const popularQuery = sentQuery()
+  expect(popularQuery).toContain('sort total_rating_count desc')
+  expect(popularQuery).toContain(`limit ${igdb.MAX_POPULAR_GAMES}`)
+  expect(game).toEqual(await gameFromSlugQuery())
+})
+
+async function gameFromSlugQuery() {
+  igdbAnswersOncePerQuery(Response.json([BLOODBORNE]))
+  return igdb.findGameBySlug('bloodborne')
+}

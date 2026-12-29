@@ -9,6 +9,7 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import type { ComponentRef, RefObject } from 'react'
 import { MathUtils } from 'three'
 
+import { hasWebGL } from '#/components/3d/hasWebGL'
 import type { Game } from '#/games/game'
 
 import { caseFor } from './caseModels'
@@ -50,12 +51,6 @@ export function GameCaseScene({ game }: { game?: Game }) {
       label={label}
     />
   )
-}
-
-function hasWebGL() {
-  const context = document.createElement('canvas').getContext('webgl2')
-  context?.getExtension('WEBGL_lose_context')?.loseContext()
-  return context !== null
 }
 
 function FlatCover({ coverUrl, label }: { coverUrl: string; label: string }) {

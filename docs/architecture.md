@@ -152,6 +152,31 @@ Everything that uses Three.js lives in `src/components/3d`, with one folder for 
 
 **Known limit** (accepted on 2026-12-22): the rule looks at the imports. A component outside the folder that only writes elements such as `<mesh>`, without importing anything from Three.js, passes the linter. If that error appears while someone edits the app, look for such a component and move it to `src/components/3d`.
 
+## The 3D room
+
+The [room experiment](spikes/entry-room.md) at `/room` uses the same scale as the case, ten units per meter. The player sits at the origin and looks toward negative Z. The menu and search stay in the DOM. During server rendering and without WebGL 2, the flat view shows the name of the current shot.
+
+Each of the seven shots defines a position, a target and a field of view. A change of selection wakes the canvas. Each frame brings the camera closer to the latest shot, lifting it over the player if needed. The open collection shot follows the selected slot in shelf coordinates, or aims at the middle of an empty shelf.
+
+Cases fill the shelf from the top left, with a quarter turn around Y to face spine out. For each console model, `useGLTF` reads the same cached GLB as `GameCase`. Each mesh part and the curved paper spine have one instanced mesh. They share a buffer of transforms, so moving or hiding a slot updates every part together. The shelf uses opaque plastic and draws all the labels into one canvas texture. An offset per instance picks the game's title, spine color and console band from that atlas.
+
+The selected case slides forward a quarter of its width and gets a yellow outline. Enter moves it clear of the shelf before it turns. Escape reverses the movement. Only taking out a game with catalog data loads its cover. Once ready, `GameCase` replaces the moving instance until it slides back to the selected position. Its own entrance animation is disabled. Invented games keep the instanced case throughout.
+
+Each case keeps its own progress so a new selection can slide forward while the previous one returns. Drawing stops when the camera and cases settle. Reduced motion skips both animations.
+
+| File in `src/components` | Contents |
+|---|---|
+| `room/Room.tsx` | Menu, focus, destination panels and flat view |
+| `room/roomMenu.ts` | Menu state, transitions and selection of the shot |
+| `room/shelf.ts` | Shelf layout, selection and taking a case out |
+| `room/sampleCollection.ts` | Invented collections for `/room?shelf=full`, `few` or `empty`, and the 100 most rated PlayStation games from IGDB for `?shelf=igdb` |
+| `room/uiSounds.ts` | Interface sounds, synthesized with the Web Audio API, so they need no files or licenses |
+| `3d/hasWebGL.ts` | WebGL 2 check shared with the case |
+| `3d/room/RoomScene.tsx` | Canvas, light, shots and camera movement |
+| `3d/room/Apartment.tsx` | Grey shapes for the apartment, furniture and player |
+| `3d/room/ShelfCases.tsx` | Slot positions, collection shot and selection animation |
+| `3d/room/ShelfModels.tsx` | Instanced GLB parts, shared transforms and spine texture atlas |
+
 ## The 3D case
 
 The game page picks one [case](product.md#the-case) from the ordered definitions in `caseModels.ts`. Each definition supplies the model URL, dimensions in scene units, plastic, disc color, paper height, paper and sleeve margins and print treatment. One unit is 100 mm.
@@ -169,7 +194,8 @@ The game page picks one [case](product.md#the-case) from the ordered definitions
 - **The scene runs only in the browser**, inside `ClientOnly`, so its code can use `window`.
 - **The case turns by itself slowly**, about 100 seconds per turn. It stops when someone moves it and continues 3 seconds later. It respects the reduced motion setting of the system.
 - **The front comes from IGDB.** Code draws the spine and the back on a 2D `<canvas>` that becomes a texture. The platform strip is also drawn, because IGDB covers have no platform logos.
-- **The cover is cropped**, mostly at the bottom, because it is taller than the front of the case and most titles are at the top.
+- **The cover is cropped**, mostly at the bottom, because it is taller than the front of the case. Many titles are at the bottom, so they get cut: Red Dead Redemption 2 loses "REDEMPTION". The plan is to show it whole and extend its edges at the sides. See the [brief](spikes/room-next-briefs.md#the-full-cover-on-the-front).
+- **The cover comes in `t_1080p`**, at most 1080 px high. In `t_original` it went up to 2468 px. When a case left the shelf, it showed plain for a moment and the cover popped in, because the download only started then. In two samples `t_1080p` weighed 144 KB against 625 and 735 KB, and it still looks sharp at the distance of the camera. A cover smaller than 1080 px gets scaled up, but it loses no detail. This is the first of three steps: the others preload the cover of the selected case and fade the cover in if it is late. See the [brief](spikes/room-next-briefs.md#no-pop-when-a-cover-loads). Alternatives kept for later: `t_cover_big_2x` (528 x 748, lighter but soft up close), a small cover first and the large one after, or our own resized copies in a cache.
 
 | File in `src/components/3d/case` | Contents |
 |---|---|
