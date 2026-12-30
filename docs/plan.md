@@ -7,6 +7,7 @@ The prototype is finished and published at [shelfboxd.up.railway.app](https://sh
 1. Polish the [tests of each console](#the-case).
 2. Write the server functions that add a game to the wishlist, remove it, read the library, and edit an entry with its rating and review.
 3. Build the interface that logs a game. It needs the [English labels of the statuses](product.md#open-questions) and the writing guide.
+
 ## Foundations
 
 - [x] Data: the schema and the first migration.
