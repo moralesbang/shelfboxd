@@ -1,30 +1,13 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 import { z } from 'zod'
 
-import { Room } from '#/components/room/Room'
-import {
-  SAMPLE_SOURCES,
-  sampleCollection,
-  shelfGamesFrom,
-} from '#/components/room/sampleCollection'
-import { getPopularGames } from '#/games/games.functions'
+import { SAMPLE_SOURCES } from '#/components/room/sampleCollection'
 
 export const Route = createFileRoute('/room')({
   validateSearch: z.object({
     shelf: z.enum(SAMPLE_SOURCES).optional().catch(undefined),
   }),
-  loaderDeps: ({ search }) => ({ shelf: search.shelf }),
-  loader: ({ deps: { shelf } }) =>
-    shelf === 'igdb' ? getPopularGames() : undefined,
-  component: RoomPage,
+  beforeLoad: ({ search: { shelf } }) => {
+    throw redirect({ to: '/', search: { shelf }, statusCode: 301 })
+  },
 })
-
-function RoomPage() {
-  const { shelf = 'full' } = Route.useSearch()
-  const popularGames = Route.useLoaderData()
-  const collection =
-    shelf === 'igdb'
-      ? shelfGamesFrom(popularGames ?? [])
-      : sampleCollection(shelf)
-  return <Room key={shelf} collection={collection} />
-}

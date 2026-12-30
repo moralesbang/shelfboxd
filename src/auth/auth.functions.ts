@@ -13,7 +13,11 @@ export const getAccount = createServerFn({ method: 'GET' }).handler(() =>
 export const startGoogleSignIn = createServerFn({ method: 'POST' }).handler(
   async () => {
     const { url } = await requireAuth().api.signInSocial({
-      body: { provider: 'google', callbackURL: '/', errorCallbackURL: '/' },
+      body: {
+        provider: 'google',
+        callbackURL: '/game',
+        errorCallbackURL: '/game',
+      },
       headers: getRequestHeaders(),
     })
     if (!url) throw new Error('Better Auth returned no address for Google.')

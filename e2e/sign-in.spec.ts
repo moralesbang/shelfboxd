@@ -25,7 +25,7 @@ test('someone who goes back from Google can sign in again', async ({
 test('someone who comes back without signing in sees that it failed', async ({
   page,
 }) => {
-  await page.goto('/?error=access_denied')
+  await page.goto('/game?error=access_denied')
 
   await expect(page.getByRole('alert')).toHaveText(
     'The sign-in failed. Try again.',

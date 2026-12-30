@@ -154,7 +154,7 @@ Everything that uses Three.js lives in `src/components/3d`, with one folder for 
 
 ## The 3D room
 
-The [room experiment](spikes/entry-room.md) at `/room` uses the same scale as the case, ten units per meter. The player sits at the origin and looks toward negative Z. The menu and search stay in the DOM. During server rendering and without WebGL 2, the flat view shows the name of the current shot.
+The room, from the [room experiment](spikes/entry-room.md), is the home page at `/`. `/room` redirects there, and so do the old links of the game page: `/?game=` and the `?error=` of a failed sign-in go to `/game`. The room uses the same scale as the case, ten units per meter. The player sits at the origin and looks toward negative Z. The menu and search stay in the DOM. During server rendering and without WebGL 2, the flat view shows the name of the current shot.
 
 Each of the seven shots defines a position, a target and a field of view. A change of selection wakes the canvas. Each frame brings the camera closer to the latest shot, lifting it over the player if needed. The open collection shot follows the selected slot in shelf coordinates, or aims at the middle of an empty shelf.
 
@@ -169,7 +169,7 @@ Each case keeps its own progress so a new selection can slide forward while the 
 | `room/Room.tsx` | Menu, focus, destination panels and flat view |
 | `room/roomMenu.ts` | Menu state, transitions and selection of the shot |
 | `room/shelf.ts` | Shelf layout, selection and taking a case out |
-| `room/sampleCollection.ts` | Invented collections for `/room?shelf=full`, `few` or `empty`, and the 100 most rated PlayStation games from IGDB for `?shelf=igdb` |
+| `room/sampleCollection.ts` | Invented collections for `/?shelf=full`, `few` or `empty`, and the 100 most rated PlayStation games from IGDB for `?shelf=igdb` |
 | `room/uiSounds.ts` | Interface sounds, synthesized with the Web Audio API, so they need no files or licenses |
 | `room/Stereo.tsx` | The radio player, its Music panel, the music toggle and the gate to enter with music or quietly |
 | `room/stereoClock.ts` | The clock of the stereo display |

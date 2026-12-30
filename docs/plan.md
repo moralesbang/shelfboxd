@@ -1,6 +1,6 @@
 # Plan
 
-The prototype is finished and published at [shelfboxd.up.railway.app](https://shelfboxd.up.railway.app). It shows a PS3, PS4 or PS5 case in 3D that people can turn, with real games from IGDB and a minimal search. The first version has its database schema and its accounts, which are not in production yet. The server can also log a game and return it to the wishlist, but the interface does not use it yet. Next comes the rest of the library.
+The prototype is finished and published at [shelfboxd.up.railway.app](https://shelfboxd.up.railway.app). Its home page is the 3D room, with the shelf, the search and the radio of the stereo. The game page, at `/game`, shows a PS3, PS4 or PS5 case in 3D that people can turn, with real games from IGDB and a minimal search. The first version has its database schema and its accounts, which are not in production yet. The server can also log a game and return it to the wishlist, but the interface does not use it yet. Next comes the rest of the library.
 
 ## Next steps
 
@@ -27,10 +27,10 @@ The prototype is finished and published at [shelfboxd.up.railway.app](https://sh
 - [x] **1. Prototype.** One case in 3D with a cover, which turns with the mouse.
 - [ ] **2. Real data from IGDB.** The first version works. PS3, PS4 and PS5 have their own cases. Earlier consoles still fall back to PS5.
 - [ ] **3. The shelf.** Its [open questions](product.md#open-questions) come first. Many cases on a shelf, the animation to take one out, a floating card with the game, and a [studio apartment as the home menu](spikes/entry-room.md). Test keyboard navigation, camera movement on selection, sound effects and how the room feels while idle.
-  - [x] The menu of the room at `/room`: Collection, Search and Music, with the keys of the spike. Without WebGL it shows a flat placeholder. Search opens the current search.
+  - [x] The menu of the room, the home page at `/` since 2026-12-30. `/room` redirects there, and `/?game=` to the game page at `/game`. The menu has Collection, Search and Music, with the keys of the spike. Without WebGL it shows a flat placeholder. Search opens the current search.
   - [x] The room blocked out in 3D, with its camera shots. See the [brief](spikes/room-blockout-brief.md).
   - [ ] The shelf, its sounds and the music.
-    - [x] First iteration, closed with the pull request of `feat/room-menu`: the 3D shelf with the real case shells, the case taken out with its real cover, and the sounds to move, take out and put back. `/room?shelf=igdb` fills it with the 100 most rated PlayStation games.
+    - [x] First iteration, closed with the pull request of `feat/room-menu`: the 3D shelf with the real case shells, the case taken out with its real cover, and the sounds to move, take out and put back. `/?shelf=igdb` fills it with the 100 most rated PlayStation games.
     - Each item below goes in its own branch and pull request.
     - [x] The PS3 case on the shelf, with [pull request 32](https://github.com/moralesbang/shelfboxd/pull/32).
     - [ ] Show the full IGDB cover on the front, without cropping the title. See the [brief](spikes/room-next-briefs.md#the-full-cover-on-the-front).
