@@ -1,11 +1,12 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useLayoutEffect, useState } from 'react'
+import { useLayoutEffect, useState, useSyncExternalStore } from 'react'
 import { MathUtils, Vector3 } from 'three'
 
 import type { RoomShot } from '#/components/room/roomMenu'
 import type { ShelfView } from '#/components/room/shelf'
+import type { Stereo } from '#/components/room/Stereo'
 
-import { Apartment } from './Apartment'
+import { Apartment, StereoSystem } from './Apartment'
 import { ShelfCases, shelfShot } from './ShelfCases'
 
 type Shot = {
@@ -90,15 +91,23 @@ function RoomCamera({ next, motion }: { next: Shot; motion: MediaQueryList }) {
   return null
 }
 
-export function RoomScene({
-  shot,
-  shelf,
-}: {
+export type RoomSceneProps = {
   shot: RoomShot
   shelf: ShelfView
-}) {
+  display: Stereo['display']
+  onMusic: () => void
+}
+
+export function RoomScene({ shot, shelf, display, onMusic }: RoomSceneProps) {
   const [motion] = useState(() =>
     window.matchMedia('(prefers-reduced-motion: reduce)'),
+  )
+  const reduced = useSyncExternalStore(
+    (notify) => {
+      motion.addEventListener('change', notify)
+      return () => motion.removeEventListener('change', notify)
+    },
+    () => motion.matches,
   )
   const open = shot === 'collection-open'
   const next = open ? shelfShot(shelf) : shots[shot]
@@ -115,6 +124,12 @@ export function RoomScene({
         intensity={3.5}
       />
       <RoomCamera next={next} motion={motion} />
+      <StereoSystem
+        display={display}
+        reduced={reduced}
+        focused={shot === 'music'}
+        onMusic={onMusic}
+      />
       <Apartment>
         <ShelfCases shelf={shelf} open={open} motion={motion} />
       </Apartment>

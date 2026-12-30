@@ -48,7 +48,7 @@ export function GameSearch() {
               {state.matches.map((match) => (
                 <li key={match.slug}>
                   <Link
-                    to="/"
+                    to="/game"
                     search={{ game: match.slug }}
                     onClick={() => setText('')}
                     className="flex items-center gap-3 px-4 py-2 hover:bg-white/10 focus-visible:bg-white/10"

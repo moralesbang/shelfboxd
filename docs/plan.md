@@ -1,13 +1,14 @@
 # Plan
 
-The prototype is finished and published at [shelfboxd.up.railway.app](https://shelfboxd.up.railway.app). It shows a PS3, PS4 or PS5 case in 3D that people can turn, with real games from IGDB and a minimal search. The first version has its database schema and its accounts, which are not in production yet. The server can also log a game and return it to the wishlist, but the interface does not use it yet. Next comes the rest of the library.
+The prototype is finished and published at [shelfboxd.up.railway.app](https://shelfboxd.up.railway.app). Its home page is the 3D room, with the shelf, the search and the radio of the stereo. The game page, at `/game`, shows a PS3, PS4 or PS5 case in 3D that people can turn, with real games from IGDB and a minimal search. The first version has its database schema and its accounts, which are not in production yet. The server can also log a game and return it to the wishlist, but the interface does not use it yet. Next comes the rest of the library.
 
 ## Next steps
 
-1. Polish the [tests of each console](#the-case).
-2. Write the server functions that add a game to the wishlist, remove it, read the library, and edit an entry with its rating and review.
-3. Build the interface that logs a game. It needs the [English labels of the statuses](product.md#open-questions) and the writing guide.
-4. Rewrite `README.md`, which is still mostly the template. It matters because this is a portfolio project.
+1. Design how a game is seen in detail in the room: from the shelf to the table, with the case, facts, media and ratings. See [the shelf](#phases).
+2. Polish the [tests of each console](#the-case).
+3. Write the server functions that add a game to the wishlist, remove it, read the library, and edit an entry with its rating and review.
+4. Build the interface that logs a game. It needs the [English labels of the statuses](product.md#open-questions) and the writing guide.
+5. Rewrite `README.md`, which is still mostly the template. It matters because this is a portfolio project.
 
 ## Foundations
 
@@ -26,18 +27,22 @@ The prototype is finished and published at [shelfboxd.up.railway.app](https://sh
 - [x] **1. Prototype.** One case in 3D with a cover, which turns with the mouse.
 - [ ] **2. Real data from IGDB.** The first version works. PS3, PS4 and PS5 have their own cases. Earlier consoles still fall back to PS5.
 - [ ] **3. The shelf.** Its [open questions](product.md#open-questions) come first. Many cases on a shelf, the animation to take one out, a floating card with the game, and a [studio apartment as the home menu](spikes/entry-room.md). Test keyboard navigation, camera movement on selection, sound effects and how the room feels while idle.
-  - [x] The menu of the room at `/room`: Collection, Search and Music, with the keys of the spike. Without WebGL it shows a flat placeholder. Search opens the current search.
+  - [x] The menu of the room, the home page at `/` since 2026-12-30. `/room` redirects there, and `/?game=` to the game page at `/game`. The menu has Collection, Search and Music, with the keys of the spike. Without WebGL it shows a flat placeholder. Search opens the current search.
   - [x] The room blocked out in 3D, with its camera shots. See the [brief](spikes/room-blockout-brief.md).
   - [ ] The shelf, its sounds and the music.
-    - [x] First iteration, closed with the pull request of `feat/room-menu`: the 3D shelf with the real case shells, the case taken out with its real cover, and the sounds to move, take out and put back. `/room?shelf=igdb` fills it with the 100 most rated PlayStation games.
+    - [x] First iteration, closed with the pull request of `feat/room-menu`: the 3D shelf with the real case shells, the case taken out with its real cover, and the sounds to move, take out and put back. `/?shelf=igdb` fills it with the 100 most rated PlayStation games.
     - Each item below goes in its own branch and pull request.
     - [x] The PS3 case on the shelf, with [pull request 32](https://github.com/moralesbang/shelfboxd/pull/32).
     - [ ] Show the full IGDB cover on the front, without cropping the title. See the [brief](spikes/room-next-briefs.md#the-full-cover-on-the-front).
     - [ ] Make the console band and its logo faithful to the original, with the logos in `public/logos/local/`. See the [brief](spikes/room-next-briefs.md#the-console-band-faithful-to-the-original).
     - [x] Preload the cover of the selected case and its neighbors, and fade it in if it is late. See the [brief](spikes/room-next-briefs.md#no-pop-when-a-cover-loads). Checked without network throttling. IGDB sends `t_1080p` instead of `t_original`. The [architecture](architecture.md#the-3d-case) explains why.
     - [ ] Avoid the blue flash at the start of a take out. See the [brief](spikes/room-next-briefs.md#no-blue-flash-at-take-out).
-    - [ ] The music of the stereo: CD-era pop punk and rock with a free license, a track the visitor can change, and a gate to enter with music or quietly because browsers block autoplay.
+    - [ ] The music of the stereo.
+      - [x] Live radio with two stations, play, pause, change of station, volume, the song in play when the station gives it, and a gate to enter with music or quietly because browsers block autoplay. See the [architecture](architecture.md#the-stereo).
+      - [ ] Make the stereo feel alive in 3D. See the [brief](spikes/room-next-briefs.md#the-stereo-comes-alive).
+      - [ ] Before production, read the terms of each station or replace Static. See the [research](research.md#radio-stations-for-the-stereo).
     - [ ] Art pass: the first case of each row shows half the screen of wall, the narrow wide shot has empty space, and the devtools icon covers Music in development.
+  - [ ] The game in detail. Design it before building it (noted on 2026-12-29). The shelf works, and the game page already shows a case that people can turn and look at closely. Bring that experience into the room in two steps: taking a case out of the shelf, and then taking it to the table to look at it. At the table the visitor sees the physical case up close, facts about the game, media and ratings. This is where the room meets the main idea of the project, a Letterboxd for video games, so it should lead to logging, rating and reviewing.
   - [x] A custom pointer that fits the room: the skate sticker triangle in `public/cursors/`, with normal, hover and pressed states. The [comparison](spikes/cursors/preview.html) keeps the chrome option that was not chosen.
 - [ ] **4. Users and library.** The [rules for the first version](product.md#rules-for-the-first-version).
   - [x] The database schema and the accounts.

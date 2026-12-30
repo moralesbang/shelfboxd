@@ -11,7 +11,7 @@ test('finds a game and opens it in the case', async ({ page }) => {
   const cover = page.waitForResponse(COVER_URL)
   await page.getByRole('link', { name: 'Ember Hollow 2024' }).click()
 
-  await expect(page).toHaveURL('/?game=ember-hollow')
+  await expect(page).toHaveURL('/game?game=ember-hollow')
   await expect(
     page.getByRole('link', { name: 'Game data from IGDB.com' }),
   ).toHaveAttribute('href', game.creditUrl)

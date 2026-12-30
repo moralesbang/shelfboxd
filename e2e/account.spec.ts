@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 test('hides the sign-in without credentials', async ({ page, request }) => {
-  await page.goto('/')
+  await page.goto('/game')
 
   await expect(page.getByRole('searchbox')).toBeVisible()
   await expect(page.getByRole('button', { name: /sign in/i })).toHaveCount(0)

@@ -154,7 +154,7 @@ Everything that uses Three.js lives in `src/components/3d`, with one folder for 
 
 ## The 3D room
 
-The [room experiment](spikes/entry-room.md) at `/room` uses the same scale as the case, ten units per meter. The player sits at the origin and looks toward negative Z. The menu and search stay in the DOM. During server rendering and without WebGL 2, the flat view shows the name of the current shot.
+The room, from the [room experiment](spikes/entry-room.md), is the home page at `/`. `/room` redirects there, and so do the old links of the game page: `/?game=` and the `?error=` of a failed sign-in go to `/game`. The room uses the same scale as the case, ten units per meter. The player sits at the origin and looks toward negative Z. The menu and search stay in the DOM. During server rendering and without WebGL 2, the flat view shows the name of the current shot.
 
 Each of the seven shots defines a position, a target and a field of view. A change of selection wakes the canvas. Each frame brings the camera closer to the latest shot, lifting it over the player if needed. The open collection shot follows the selected slot in shelf coordinates, or aims at the middle of an empty shelf.
 
@@ -162,20 +162,37 @@ Cases fill the shelf from the top left, with a quarter turn around Y to face spi
 
 The selected case slides forward a quarter of its width and gets a yellow outline. Enter moves it clear of the shelf before it turns. Escape reverses the movement. Only taking out a game with catalog data loads its cover. Once ready, `GameCase` replaces the moving instance until it slides back to the selected position. Its own entrance animation is disabled. Invented games keep the instanced case throughout.
 
-Each case keeps its own progress so a new selection can slide forward while the previous one returns. Drawing stops when the camera and cases settle. Reduced motion skips both animations.
+Each case keeps its own progress so a new selection can slide forward while the previous one returns. With the stereo off, drawing stops when the camera and cases settle. Reduced motion skips both animations.
 
 | File in `src/components` | Contents |
 |---|---|
 | `room/Room.tsx` | Menu, focus, destination panels and flat view |
 | `room/roomMenu.ts` | Menu state, transitions and selection of the shot |
 | `room/shelf.ts` | Shelf layout, selection and taking a case out |
-| `room/sampleCollection.ts` | Invented collections for `/room?shelf=full`, `few` or `empty`, and the 100 most rated PlayStation games from IGDB for `?shelf=igdb` |
+| `room/sampleCollection.ts` | Invented collections for `/?shelf=full`, `few` or `empty`, and the 100 most rated PlayStation games from IGDB for `?shelf=igdb` |
 | `room/uiSounds.ts` | Interface sounds, synthesized with the Web Audio API, so they need no files or licenses |
+| `room/Stereo.tsx` | The radio player, its Music panel, the music toggle and the gate to enter with music or quietly |
+| `room/stereoClock.ts` | The clock of the stereo display |
 | `3d/hasWebGL.ts` | WebGL 2 check shared with the case |
 | `3d/room/RoomScene.tsx` | Canvas, light, shots and camera movement |
 | `3d/room/Apartment.tsx` | Grey shapes for the apartment, furniture and player |
 | `3d/room/ShelfCases.tsx` | Slot positions, collection shot and selection animation |
 | `3d/room/ShelfModels.tsx` | Instanced GLB parts, shared transforms and spine texture atlas |
+
+
+### The stereo
+
+The stereo plays live internet radio. The stations, with their names and stream addresses, are data in `src/music/station.ts`, and the [research](research.md#radio-stations-for-the-stereo) explains how they were chosen. The audio element belongs to `Room`, so the music goes on when Music closes.
+
+```text
+Stereo.tsx → stream of the station, played by the browser
+Stereo.tsx → getNowPlaying in music.functions.ts → azuracast.server.ts → AzuraCast API of the station
+```
+
+- **The browser blocks sound until someone acts**, so the room opens with a gate: Enter with music, or Enter quietly, which also mutes the effects.
+- **Pausing drops the stream**, because a paused live stream keeps downloading and would resume from an old point. Play tunes in again.
+- **The blue display** shares the channel, track or genre, status and clock with the DOM panel. Only the text and status reach the model. The meter and cones follow an invented beat during playback, so the browser needs no access to stream samples. Reduced motion leaves the meter still and the tuning message steady.
+- **The song in play is optional.** Only stations with an AzuraCast API have it. The server keeps each answer for 15 seconds, as the API asks, and returns nothing when the station fails, so the music never depends on it.
 
 ## The 3D case
 
