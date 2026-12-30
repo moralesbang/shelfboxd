@@ -1,5 +1,51 @@
 # Shelfboxd
 
+**A Letterboxd for video games, with your collection on a 3D shelf.**
+
+People log the games they have played, rate and review them, and keep a list of games to play. Two ideas set it apart: each person has a shelf of physical cases in 3D that they can take out and turn as if they held them, and Shelfboxd records _how_ someone played a game, not only that they played it.
+
+**Live prototype:** [shelfboxd.up.railway.app](https://shelfboxd.up.railway.app)
+
+> Shelfboxd is in beta. It is a personal, non-commercial portfolio project, built in public. It starts with PlayStation games, and its data is generic so that books and films can follow.
+
+## Where it is
+
+| | Status |
+|---|---|
+| 3D case of a game, with real data and covers from IGDB, and a search | Done |
+| PS3, PS4 and PS5 cases, each modeled from evidence of the real case | Done |
+| A 3D room as the home menu: a shelf with up to 100 cases, camera shots, keyboard navigation and interface sounds | Done |
+| Live radio on the stereo of the room | In review |
+| Accounts with Google and the database schema of the library | Done, not in production yet |
+| Logging, rating and reviewing a game | Next |
+| Public profiles and the social side | Later |
+
+The [plan](docs/plan.md) has the details, the next steps and the known bugs.
+
+## What comes next
+
+- **The game in detail.** Take a case out of the shelf and bring it to a table, where the visitor sees the case up close with facts, media and ratings, and can log the game.
+- **The library.** Status, year played, consoles, rating and review, with the [rules of the first version](docs/product.md#rules-for-the-first-version) already decided.
+- **Languages.** The interface in English and Spanish.
+
+## Technical highlights
+
+- **Full-stack TypeScript on Bun.** [TanStack Start](https://tanstack.com/start) for routing, server rendering and server functions, SQLite with Drizzle, sign-in with Google through Better Auth, and deployment on Railway.
+- **Procedural 3D cases.** The case shells are built by Python scripts in Blender and exported as GLB. In the browser, React Three Fiber wraps them with paper drawn on a canvas, from the IGDB cover and the game's data, and a clear sleeve that only draws reflections.
+- **A shelf that stays fast.** Every case on the shelf shares instanced meshes and one texture atlas for the spines, so 100 cases cost a handful of draw calls. Covers are preloaded for the selected case and its neighbors, and the canvas stops drawing when nothing moves.
+- **Works without WebGL.** Browsers without it get a flat cover and the rest of the app works the same. The end-to-end tests run that way, and one suite draws the real scene.
+- **Providers kept at the edge.** Each external source has one `*.server.ts` adapter that validates every answer with Zod and turns it into the app's own types. Only server functions import adapters, and the linter enforces it.
+- **Sounds with no files.** The interface sounds are synthesized with the Web Audio API, so they need no assets or licenses.
+
+## How it is built
+
+Shelfboxd is built with coding agents, and the repository is designed so that their work stays safe and reviewable. Rules that someone has to remember become checks that fail.
+
+- **Custom lint rules** in [`lint/shelfboxd.js`](lint/shelfboxd.js), each with a test: no comments in the code (what a comment would say goes into a name, a type, a test or the docs), no comments that skip a rule, and no Three.js outside its folder. The linter also enforces the direction of imports and names for numbers.
+- **One check for "done".** `bun run check` runs lint, format, types and unit tests. A Git hook runs it on staged files and checks [Conventional Commits](https://www.conventionalcommits.org). In Claude Code, a hook sends the agent back when the check fails.
+- **CI as the gate.** GitHub runs the check and the Playwright tests on every pull request. `main` only accepts squashed pull requests that pass.
+- **Decisions in writing.** [Architecture decision records](docs/adr/), a [product spec](docs/product.md), an [architecture guide](docs/architecture.md) and the [plan](docs/plan.md) are updated in the same change as the code. [AGENTS.md](AGENTS.md) tells agents which one to read, and [docs/agentic-coding](docs/agentic-coding/) records how the workflow evolves.
+
 ## Getting started
 
 Use Node.js 26 and Bun 1.5.0. Run `bun --version` and check that the result
@@ -35,11 +81,7 @@ tests. Use `bun run fix` to apply lint fixes and format the code.
 
 `bun install` also turns on a Git hook that checks the lint and format of the
 staged files before each commit. Another hook checks that the message follows
-[Conventional Commits](https://www.conventionalcommits.org).
-
-In Claude Code, a `Stop` hook runs `bun run check` when the agent wants to finish
-and there are uncommitted changes. If it fails, the agent gets the errors and
-goes back to fix them.
+Conventional Commits.
 
 To run the browser tests, install Chromium once with
 `bunx playwright install --only-shell chromium`, then run `bun run test:e2e`.
@@ -54,186 +96,6 @@ bun run build
 bun run start
 ```
 
-## Styling
-
-This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
-
-### Removing Tailwind CSS
-
-If you prefer not to use Tailwind CSS:
-
-1. Remove the demo pages in `src/routes/demo/`
-2. Replace the Tailwind import in `src/styles.css` with your own styles
-3. Remove `tailwindcss()` from the plugins array in `vite.config.ts`
-4. Remove `@tailwindcss/vite` and `tailwindcss` from `package.json`
-
-
-## Deploy to Railway
-
-Railway's Railpack builder detects the project's package manager and package
-scripts automatically.
-
-1. Push this repo to GitHub
-2. Visit https://railway.com/new and create a project from your repo
-3. In the **Variables** tab, add the entries from `.env.example` with their production values
-4. Deploy, then open **Networking** and select **Generate Domain**
-
-Railpack runs the project's build script and starts the generated Nitro server
-with `node .output/server/index.mjs`. The server handles SSR, server functions,
-API routes, and static assets.
-
-Need a database? Add one from the Railway project canvas, then connect it to the
-app with a Railway reference variable. The variable name and value depend on the
-database service you choose.
-
-
-
-## Routing
-
-This project uses [TanStack Router](https://tanstack.com/router) with file-based routing. Routes are managed as files in `src/routes`.
-
-### Adding A Route
-
-To add a new route to your application just add a new file in the `./src/routes` directory.
-
-TanStack will automatically generate the content of the route file for you.
-
-Now that you have two routes you can use a `Link` component to navigate between them.
-
-### Adding Links
-
-To use SPA (Single Page Application) navigation you will need to import the `Link` component from `@tanstack/react-router`.
-
-```tsx
-import { Link } from "@tanstack/react-router";
-```
-
-Then anywhere in your JSX you can use it like so:
-
-```tsx
-<Link to="/about">About</Link>
-```
-
-This will create a link that will navigate to the `/about` route.
-
-More information on the `Link` component can be found in the [Link documentation](https://tanstack.com/router/v1/docs/framework/react/api/router/linkComponent).
-
-### Using A Layout
-
-In the File Based Routing setup the layout is located in `src/routes/__root.tsx`. Anything you add to the root route will appear in all the routes. The route content will appear in the JSX where you render `{children}` in the `shellComponent`.
-
-Here is an example layout that includes a header:
-
-```tsx
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
-
-export const Route = createRootRoute({
-  head: () => ({
-    meta: [
-      { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'My App' },
-    ],
-  }),
-  shellComponent: ({ children }) => (
-    <html lang="en">
-      <head>
-        <HeadContent />
-      </head>
-      <body>
-        <header>
-          <nav>
-            <Link to="/">Home</Link>
-            <Link to="/about">About</Link>
-          </nav>
-        </header>
-        {children}
-        <Scripts />
-      </body>
-    </html>
-  ),
-})
-```
-
-More information on layouts can be found in the [Layouts documentation](https://tanstack.com/router/latest/docs/framework/react/guide/routing-concepts#layouts).
-
-## Server Functions
-
-TanStack Start provides server functions that allow you to write server-side code that seamlessly integrates with your client components.
-
-```tsx
-import { createServerFn } from '@tanstack/react-start'
-
-const getServerTime = createServerFn({
-  method: 'GET',
-}).handler(async () => {
-  return new Date().toISOString()
-})
-
-// Use in a component
-function MyComponent() {
-  const [time, setTime] = useState('')
-  
-  useEffect(() => {
-    getServerTime().then(setTime)
-  }, [])
-  
-  return <div>Server time: {time}</div>
-}
-```
-
-## API Routes
-
-You can create API routes by using the `server` property in your route definitions:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-import { json } from '@tanstack/react-start'
-
-export const Route = createFileRoute('/api/hello')({
-  server: {
-    handlers: {
-      GET: () => json({ message: 'Hello, World!' }),
-    },
-  },
-})
-```
-
-## Data Fetching
-
-There are multiple ways to fetch data in your application. You can use TanStack Query to fetch data from a server. But you can also use the `loader` functionality built into TanStack Router to load the data for a route before it's rendered.
-
-For example:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-
-export const Route = createFileRoute('/people')({
-  loader: async () => {
-    const response = await fetch('https://swapi.dev/api/people')
-    return response.json()
-  },
-  component: PeopleComponent,
-})
-
-function PeopleComponent() {
-  const data = Route.useLoaderData()
-  return (
-    <ul>
-      {data.results.map((person) => (
-        <li key={person.name}>{person.name}</li>
-      ))}
-    </ul>
-  )
-}
-```
-
-Loaders simplify your data fetching logic dramatically. Check out more information in the [Loader documentation](https://tanstack.com/router/latest/docs/framework/react/guide/data-loading#loader-parameters).
-
-
-
-# Learn More
-
-You can learn more about all of the offerings from TanStack in the [TanStack documentation](https://tanstack.com).
-
-For TanStack Start specific documentation, visit [TanStack Start](https://tanstack.com/start).
+The app is deployed on Railway, which detects the package manager and scripts
+on its own. Add the entries of `.env.example` as variables of the service. The
+[ADR](docs/adr/03-deploy-on-railway.md) explains the choice.
